@@ -31,7 +31,7 @@ body::before{content:"";position:fixed;left:-22%;right:-22%;bottom:0;height:50%;
 button{font:inherit;cursor:pointer;border:0;color:inherit}
 button:disabled{opacity:.45;cursor:default}
 button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-offset:3px}
-#app{position:relative;z-index:1;height:100dvh;max-width:540px;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
+#app{position:fixed;z-index:1;top:0;left:0;right:0;height:100dvh;max-width:540px;margin:0 auto;display:flex;flex-direction:column;padding:max(10px,env(safe-area-inset-top)) 14px max(14px,env(safe-area-inset-bottom))}
 #tint{position:fixed;inset:0;pointer-events:none;opacity:0;transition:opacity .35s,background .35s}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
 </style>
@@ -122,7 +122,10 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 </div>
 
 <style>
-.panel{flex:none;padding-top:10px;display:flex;flex-direction:column;gap:12px}
+.panel{flex:0 1 auto;min-height:0;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none;padding:10px 8px 12px;margin:0 -8px -12px;display:flex;flex-direction:column;gap:12px}
+.panel::-webkit-scrollbar{display:none}
+.panel>*{flex:none}
+.panel .panel{overflow:visible;margin:0;padding:0}
 .res{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:8px}
 .res>div{background:var(--cream);box-shadow:inset 0 -4px 0 var(--cream-d),var(--sh2);border-radius:18px;padding:8px 6px 9px;text-align:center}
 .res b{display:block;font:400 27px/1.1 var(--disp)}
@@ -236,13 +239,46 @@ button.tile:active{transform:translateY(2px)}
 .brow.r1 .avt .mn,.pod.p0 .avt .mn,.avb.on .avt .mn,.brow.r0 .avt .mn{display:none}
 .brow.r1 .avt .mh,.pod.p0 .avt .mh,.avb.on .avt .mh{display:inline}
 .brow.r0 .avt .ms{display:inline}
-@media (max-height:640px){.big-btn{min-height:56px;font-size:24px}.opt{min-height:50px;font-size:17px}.tile{min-height:54px;font-size:17px}.res b{font-size:22px}.hud{height:46px}.podium{height:112px}}
+/* compact mode (set from layout() when there is no room for the ring, e.g. with the keyboard open or in landscape):
+   the letters are hidden and the middle becomes a flat card beside the top buttons, so nothing overlaps */
+#app.tight .stage{flex:none;display:flex;align-items:flex-start;gap:10px;padding:2px 1px 0}
+#app.tight .ring{flex:1;width:auto;height:auto;order:1}
+#app.tight .dots{display:none}
+#app.tight .center{position:static;border-radius:24px;padding:9px 14px 12px;min-height:50px;box-shadow:inset 0 -5px 0 var(--cream-d),var(--sh2)}
+#app.tight .tb{position:static;order:2;flex:none}
+#app.tight .big{font-size:34px;text-shadow:var(--olw),0 3px 0 rgba(74,51,36,.2)}
+#app.tight .mid{font-size:23px}
+#app.tight .pin{font-size:30px;margin-top:2px;padding:6px 12px 5px}
+#app.tight .logo{font-size:32px;transform:none;line-height:1}
+#app.tight .logo br{display:none}
+#app.tight .q{font-size:15px;margin-top:4px}
+#app.tight .tag{margin-top:3px;font-size:13px}
+#app.tight .chip{margin-top:2px}
+#app.tight[data-s="join"] .tag,#app.tight[data-s="hostform"] .tag{display:none}
+#app.tight .podium{margin-top:54px;height:112px}
+#app.tight .pod{padding-top:8px}
+#app.tight .pod b{font-size:20px}
+/* when the controls are squeezed, the lists give way first (they scroll inside), so the countdown and the buttons stay on screen */
+.board,.names{flex:0 1 auto;min-height:88px}
+.names{min-height:42px}
+.lrow .pill:not(.t):not(.lnk){white-space:normal;line-height:1.2}
+.gt{font:inherit}
+/* narrow phones */
+@media (max-width:380px){.gain.no .gt{display:none}}
+@media (max-width:340px){.gain .gt{display:none}}
+.brow span{flex:1 1 4.5em;min-width:3.6em}
+.gain{flex:0 1 auto;min-width:0;overflow:hidden;text-overflow:ellipsis}
+@media (max-width:380px){.big-btn{font-size:24px}.tile{font-size:17px;gap:8px;padding-left:11px;padding-right:11px}.tile svg{width:22px;height:22px}.opt{font-size:17px}.btn2{font-size:18px}.pu{font-size:15px}.brow{gap:8px;padding:6px 13px 6px 11px}.who .me{font-size:19px}}
+@media (max-width:340px){.big-btn{font-size:21px}.tile{font-size:15.5px;gap:6px;padding-left:9px;padding-right:9px}.tile svg{width:19px;height:19px}.opt{font-size:16px}.btn2{font-size:16.5px}.pu{font-size:13.5px}.gain{font-size:12px;padding:0 7px}.brow .avt{width:22px;height:22px}.seg label{padding:0 2px 0 10px}.pill{padding-left:12px;padding-right:12px}}
+/* very short screens (landscape phones): everything a little lower so the question, the answers and the countdown fit together */
+@media (max-height:430px){.panel{gap:8px}.tile{min-height:44px;padding-top:6px;padding-bottom:9px}.opt{min-height:42px}.pasbtn{min-height:44px}.who{min-height:38px}.who .avt{width:28px;height:28px}.pill.t{font-size:20px;padding:4px 12px}.lrow .pill{padding-top:6px;padding-bottom:6px}#app.tight .chip{display:none}#app.tight .big{font-size:26px;line-height:1}#app.tight .center{padding:6px 14px 9px}}
+@media (max-height:640px){.big-btn{min-height:56px}.opt{min-height:50px}.tile{min-height:54px}.res b{font-size:22px}.hud{height:46px}.podium{height:112px}}
 </style>
 <div class="panel" id="pMenu">
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <div class="sub"><span id="hint">Create a game, share the link, and everyone plays on their own phone.</span><button class="link" id="snd">Sound on</button></div>
-  <p class="note" style="font-size:13px">Version 16</p>
+  <p class="note" style="font-size:13px">Version 17</p>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -549,19 +585,32 @@ function setAv(i){pickAv=avIdx(i);document.querySelectorAll('#avs .avb').forEach
 
 /* ring */
 const dots=LET.map(L=>{const d=document.createElement('div');d.className='dot';d.textContent=L;dotsEl.appendChild(d);return d});
-function layout(){const r=stage.getBoundingClientRect();const sz=Math.max(180,Math.floor(Math.min(r.width,r.height-4,520)));const d=sz*.09,R=sz/2-d*.66;ring.style.setProperty('--sz',sz+'px');ring.style.setProperty('--d',d+'px');dots.forEach((el,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;el.style.left=(sz/2+R*Math.cos(a))+'px';el.style.top=(sz/2+R*Math.sin(a))+'px'})}
-const ro=new ResizeObserver(layout);ro.observe(stage);
-if(window.visualViewport){const vv=()=>{app.style.height=visualViewport.height+'px'};visualViewport.addEventListener('resize',vv);vv()}
+/* how much height is left for the ring = the app box minus the strips above and the controls below (their natural height, even while they are squeezed).
+   With at least RING_MIN the ring is drawn to fit; with less, compact mode takes over. The measure does not depend on the mode, so the two cannot flip-flop. */
+const RING_MIN=230;
+function layout(){
+  const cs=getComputedStyle(app);let room=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
+  for(const id of ['hud','tbarW','who']){const e=document.getElementById(id);if(!e.hidden)room-=e.offsetHeight+(id==='tbarW'?8:0)}
+  const pn=Object.values(P).find(x=>!x.hidden);if(pn)room-=pn.scrollHeight-12;
+  const tight=room<RING_MIN;app.classList.toggle('tight',tight);if(tight)return;
+  const sz=Math.max(120,Math.floor(Math.min(stage.clientWidth,room-4,520))),d=sz*.09,R=sz/2-d*.66;ring.style.setProperty('--sz',sz+'px');ring.style.setProperty('--d',d+'px');dots.forEach((el,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;el.style.left=(sz/2+R*Math.cos(a))+'px';el.style.top=(sz/2+R*Math.sin(a))+'px'})}
+let layQ=0;const relayout=()=>{cancelAnimationFrame(layQ);layQ=requestAnimationFrame(layout)};
+const ro=new ResizeObserver(relayout);[app,stage,document.getElementById('who'),document.getElementById('pMenu'),document.getElementById('pPlay'),document.getElementById('pOver'),LP].forEach(e=>ro.observe(e));
+new MutationObserver(relayout).observe(LP,{childList:true,subtree:true});
+/* follow the visible area: when the keyboard opens the box gets shorter and, on iOS, moves down with the scrolled page; the focused field is kept in view */
+if(window.visualViewport){const vv=()=>{app.style.height=visualViewport.height+'px';app.style.top=visualViewport.offsetTop+'px';relayout();
+    const a=document.activeElement;if(a&&a.tagName==='INPUT')setTimeout(()=>{try{a.scrollIntoView({block:'nearest'})}catch(e){}},80)};
+  visualViewport.addEventListener('resize',vv);visualViewport.addEventListener('scroll',vv);vv()}
 
 const P={menu:$('#pMenu'),play:$('#pPlay'),over:$('#pOver'),live:LP};
 let state='menu',G=null,WHO=null;
 const quit=$('#quit'),QX=quit.innerHTML;let qArm=0;
 function disarm(){clearTimeout(qArm);qArm=0;quit.classList.remove('arm');quit.innerHTML=QX;quit.setAttribute('aria-label','Close game')}
 quit.addEventListener('click',()=>{if(qArm){toMenu();return}quit.classList.add('arm');quit.textContent='Quit?';quit.setAttribute('aria-label','Press again to quit');qArm=later(disarm,2500)});
-function panel(k){for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);setHelp(k==='menu')}
+function panel(k){app.dataset.s=state;for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);setHelp(k==='menu')}
 const nx=ms=>{const g=G;later(()=>{if(G===g&&state==='play')next()},ms)};
 function fx(t,c){const e=document.createElement('div');e.className='fx '+(c||'');e.textContent=t;stage.appendChild(e);later(()=>e.remove(),1000)}
-function setCenter(html){center.classList.remove('pop');center.innerHTML=html;void center.offsetWidth;center.classList.add('pop')}
+function setCenter(html){center.classList.remove('pop');center.innerHTML=html;void center.offsetWidth;center.classList.add('pop');relayout()}
 function setTint(c){tint.style.background=c||'transparent';tint.style.opacity=c?'.5':'0'}
 
 /* how to play: a sheet opened from the ? at the top of the home screen */
@@ -709,8 +758,8 @@ const PU={x2:{nm:'2x Points',on:'2x Points active: a correct answer scores doubl
 const invOf=a=>({x2:+(a&&a[0])||0,h5:+(a&&a[1])||0,sh:+(a&&a[2])||0});
 const puBar=(inv,ch)=>`<div class="pus" id="puBar">${PUK.map(k=>{const n=+(inv&&inv[k])||0;return `<button class="pu${ch===k?' on':''}" data-act="pu" data-k="${k}" ${ch||!n?'disabled':''}><span>${PU[k].nm}</span><i>${ch===k?'selected':'×'+n}</i></button>`}).join('')}</div>`;
 const gainHTML=r=>{const pu=PU[r[6]]?r[6]:'';
-  if(r[4]===1)return `<i class="gain ok">+${fmt(r[3])}${pu==='x2'?' (2x)':''} · ${secs(r[5])}${pu==='h5'?' · 50:50':''}</i>`;
-  if(r[4]===0)return `<i class="gain no">Wrong · ${pu==='sh'?'Shield':secs(r[5])}</i>`;
+  if(r[4]===1)return `<i class="gain ok">+${fmt(r[3])}${pu==='x2'?' (2x)':''}<small class="gt"> · ${secs(r[5])}</small>${pu==='h5'?' · 50:50':''}</i>`;
+  if(r[4]===0)return `<i class="gain no">Wrong${pu==='sh'?' · Shield':`<small class="gt"> · ${secs(r[5])}</small>`}</i>`;
   if(r[4]===2)return `<i class="gain pas">Pass${pu==='sh'?' · Shield':''}</i>`;
   return ''};
 const mvHTML=m=>{m=Math.max(-99,Math.min(99,Math.round(+m||0)));return m?`<u class="mv${m>0?' up':' down'}">${m>0?'▲'+m:'▼'+(-m)}</u>`:''};
