@@ -96,6 +96,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 </style>
 <div class="stage" id="stage">
   <button class="quit" id="quit" type="button" aria-label="Close game" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <button class="quit" id="helpBtn" type="button" aria-label="How to play" style="font-size:24px">?</button>
   <div class="ring spin" id="ring">
     <div class="dots" id="dots"></div>
     <div class="center" id="center"></div>
@@ -201,13 +202,27 @@ button.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 @media (max-height:640px){.podium{height:112px}}
 .brow b{display:flex;flex-direction:column;justify-content:center;line-height:1}
 .mv{width:auto;margin:2px 0 0;font-size:10px;line-height:1}
-.link{white-space:nowrap}
+.link{white-space:nowrap;flex:none}
+/* avatar motion: a slow sway, a blink, an ear twitch; a hop for a right answer, a shake for a wrong one, a bounce for the winner */
+.avt{animation:avsway 3.4s ease-in-out var(--dl,0s) infinite}
+.avt .ey{transform-box:fill-box;transform-origin:center;animation:avblink 4.6s var(--dl,0s) infinite}
+.avt .er{transform-box:view-box;transform-origin:24px 28px;animation:avear 5.2s ease-in-out var(--dl,0s) infinite}
+@keyframes avsway{0%,100%{transform:rotate(-5deg)}50%{transform:rotate(5deg)}}
+@keyframes avblink{0%,91%,100%{transform:scaleY(1)}94%,96%{transform:scaleY(.12)}}
+@keyframes avear{0%,78%,100%{transform:rotate(0)}83%{transform:rotate(-9deg)}88%{transform:rotate(8deg)}93%{transform:rotate(-4deg)}}
+@keyframes avhop{0%,100%{transform:translateY(0)}30%{transform:translateY(-8px) rotate(-7deg)}55%{transform:translateY(0)}75%{transform:translateY(-3px) rotate(5deg)}}
+@keyframes avshake{0%,100%{transform:translateX(0)}20%,60%{transform:translateX(-3px) rotate(-7deg)}40%,80%{transform:translateX(3px) rotate(7deg)}}
+@keyframes avjump{0%,100%{transform:translateY(0) scale(1)}40%{transform:translateY(-9px) scale(1.07)}}
+.brow.r1 .avt{animation:avhop .7s ease-out .45s 1 both,avsway 3.4s ease-in-out 1.2s infinite}
+.brow.r0 .avt{animation:avshake .5s ease-in-out .45s 1 both,avsway 3.4s ease-in-out 1.2s infinite}
+.pod.p0 .avt{animation:avjump .9s ease-in-out infinite}
+.avb.on .avt{animation:avhop .6s ease-out 1,avsway 3.4s ease-in-out .6s infinite}
 </style>
 <div class="panel" id="pMenu">
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <div class="sub"><span id="hint">Create a game, share the link, and everyone plays on their own phone.</span><button class="link" id="snd">Sound on</button></div>
-  <p class="note" style="font-size:13px">Version 7</p>
+  <p class="note" style="font-size:13px">Version 9</p>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -228,6 +243,62 @@ button.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 </div>
 
 <div class="panel" id="pLive" hidden></div>
+</div>
+
+<style>
+.help{position:fixed;inset:0;z-index:20;background:rgba(4,20,90,.78);display:flex;justify-content:center;padding:max(10px,env(safe-area-inset-top)) 12px max(12px,env(safe-area-inset-bottom));user-select:text;-webkit-user-select:text}
+.sheet{width:100%;max-width:540px;background:#0d36ad;border-radius:22px;box-shadow:0 20px 60px rgba(0,0,0,.5);display:flex;flex-direction:column;overflow:hidden}
+.sheet header{flex:none;display:flex;align-items:center;justify-content:space-between;gap:10px;padding:12px 12px 8px 18px}
+.sheet h2{margin:0;font-size:26px;font-weight:800;line-height:1.1}
+.hx{flex:none;width:44px;height:44px;border-radius:50%;background:rgba(0,0,40,.45);display:grid;place-items:center}
+.hx svg{width:16px;height:16px;stroke:#fff;stroke-width:3.2;stroke-linecap:round;fill:none}
+.hbody{overflow-y:auto;overscroll-behavior:contain;padding:0 18px 20px;font-weight:500;font-size:16px;line-height:1.4}
+.hbody h3{margin:18px 0 6px;font-size:14px;font-weight:800;letter-spacing:.07em;text-transform:uppercase;color:#ffd25a}
+.hbody h3:first-child{margin-top:4px}
+.hbody p{margin:0 0 8px}
+.hbody ol,.hbody ul{margin:0;padding-left:22px}
+.hbody li{margin:5px 0}
+.hbody b{font-weight:800}
+.hbody .pul{list-style:none;padding:0;display:grid;gap:8px}
+.hbody .pul li{display:flex;gap:12px;align-items:center;margin:0;background:var(--card);border-radius:14px;padding:8px 12px 8px 8px}
+.hbody .pul i{flex:none;width:96px;text-align:center;font-style:normal;font-weight:800;font-size:15px;line-height:1.1;background:linear-gradient(#9a7bff,#5b3fd6);border-radius:11px;padding:9px 4px;box-shadow:0 3px 0 #3a2596}
+</style>
+<div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
+  <div class="sheet">
+    <header><h2 id="helpT">How to play</h2><button class="hx" id="helpX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
+    <div class="hbody">
+      <h3>Live game</h3>
+      <ol>
+        <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the link or the 6-digit PIN. The host plays too.</li>
+        <li>Everyone else opens the link, or taps <b>Join with PIN</b>, and picks a nickname and an animal.</li>
+        <li>The host starts the game. Each letter brings one clue, and the answer starts with that letter.</li>
+        <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass.</li>
+        <li>When everyone has answered, the scoreboard opens and counts down from 5 to the next question.</li>
+        <li>After the last letter, the podium shows the top three and the full ranking.</li>
+      </ol>
+      <h3>Scoring</h3>
+      <ul>
+        <li><b>Correct answer:</b> 500 points, plus up to 500 for speed. The speed bonus shrinks steadily as the time runs out.</li>
+        <li><b>Streak:</b> every correct answer in a row after the first adds 100 more, up to 500.</li>
+        <li><b>Wrong answer or pass:</b> no points, and your streak starts over.</li>
+      </ul>
+      <h3>Power-ups</h3>
+      <p>Everyone starts with one of each. Pick one while the scoreboard is up and it works on the next question, one per question. Three correct answers in a row earn you a random extra one.</p>
+      <ul class="pul">
+        <li><i>2x Points</i><span>A correct answer on the next question scores double.</span></li>
+        <li><i>50:50</i><span>Two of the three wrong answers are removed for you.</span></li>
+        <li><i>Shield</i><span>A wrong answer or a pass will not break your streak.</span></li>
+      </ul>
+      <h3>Solo</h3>
+      <ul>
+        <li>One lap of the alphabet in 90 seconds, four answers per letter.</li>
+        <li><b>Pass</b> skips a letter, and it comes back at the end of the lap.</li>
+        <li>Each correct answer is worth 100 points, plus 50 if you answer in under 2.5 seconds.</li>
+        <li>Combos multiply the 100: x2 from 3 in a row, x3 from 6, x4 from 10. Every 5 in a row adds 5 seconds.</li>
+        <li>Finish every letter to bank 10 points per second left. A perfect lap adds 1,000.</li>
+      </ul>
+    </div>
+  </div>
 </div>
 
 <script>
@@ -387,25 +458,29 @@ const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const fanfare=()=>[523,659,784,1047].forEach((f,k)=>later(()=>snd(f,.18,'triangle',.13),k*110));
 
 /* animal profiles: twelve original faces drawn here; a player picks one and it travels with their nickname */
-const EY=(y,dx=5.5,r=2.1)=>`<circle cx="${24-dx}" cy="${y}" r="${r}" fill="#1b1b2f"/><circle cx="${24+dx}" cy="${y}" r="${r}" fill="#1b1b2f"/><circle cx="${24-dx+.7}" cy="${y-.7}" r=".7" fill="#fff"/><circle cx="${24+dx+.7}" cy="${y-.7}" r=".7" fill="#fff"/>`;
+/* each face is built from parts: ears in a .er group and eyes in a .ey group, so they can wiggle and blink on their own */
+const EY=(y,dx=5.5,r=2.1)=>`<g class="ey"><circle cx="${24-dx}" cy="${y}" r="${r}" fill="#1b1b2f"/><circle cx="${24+dx}" cy="${y}" r="${r}" fill="#1b1b2f"/><circle cx="${24-dx+.7}" cy="${y-.7}" r=".7" fill="#fff"/><circle cx="${24+dx+.7}" cy="${y-.7}" r=".7" fill="#fff"/></g>`;
+const ER=s=>`<g class="er">${s}</g>`,EG=s=>`<g class="ey">${s}</g>`;
 const ANIMALS=[
-['Fox','#ffd8a8',`<path d="M9 9l4 15 9-9zM39 9l-4 15-9-9z" fill="#f07a1a"/><path d="M11.5 13l2.5 8 4.5-4.5zM36.5 13l-2.5 8-4.5-4.5z" fill="#3a2a22"/><circle cx="24" cy="27" r="14" fill="#f07a1a"/><path d="M10.5 29c3 8 8 12 13.5 12s10.5-4 13.5-12c-4 1-7 0-9-3-2 3-7 3-9 0-2 3-5 4-9 3z" fill="#fff"/>${EY(24.5)}<ellipse cx="24" cy="32" rx="2.4" ry="1.8" fill="#1b1b2f"/>`],
-['Panda','#9be7c4',`<circle cx="12.5" cy="15" r="5.5" fill="#1b1b2f"/><circle cx="35.5" cy="15" r="5.5" fill="#1b1b2f"/><circle cx="24" cy="27" r="14" fill="#fff"/><ellipse cx="18" cy="25.5" rx="4" ry="5" fill="#1b1b2f" transform="rotate(18 18 25.5)"/><ellipse cx="30" cy="25.5" rx="4" ry="5" fill="#1b1b2f" transform="rotate(-18 30 25.5)"/><circle cx="18.5" cy="25" r="1.6" fill="#fff"/><circle cx="29.5" cy="25" r="1.6" fill="#fff"/><ellipse cx="24" cy="31.5" rx="2.2" ry="1.6" fill="#1b1b2f"/><path d="M24 33v2M21 36.5c1.5 1.3 4.5 1.3 6 0" stroke="#1b1b2f" stroke-width="1.2" fill="none" stroke-linecap="round"/>`],
-['Frog','#ffe066',`<circle cx="16" cy="17" r="6.5" fill="#3fb950"/><circle cx="32" cy="17" r="6.5" fill="#3fb950"/><ellipse cx="24" cy="28" rx="15" ry="12.5" fill="#3fb950"/><circle cx="16" cy="17" r="4" fill="#fff"/><circle cx="32" cy="17" r="4" fill="#fff"/><circle cx="16.5" cy="17.5" r="2" fill="#1b1b2f"/><circle cx="31.5" cy="17.5" r="2" fill="#1b1b2f"/><path d="M14 30c4 5 16 5 20 0" stroke="#17642a" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="25.5" r=".8" fill="#17642a"/><circle cx="26.5" cy="25.5" r=".8" fill="#17642a"/>`],
-['Cat','#c8b6ff',`<path d="M10 10l3 14 9-8zM38 10l-3 14-9-8z" fill="#7d8597"/><path d="M12.5 14l2 7 4.5-4zM35.5 14l-2 7-4.5-4z" fill="#ffb3c6"/><circle cx="24" cy="27" r="14" fill="#7d8597"/>${EY(25.5)}<path d="M22.3 30h3.4L24 32z" fill="#ffb3c6"/><path d="M24 32c-1 2-3 2-4 1M24 32c1 2 3 2 4 1" stroke="#1b1b2f" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M8 28l7 1M8 32l7-1M40 28l-7 1M40 32l-7-1" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`],
-['Bear','#a5d8ff',`<circle cx="12.5" cy="15.5" r="5.5" fill="#9c6644"/><circle cx="35.5" cy="15.5" r="5.5" fill="#9c6644"/><circle cx="12.5" cy="15.5" r="2.8" fill="#ddb892"/><circle cx="35.5" cy="15.5" r="2.8" fill="#ddb892"/><circle cx="24" cy="27" r="14" fill="#9c6644"/><ellipse cx="24" cy="32" rx="6.5" ry="5" fill="#ddb892"/>${EY(24.5)}<ellipse cx="24" cy="30" rx="2.4" ry="1.7" fill="#1b1b2f"/><path d="M24 31.5v2M21.5 34.5c1.5 1 3.5 1 5 0" stroke="#1b1b2f" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
-['Rabbit','#ffc9de',`<ellipse cx="17" cy="12" rx="4.2" ry="10" fill="#f8f9fa" transform="rotate(-8 17 12)"/><ellipse cx="31" cy="12" rx="4.2" ry="10" fill="#f8f9fa" transform="rotate(8 31 12)"/><ellipse cx="17" cy="12.5" rx="1.9" ry="7" fill="#ffb3c6" transform="rotate(-8 17 12)"/><ellipse cx="31" cy="12.5" rx="1.9" ry="7" fill="#ffb3c6" transform="rotate(8 31 12)"/><circle cx="24" cy="30" r="13" fill="#f8f9fa"/>${EY(28)}<path d="M22.5 32h3L24 33.8z" fill="#ff8fab"/><path d="M24 33.8v1.5M24 35.3c-1 1.4-2.6 1.4-3.4.6M24 35.3c1 1.4 2.6 1.4 3.4.6" stroke="#1b1b2f" stroke-width="1" fill="none" stroke-linecap="round"/>`],
+['Fox','#ffd8a8',`${ER('<path d="M9 9l4 15 9-9zM39 9l-4 15-9-9z" fill="#f07a1a"/><path d="M11.5 13l2.5 8 4.5-4.5zM36.5 13l-2.5 8-4.5-4.5z" fill="#3a2a22"/>')}<circle cx="24" cy="27" r="14" fill="#f07a1a"/><path d="M10.5 29c3 8 8 12 13.5 12s10.5-4 13.5-12c-4 1-7 0-9-3-2 3-7 3-9 0-2 3-5 4-9 3z" fill="#fff"/>${EY(24.5)}<ellipse cx="24" cy="32" rx="2.4" ry="1.8" fill="#1b1b2f"/>`],
+['Panda','#9be7c4',`${ER('<circle cx="12.5" cy="15" r="5.5" fill="#1b1b2f"/><circle cx="35.5" cy="15" r="5.5" fill="#1b1b2f"/>')}<circle cx="24" cy="27" r="14" fill="#fff"/><ellipse cx="18" cy="25.5" rx="4" ry="5" fill="#1b1b2f" transform="rotate(18 18 25.5)"/><ellipse cx="30" cy="25.5" rx="4" ry="5" fill="#1b1b2f" transform="rotate(-18 30 25.5)"/>${EG('<circle cx="18.5" cy="25" r="1.6" fill="#fff"/><circle cx="29.5" cy="25" r="1.6" fill="#fff"/>')}<ellipse cx="24" cy="31.5" rx="2.2" ry="1.6" fill="#1b1b2f"/><path d="M24 33v2M21 36.5c1.5 1.3 4.5 1.3 6 0" stroke="#1b1b2f" stroke-width="1.2" fill="none" stroke-linecap="round"/>`],
+['Frog','#ffe066',`<circle cx="16" cy="17" r="6.5" fill="#3fb950"/><circle cx="32" cy="17" r="6.5" fill="#3fb950"/><ellipse cx="24" cy="28" rx="15" ry="12.5" fill="#3fb950"/>${EG('<circle cx="16" cy="17" r="4" fill="#fff"/><circle cx="32" cy="17" r="4" fill="#fff"/><circle cx="16.5" cy="17.5" r="2" fill="#1b1b2f"/><circle cx="31.5" cy="17.5" r="2" fill="#1b1b2f"/>')}<path d="M14 30c4 5 16 5 20 0" stroke="#17642a" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="25.5" r=".8" fill="#17642a"/><circle cx="26.5" cy="25.5" r=".8" fill="#17642a"/>`],
+['Cat','#c8b6ff',`${ER('<path d="M10 10l3 14 9-8zM38 10l-3 14-9-8z" fill="#7d8597"/><path d="M12.5 14l2 7 4.5-4zM35.5 14l-2 7-4.5-4z" fill="#ffb3c6"/>')}<circle cx="24" cy="27" r="14" fill="#7d8597"/>${EY(25.5)}<path d="M22.3 30h3.4L24 32z" fill="#ffb3c6"/><path d="M24 32c-1 2-3 2-4 1M24 32c1 2 3 2 4 1" stroke="#1b1b2f" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M8 28l7 1M8 32l7-1M40 28l-7 1M40 32l-7-1" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`],
+['Bear','#a5d8ff',`${ER('<circle cx="12.5" cy="15.5" r="5.5" fill="#9c6644"/><circle cx="35.5" cy="15.5" r="5.5" fill="#9c6644"/><circle cx="12.5" cy="15.5" r="2.8" fill="#ddb892"/><circle cx="35.5" cy="15.5" r="2.8" fill="#ddb892"/>')}<circle cx="24" cy="27" r="14" fill="#9c6644"/><ellipse cx="24" cy="32" rx="6.5" ry="5" fill="#ddb892"/>${EY(24.5)}<ellipse cx="24" cy="30" rx="2.4" ry="1.7" fill="#1b1b2f"/><path d="M24 31.5v2M21.5 34.5c1.5 1 3.5 1 5 0" stroke="#1b1b2f" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
+['Rabbit','#ffc9de',`${ER('<ellipse cx="17" cy="12" rx="4.2" ry="10" fill="#f8f9fa" transform="rotate(-8 17 12)"/><ellipse cx="31" cy="12" rx="4.2" ry="10" fill="#f8f9fa" transform="rotate(8 31 12)"/><ellipse cx="17" cy="12.5" rx="1.9" ry="7" fill="#ffb3c6" transform="rotate(-8 17 12)"/><ellipse cx="31" cy="12.5" rx="1.9" ry="7" fill="#ffb3c6" transform="rotate(8 31 12)"/>')}<circle cx="24" cy="30" r="13" fill="#f8f9fa"/>${EY(28)}<path d="M22.5 32h3L24 33.8z" fill="#ff8fab"/><path d="M24 33.8v1.5M24 35.3c-1 1.4-2.6 1.4-3.4.6M24 35.3c1 1.4 2.6 1.4 3.4.6" stroke="#1b1b2f" stroke-width="1" fill="none" stroke-linecap="round"/>`],
 ['Penguin','#b2f2ff',`<circle cx="24" cy="26" r="15" fill="#22304a"/><circle cx="18.5" cy="26" r="7" fill="#fff"/><circle cx="29.5" cy="26" r="7" fill="#fff"/><ellipse cx="24" cy="32" rx="8" ry="6.5" fill="#fff"/>${EY(25,5.5,2)}<path d="M21 29.5h6L24 34z" fill="#ff9f1c"/>`],
-['Owl','#ffd6a5',`<path d="M11 12l4 10 6-6zM37 12l-4 10-6-6z" fill="#6d597a"/><circle cx="24" cy="27" r="14" fill="#6d597a"/><circle cx="18" cy="25" r="6.3" fill="#fff3d6"/><circle cx="30" cy="25" r="6.3" fill="#fff3d6"/><circle cx="18" cy="25" r="2.6" fill="#1b1b2f"/><circle cx="30" cy="25" r="2.6" fill="#1b1b2f"/><circle cx="18.9" cy="24.1" r=".9" fill="#fff"/><circle cx="30.9" cy="24.1" r=".9" fill="#fff"/><path d="M22 29.5h4L24 33.5z" fill="#ff9f1c"/><path d="M17 36c2 2 5 2 7 0 2 2 5 2 7 0" stroke="#4a3b57" stroke-width="1.2" fill="none" stroke-linecap="round"/>`],
-['Koala','#d8f5a2',`<circle cx="10.5" cy="19" r="7" fill="#868e96"/><circle cx="37.5" cy="19" r="7" fill="#868e96"/><circle cx="10.5" cy="19" r="3.8" fill="#dee2e6"/><circle cx="37.5" cy="19" r="3.8" fill="#dee2e6"/><circle cx="24" cy="27" r="13.5" fill="#adb5bd"/>${EY(25,6)}<ellipse cx="24" cy="29.5" rx="3" ry="4.2" fill="#343a40"/><path d="M21.5 36c1.5 1 3.5 1 5 0" stroke="#343a40" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
-['Lion','#ffec99',`<circle cx="24" cy="26" r="17.5" fill="#b5651d"/><circle cx="14.5" cy="16" r="3.6" fill="#f2b866"/><circle cx="33.5" cy="16" r="3.6" fill="#f2b866"/><circle cx="24" cy="27" r="11.5" fill="#f2b866"/>${EY(25,4.6,1.9)}<path d="M22.2 29h3.6L24 31.2z" fill="#6b3a12"/><path d="M24 31.2c-1 2-3 2-4 .8M24 31.2c1 2 3 2 4 .8" stroke="#6b3a12" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
-['Pig','#d0bfff',`<path d="M10 12l11 4-8 8zM38 12l-11 4 8 8z" fill="#ff8fa3"/><circle cx="24" cy="27" r="14" fill="#ffb3c1"/>${EY(24)}<ellipse cx="24" cy="31.5" rx="6" ry="4.3" fill="#ff8fa3"/><ellipse cx="21.8" cy="31.5" rx="1.1" ry="1.6" fill="#c9184a"/><ellipse cx="26.2" cy="31.5" rx="1.1" ry="1.6" fill="#c9184a"/>`],
-['Monkey','#96f2d7',`<circle cx="9.5" cy="26" r="4.8" fill="#7f5539"/><circle cx="38.5" cy="26" r="4.8" fill="#7f5539"/><circle cx="9.5" cy="26" r="2.4" fill="#e6ccb2"/><circle cx="38.5" cy="26" r="2.4" fill="#e6ccb2"/><circle cx="24" cy="26" r="14" fill="#7f5539"/><circle cx="19" cy="24.5" r="5.5" fill="#e6ccb2"/><circle cx="29" cy="24.5" r="5.5" fill="#e6ccb2"/><ellipse cx="24" cy="32" rx="8.5" ry="6" fill="#e6ccb2"/>${EY(24.5,5,1.9)}<circle cx="22.8" cy="30" r=".7" fill="#7f5539"/><circle cx="25.2" cy="30" r=".7" fill="#7f5539"/><path d="M20 33.5c2 2 6 2 8 0" stroke="#7f5539" stroke-width="1.2" fill="none" stroke-linecap="round"/>`]
+['Owl','#ffd6a5',`${ER('<path d="M11 12l4 10 6-6zM37 12l-4 10-6-6z" fill="#6d597a"/>')}<circle cx="24" cy="27" r="14" fill="#6d597a"/><circle cx="18" cy="25" r="6.3" fill="#fff3d6"/><circle cx="30" cy="25" r="6.3" fill="#fff3d6"/>${EG('<circle cx="18" cy="25" r="2.6" fill="#1b1b2f"/><circle cx="30" cy="25" r="2.6" fill="#1b1b2f"/><circle cx="18.9" cy="24.1" r=".9" fill="#fff"/><circle cx="30.9" cy="24.1" r=".9" fill="#fff"/>')}<path d="M22 29.5h4L24 33.5z" fill="#ff9f1c"/><path d="M17 36c2 2 5 2 7 0 2 2 5 2 7 0" stroke="#4a3b57" stroke-width="1.2" fill="none" stroke-linecap="round"/>`],
+['Koala','#d8f5a2',`${ER('<circle cx="10.5" cy="19" r="7" fill="#868e96"/><circle cx="37.5" cy="19" r="7" fill="#868e96"/><circle cx="10.5" cy="19" r="3.8" fill="#dee2e6"/><circle cx="37.5" cy="19" r="3.8" fill="#dee2e6"/>')}<circle cx="24" cy="27" r="13.5" fill="#adb5bd"/>${EY(25,6)}<ellipse cx="24" cy="29.5" rx="3" ry="4.2" fill="#343a40"/><path d="M21.5 36c1.5 1 3.5 1 5 0" stroke="#343a40" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
+['Lion','#ffec99',`<circle cx="24" cy="26" r="17.5" fill="#b5651d"/>${ER('<circle cx="14.5" cy="16" r="3.6" fill="#f2b866"/><circle cx="33.5" cy="16" r="3.6" fill="#f2b866"/>')}<circle cx="24" cy="27" r="11.5" fill="#f2b866"/>${EY(25,4.6,1.9)}<path d="M22.2 29h3.6L24 31.2z" fill="#6b3a12"/><path d="M24 31.2c-1 2-3 2-4 .8M24 31.2c1 2 3 2 4 .8" stroke="#6b3a12" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
+['Pig','#d0bfff',`${ER('<path d="M10 12l11 4-8 8zM38 12l-11 4 8 8z" fill="#ff8fa3"/>')}<circle cx="24" cy="27" r="14" fill="#ffb3c1"/>${EY(24)}<ellipse cx="24" cy="31.5" rx="6" ry="4.3" fill="#ff8fa3"/><ellipse cx="21.8" cy="31.5" rx="1.1" ry="1.6" fill="#c9184a"/><ellipse cx="26.2" cy="31.5" rx="1.1" ry="1.6" fill="#c9184a"/>`],
+['Monkey','#96f2d7',`${ER('<circle cx="9.5" cy="26" r="4.8" fill="#7f5539"/><circle cx="38.5" cy="26" r="4.8" fill="#7f5539"/><circle cx="9.5" cy="26" r="2.4" fill="#e6ccb2"/><circle cx="38.5" cy="26" r="2.4" fill="#e6ccb2"/>')}<circle cx="24" cy="26" r="14" fill="#7f5539"/><circle cx="19" cy="24.5" r="5.5" fill="#e6ccb2"/><circle cx="29" cy="24.5" r="5.5" fill="#e6ccb2"/><ellipse cx="24" cy="32" rx="8.5" ry="6" fill="#e6ccb2"/>${EY(24.5,5,1.9)}<circle cx="22.8" cy="30" r=".7" fill="#7f5539"/><circle cx="25.2" cy="30" r=".7" fill="#7f5539"/><path d="M20 33.5c2 2 6 2 8 0" stroke="#7f5539" stroke-width="1.2" fill="none" stroke-linecap="round"/>`]
 ];
 const AVN=ANIMALS.length;
-$('#avDefs').innerHTML='<clipPath id="avc"><circle cx="24" cy="24" r="24"/></clipPath>'+ANIMALS.map((a,i)=>`<symbol id="av${i}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${a[1]}"/><g clip-path="url(#avc)">${a[2]}</g></symbol>`).join('');
+$('#avDefs').innerHTML='<clipPath id="avc"><circle cx="24" cy="24" r="24"/></clipPath>';
 const avIdx=i=>Math.abs(i|0)%AVN;
-const avHTML=i=>`<svg class="avt" viewBox="0 0 48 48" aria-hidden="true"><use href="#av${avIdx(i)}"/></svg>`;
+/* every avatar starts its idle motion at a different point so a row of them never moves in step */
+let avSeq=0;
+const avHTML=i=>{const k=avIdx(i),a=ANIMALS[k];return `<svg class="avt" data-av="${k}" viewBox="0 0 48 48" aria-hidden="true" style="--dl:-${((avSeq++*.83)%5).toFixed(2)}s"><circle cx="24" cy="24" r="24" fill="${a[1]}"/><g clip-path="url(#avc)">${a[2]}</g></svg>`};
 let pickAv=S.av>=0?avIdx(S.av):Math.random()*AVN|0;
 const avPick=()=>`<div class="avs" id="avs" role="radiogroup" aria-label="Pick your animal">${ANIMALS.map((a,i)=>`<button type="button" class="avb${i===pickAv?' on':''}" data-act="av" data-i="${i}" role="radio" aria-checked="${i===pickAv}" aria-label="${a[0]}">${avHTML(i)}</button>`).join('')}</div>`;
 function setAv(i){pickAv=avIdx(i);document.querySelectorAll('#avs .avb').forEach((b,k)=>{b.classList.toggle('on',k===pickAv);b.setAttribute('aria-checked',k===pickAv)});
@@ -422,11 +497,18 @@ let state='menu',G=null,WHO=null;
 const quit=$('#quit'),QX=quit.innerHTML;let qArm=0;
 function disarm(){clearTimeout(qArm);qArm=0;quit.classList.remove('arm');quit.innerHTML=QX;quit.setAttribute('aria-label','Close game')}
 quit.addEventListener('click',()=>{if(qArm){toMenu();return}quit.classList.add('arm');quit.textContent='Quit?';quit.setAttribute('aria-label','Press again to quit');qArm=later(disarm,2500)});
-function panel(k){for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO)}
+function panel(k){for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);$('#helpBtn').hidden=k!=='menu'}
 const nx=ms=>{const g=G;later(()=>{if(G===g&&state==='play')next()},ms)};
 function fx(t,c){const e=document.createElement('div');e.className='fx '+(c||'');e.textContent=t;stage.appendChild(e);later(()=>e.remove(),1000)}
 function setCenter(html){center.classList.remove('pop');center.innerHTML=html;void center.offsetWidth;center.classList.add('pop')}
 function setTint(c){tint.style.background=c||'transparent';tint.style.opacity=c?'.38':'0'}
+
+/* how to play: a sheet opened from the ? at the top of the home screen */
+const help=$('#help');let helpBack=null;
+function openHelp(){helpBack=document.activeElement;help.hidden=false;$('.hbody').scrollTop=0;try{$('#helpX').focus({preventScroll:true})}catch(e){}}
+function closeHelp(){if(help.hidden)return;help.hidden=true;try{helpBack&&helpBack.focus({preventScroll:true})}catch(e){}}
+$('#helpBtn').addEventListener('click',openHelp);$('#helpX').addEventListener('click',closeHelp);
+help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
 
 /* menu */
 function toMenu(){leaveRoom();state='menu';panel('menu');setTint();ring.classList.add('spin');dots.forEach(d=>d.className='dot');
@@ -570,8 +652,8 @@ const gainHTML=r=>{const pu=PU[r[6]]?r[6]:'';
   return ''};
 const mvHTML=m=>{m=Math.max(-99,Math.min(99,Math.round(+m||0)));return m?`<u class="mv${m>0?' up':' down'}">${m>0?'▲'+m:'▼'+(-m)}</u>`:''};
 const rowOf=([p,v])=>[v.nm,v.s,p,v.last,v.r,v.t,v.act||0,v.mv||0,v.av];
-const boardHTML=(top,me,plain)=>`<div class="board"${plain?' style="max-height:20vh"':''}>${(Array.isArray(top)?top:[]).slice(0,50).map((r,k)=>Array.isArray(r)?`<div class="brow${r[2]&&r[2]===me?' me':''}" style="animation-delay:${Math.min(k,8)*60}ms"><b>${k+1}${plain?'':mvHTML(r[7])}</b>${avHTML(r[8])}<span>${esc(r[0])}${plain&&r[2]&&r[2]===me?' (you)':''}</span>${plain?'':gainHTML(r)}<em>${fmt(r[1])}</em></div>`:'').join('')||'<p class="note">No points yet.</p>'}</div>`;
-const podiumHTML=(top,me)=>{const t=Array.isArray(top)?top:[];const od=[1,0,2],hgt=[100,82,66];return `<div class="podium">${od.map(k=>{const r=t[k],mine=Array.isArray(r)&&r[2]&&r[2]===me;return Array.isArray(r)?`<div class="pod${mine?' me':''}" style="height:${hgt[k]}%;background:${PODC[k]};animation-delay:${(2-k)*.25}s">${avHTML(r[8])}${mine?'<small>YOU</small>':''}<b>${k+1}</b><span>${esc(r[0])}</span><em>${fmt(r[1])}</em></div>`:'<div></div>'}).join('')}</div>`};
+const boardHTML=(top,me,plain)=>`<div class="board"${plain?' style="max-height:20vh"':''}>${(Array.isArray(top)?top:[]).slice(0,50).map((r,k)=>Array.isArray(r)?`<div class="brow${r[2]&&r[2]===me?' me':''}${plain?'':r[4]===1?' r1':r[4]===0?' r0':''}" style="animation-delay:${Math.min(k,8)*60}ms"><b>${k+1}${plain?'':mvHTML(r[7])}</b>${avHTML(r[8])}<span>${esc(r[0])}${plain&&r[2]&&r[2]===me?' (you)':''}</span>${plain?'':gainHTML(r)}<em>${fmt(r[1])}</em></div>`:'').join('')||'<p class="note">No points yet.</p>'}</div>`;
+const podiumHTML=(top,me)=>{const t=Array.isArray(top)?top:[];const od=[1,0,2],hgt=[100,82,66];return `<div class="podium">${od.map(k=>{const r=t[k],mine=Array.isArray(r)&&r[2]&&r[2]===me;return Array.isArray(r)?`<div class="pod p${k}${mine?' me':''}" style="height:${hgt[k]}%;background:${PODC[k]};animation-delay:${(2-k)*.25}s">${avHTML(r[8])}${mine?'<small>YOU</small>':''}<b>${k+1}</b><span>${esc(r[0])}</span><em>${fmt(r[1])}</em></div>`:'<div></div>'}).join('')}</div>`};
 function liveDots(set){dots.forEach((d,k)=>{d.className='dot'+(set&&!set.has(LET[k])?' off':'')})}
 function markCur(L){dots.forEach((d,k)=>d.classList.toggle('cur',LET[k]===L))}
 
@@ -794,7 +876,8 @@ $('#pas').addEventListener('click',pas);
 $('#hostBtn').addEventListener('click',hostForm);
 $('#joinBtn').addEventListener('click',joinForm);
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b.dataset.a,b)});
-document.addEventListener('keydown',e=>{const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT')return;
+document.addEventListener('keydown',e=>{if(!help.hidden){if(e.key==='Escape')closeHelp();return}
+  const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT')return;
   if(state==='play'){const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll('.opt')[n-1];b&&answer(b.dataset.a,b)}else if(e.key===' '||e.key.toLowerCase()==='p'){e.preventDefault();pas()}}
   else if(state==='player'){const n=+e.key;if(n>=1&&n<=4)playerAns(n-1)}
   else if(state==='host'){const n=+e.key;if(n>=1&&n<=4)hostAns(n-1)}
