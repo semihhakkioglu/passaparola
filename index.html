@@ -108,6 +108,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .quit:active{transform:translateY(2px)}
 .quit svg{width:16px;height:16px;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;fill:none}
 .quit.arm{background:var(--no);color:#fff;box-shadow:inset 0 -3px 0 var(--no-d),var(--sh2)}
+.quit.side{right:57px}
 </style>
 <div class="stage" id="stage">
   <button class="quit" id="quit" type="button" aria-label="Close game" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
@@ -218,6 +219,11 @@ button.tile:active{transform:translateY(2px)}
 .pod.p0 .avt{animation:avjump .9s ease-in-out infinite}
 .avb.on .avt{animation:avhop .6s ease-out 1,avsway 3.4s ease-in-out .6s infinite}
 /* avatar tile shape and faces: a rounded tile; the mouth turns happy for a right answer, the winner and the picked animal, sad for a wrong answer */
+.nm.wait{opacity:.6}
+.rdy{flex:none;width:20px;height:20px;margin-right:-6px;border-radius:50%;background:var(--ok);box-shadow:inset 0 -2px 0 var(--ok-d);display:grid;place-items:center}
+.rdy svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.rdybar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:66px;background:var(--ok);box-shadow:inset 0 -7px 0 var(--ok-d),var(--sh);padding:4px 10px 9px 26px;font:400 24px/1 var(--disp)}
+.rdybar .link{font:700 14px/1 "Fredoka",sans-serif;padding:0 10px}
 .avt{border-radius:30%;overflow:hidden}
 .avb{border-radius:30%}
 .avt .mh,.avt .ms{display:none}
@@ -230,7 +236,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <div class="sub"><span id="hint">Create a game, share the link, and everyone plays on their own phone.</span><button class="link" id="snd">Sound on</button></div>
-  <p class="note" style="font-size:13px">Version 13</p>
+  <p class="note" style="font-size:13px">Version 14</p>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -278,8 +284,8 @@ button.tile:active{transform:translateY(2px)}
       <h3>Live game</h3>
       <ol>
         <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the link or the 6-digit PIN. The host plays too.</li>
-        <li>Everyone else opens the link, or taps <b>Join with PIN</b>, and picks a nickname and an animal.</li>
-        <li>The host starts the game. Each letter brings one clue, and the answer starts with that letter.</li>
+        <li>Everyone else opens the link, or taps <b>Join with PIN</b>, picks a nickname and an animal, then taps <b>I'm ready</b>.</li>
+        <li>The host starts the game once everyone is ready. Each letter brings one clue, and the answer starts with that letter.</li>
         <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass.</li>
         <li>When everyone has answered, the scoreboard opens and counts down from 5 to the next question.</li>
         <li>After the last letter, the podium shows the top three and the full ranking.</li>
@@ -509,7 +515,7 @@ let state='menu',G=null,WHO=null;
 const quit=$('#quit'),QX=quit.innerHTML;let qArm=0;
 function disarm(){clearTimeout(qArm);qArm=0;quit.classList.remove('arm');quit.innerHTML=QX;quit.setAttribute('aria-label','Close game')}
 quit.addEventListener('click',()=>{if(qArm){toMenu();return}quit.classList.add('arm');quit.textContent='Quit?';quit.setAttribute('aria-label','Press again to quit');qArm=later(disarm,2500)});
-function panel(k){for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);$('#helpBtn').hidden=k!=='menu'}
+function panel(k){for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);setHelp(k==='menu')}
 const nx=ms=>{const g=G;later(()=>{if(G===g&&state==='play')next()},ms)};
 function fx(t,c){const e=document.createElement('div');e.className='fx '+(c||'');e.textContent=t;stage.appendChild(e);later(()=>e.remove(),1000)}
 function setCenter(html){center.classList.remove('pop');center.innerHTML=html;void center.offsetWidth;center.classList.add('pop')}
@@ -519,6 +525,8 @@ function setTint(c){tint.style.background=c||'transparent';tint.style.opacity=c?
 const help=$('#help');let helpBack=null;
 function openHelp(){helpBack=document.activeElement;help.hidden=false;$('.hbody').scrollTop=0;try{$('#helpX').focus({preventScroll:true})}catch(e){}}
 function closeHelp(){if(help.hidden)return;help.hidden=true;try{helpBack&&helpBack.focus({preventScroll:true})}catch(e){}}
+/* the ? is shown on the home screen and on every screen before a live game starts; it moves aside when the close button is there */
+function setHelp(on){const b=$('#helpBtn');b.hidden=!on;b.classList.toggle('side',!quit.hidden)}
 $('#helpBtn').addEventListener('click',openHelp);$('#helpX').addEventListener('click',closeHelp);
 help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
 
@@ -708,7 +716,7 @@ const freshPl=()=>({s:0,st:0,last:0,r:null,t:0,inv:{x2:1,h5:1,sh:1},pu:null,act:
 function hostForm(){initAudio();leaveRoom();state='hostform';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
   setCenter(`<div class="mid">Create a game</div><div class="tag">You play too. Pick a nickname<br>and an animal.</div>`);
   LP.innerHTML=`<form class="panel" id="hf" style="padding:0" autocomplete="off"><input class="field" id="hNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Create game</button></form><p class="note" id="hMsg"></p><button class="link" data-act="menu">Menu</button>`;
-  $('#hNm').value=S.nick||'';setAv(pickAv);try{$('#hNm').focus({preventScroll:true})}catch(e){}
+  $('#hNm').value=S.nick||'';setAv(pickAv);setHelp(true);try{$('#hNm').focus({preventScroll:true})}catch(e){}
 }
 async function hostGame(){if(state!=='hostform')return;const nm=clean(($('#hNm')||{}).value);
   if(!nm){$('#hMsg').textContent='Enter a nickname.';return}
@@ -727,6 +735,7 @@ function hostPeers(ch){if(!H)return;const here=new Set();let changed=false;
     let e=H.pl.get(p.peer);const nm=clean(pr.nm)||'Player',av=avIdx(pr.av);
     if(!e){if(H.pl.size>=50)continue;e=Object.assign({nm,av},freshPl());H.pl.set(p.peer,e);changed=true;snd(600+(H.pl.size%8)*60,.08,'triangle',.1)}
     else if(e.nm!==nm||e.av!==av){e.nm=nm;e.av=av;changed=true}
+    const rd=pr.rd===H.g;if(e.rd!==rd){e.rd=rd;changed=true}
     here.add(p.peer);
     const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<4&&!e.hide.includes(a.i)){H.ans.set(p.peer,{i:a.i,t:Math.max(0,p.updatedAt-H.q0)});changed=true;snd(880,.04,'sine',.05)}
     const u=pr.u;if(u&&u.g===H.g&&u.n===H.n)pickPu(e,u.k)}
@@ -747,15 +756,15 @@ function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,tot:H.qs.length||H.
   if(H.ph==='board'||H.ph==='end'){const r=ranked();o.s={};r.slice(0,50).forEach(([p,v],k)=>o.s[p]=[v.s,k+1,v.last,v.st,v.r,v.t,[v.inv.x2,v.inv.h5,v.inv.sh]]);o.top=r.slice(0,50).map(rowOf)}
   R.presence({r:'h',h:o}).catch(()=>{});
 }
-function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);
-  if(H.ph==='lobby'){
+function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);setHelp(H.ph==='lobby');
+  if(H.ph==='lobby'){const rdN=readyCount(),all=n>0&&rdN===n;
     setCenter(`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag">Share the link or have<br>players enter the PIN</div>`);
     LP.innerHTML=`<div class="lrow"><span class="pill lnk" id="lnk">${esc(location.host)}/?pin=${H.pin}</span><button class="btn2 blue" data-act="share" style="flex:none;padding:4px 16px">Share link</button></div>
-      <div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':''}</span>`).join('')}</div>${n?'':'<p class="note">Waiting for players…</p>'}
+      <div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
       <div class="seg"><label>Letters</label>${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All letters':v+' letters'}</button>`).join('')}</div>
       <div class="seg"><label>Time</label>${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
-      <button class="big-btn" data-act="start" ${n?'':'disabled'}>Start · ${n+1} players</button>
-      <div class="sub"><span>You run the game and play too.</span><button class="link" data-act="menu">Cancel</button></div>`;
+      <button class="big-btn" data-act="start" ${all?'':'disabled'}>${!n?'Waiting for players':all?`Start · ${n+1} players`:`${rdN} of ${n} ready`}</button>
+      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':'<span>You run the game and play too.</span>'}<button class="link" data-act="menu">Cancel</button></div>`;
   }else if(H.ph==='q'){
     setCenter(`<div class="big">${q.L}</div><div class="chip">Starts with ${q.L}</div><div class="q">${esc(q.q)}</div>`);
     hostTiles();
@@ -771,7 +780,10 @@ function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)|
   H.sel=i;H.ans.set(HID,{i,t:Date.now()-H.q0});snd(700,.06,'triangle',.1);buzz(15);hostTiles();maybeClose()}
 function hostPu(k){const me=H&&H.pl.get(HID);if(!me||!pickPu(me,k))return;snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(me.inv,me.pu)}
 function updQ(){const c=$('#lCnt');if(c&&H)c.textContent='Answers '+((H.ans.has(HID)?1:0)+[...H.here].filter(x=>H.ans.has(x)).length)+' / '+(H.here.size+1)}
-function startGame(){if(!H||!H.here.size)return;
+/* players confirm they are ready; the host starts when all have, or decides to start anyway */
+const RDY='<i class="rdy" aria-label="ready"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg></i>';
+function readyCount(){return [...H.here].filter(p=>(H.pl.get(p)||{}).rd).length}
+function startGame(force){if(!H||!H.here.size||H.ph!=='lobby')return;if(!force&&readyCount()!==H.here.size)return;
   const pick=H.len>=N?LET.slice():shuf(LET).slice(0,H.len).sort((a,b)=>LET.indexOf(a)-LET.indexOf(b));
   H.qs=pick.map(L=>{const p=pickQ(L);return{L,q:p.q.q,o:p.o,c:p.o.indexOf(p.q.a)}});
   H.n=-1;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
@@ -806,7 +818,7 @@ function hostTick(){if(!H)return;
 function joinForm(){initAudio();leaveRoom();state='join';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
   setCenter(`<div class="mid">Join a game</div><div class="tag">Enter the 6-digit PIN from the host,<br>then pick a nickname and an animal</div>`);
   LP.innerHTML=`<form class="panel" id="jf" style="padding:0" autocomplete="off"><input class="field" id="jPin" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><input class="field" id="jNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Join</button></form><p class="note" id="jMsg"></p><button class="link" data-act="menu">Menu</button>`;
-  $('#jNm').value=S.nick||'';setAv(pickAv);try{$('#jPin').focus({preventScroll:true})}catch(e){}
+  $('#jNm').value=S.nick||'';setAv(pickAv);setHelp(true);try{$('#jPin').focus({preventScroll:true})}catch(e){}
 }
 async function joinGame(){const pin=($('#jPin').value||'').replace(/\D/g,''),nm=clean($('#jNm').value),m=$('#jMsg');
   if(pin.length!==6){m.textContent='The PIN has 6 digits.';return}
@@ -815,9 +827,9 @@ async function joinGame(){const pin=($('#jPin').value||'').replace(/\D/g,''),nm=
   liveWait('Connecting','Looking for PIN '+pin+'…');
   let r;try{r=await connect(pin,false)}catch(e){if(state==='player'){const c=e&&e.code;if(c==='noroom'||c==='full'){joinForm();$('#jPin').value=pin;$('#jMsg').textContent=c==='full'?'This game is full.':'No open game with this PIN. Check the PIN.'}else liveFail()}return}
   if(state!=='player'){r.leave().catch(()=>{});return}
-  R=r;PL={pin,nm,av:pickAv,g:null,n:-1,sel:null,rev:-1,qT:0,ms:10000,me:null,h:null,seen:false,q:null,sec:0,nx:0,bT:0,inv:invOf([1,1,1]),pu:null,act:null,hide:[],endG:null};
+  R=r;PL={pin,nm,av:pickAv,g:null,n:-1,sel:null,rev:-1,qT:0,ms:10000,me:null,h:null,seen:false,q:null,sec:0,nx:0,bT:0,inv:invOf([1,1,1]),pu:null,act:null,hide:[],endG:null,rd:null};
   setWho({nm,av:PL.av,pts:0});
-  R.presence({r:'p',nm,av:PL.av,a:null,u:null}).catch(()=>{});
+  R.presence({r:'p',nm,av:PL.av,a:null,u:null,rd:null}).catch(()=>{});
   R.onPeers(playerPeers,()=>{if(state==='player')liveFail()});
   later(()=>{if(state==='player'&&PL&&!PL.seen)liveWait('No game','No open game was found with this PIN. Check the PIN.')},9000);
 }
@@ -826,14 +838,12 @@ function playerPeers(ch){if(!PL)return;const me=ch.peers.find(p=>p.isMe&&p.sameT
   if(!host){if(PL.seen&&PL.h){PL.h=null;setTint();liveWait('Game over','The host left or lost their connection.')}return}
   const h=host.presence.h;if(h===PL.h)return;PL.h=h;PL.seen=true;playerApply(h);
 }
-function playerApply(h){
+function playerApply(h){setHelp(h.ph==='lobby');if(h.ph!=='lobby')closeHelp();
   if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
   const s=(h.s&&PL.me&&Array.isArray(h.s[PL.me]))?h.s[PL.me]:null;
   const opts=Array.isArray(h.o)?h.o.slice(0,4).map(String):[];
   const L=LET.includes(h.L)?h.L:'?';
-  if(h.ph==='lobby'){setTint();PL.ls='';liveDots(null);ring.classList.add('spin');whoPts(0);
-    setCenter(`<div class="mid">You are in!</div><div class="tag">${esc(PL.nm)}, the game starts soon.</div>`);
-    LP.innerHTML=`<p class="note">The question and the answers will show up here. Faster answers score more.</p><button class="btn2 blue" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
+  if(h.ph==='lobby'){setTint();PL.ls='';liveDots(null);ring.classList.add('spin');whoPts(0);playerLobby();
   }else if(h.ph==='q'){ring.classList.remove('spin');if(h.n!==PL.n){PL.n=h.n;PL.sel=null;PL.qT=Date.now();PL.ms=Math.min(60000,Math.max(3000,+h.ms||10000));PL.sec=0;PL.q={L,q:String(h.q||''),o:opts};
       const m=h.pu&&PL.me&&Array.isArray(h.pu[PL.me])?h.pu[PL.me]:null;PL.act=m&&PU[m[0]]?m[0]:null;PL.hide=PL.act==='h5'?m.slice(1,3).map(Number).filter(i=>i>=0&&i<4):[];PL.pu=null;
       setTint();markCur(L);playerQ();snd(440,.1,'triangle',.12,880)}
@@ -845,6 +855,13 @@ function playerApply(h){
     if(PL.endG!==h.g){PL.endG=h.g;if(s&&s[1]<=3){fanfare();confetti()}}
   }
 }
+/* waiting room: the player confirms they are ready; the confirmation is tied to this game, so a new game asks again */
+function playerLobby(){const rd=PL.rd!==null&&PL.rd===PL.g;
+  setCenter(rd?`<div class="mid">Ready!</div><div class="tag">${esc(PL.nm)}, waiting for the host<br>to start the game.</div>`:`<div class="mid">You are in!</div><div class="tag">${esc(PL.nm)}, tap the button<br>when you are ready.</div>`);
+  LP.innerHTML=(rd?`<div class="pill rdybar"><span>You are ready</span><button class="link" data-act="unready">Not ready</button></div>`:`<button class="big-btn" data-act="ready">I'm ready</button>`)
+    +`<p class="note">The question and the answers will show up here. Faster answers score more. Tap ? to see how to play.</p><button class="btn2 blue" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
+}
+function playerReady(on){if(!PL||!R||!PL.h||PL.h.ph!=='lobby')return;PL.rd=on?PL.g:null;R.presence({rd:PL.rd}).catch(()=>{});if(on){snd(660,.08,'triangle',.12,990);buzz(15)}playerLobby()}
 function playerQ(){const q=PL.q,over=Date.now()-PL.qT>=PL.ms;
   setCenter(`<div class="big">${q.L}</div><div class="chip">Starts with ${q.L}</div><div class="q">${esc(q.q)}</div>`);
   LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?'Answer sent, hang on…':over?'Time is up: pass':PL.act?PU[PL.act].on:'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
@@ -868,10 +885,11 @@ LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
   if(a==='menu')toMenu();else if(a==='solo'){leaveRoom();start()}
   else if(a==='share')shareLink();
   else if(a==='av')setAv(+b.dataset.i);
+  else if(a==='ready')playerReady(true);else if(a==='unready')playerReady(false);
   else if(a==='ans'){if(state==='host')hostAns(+b.dataset.i);else playerAns(+b.dataset.i)}
   else if(a==='pu'){if(state==='host')hostPu(b.dataset.k);else playerPu(b.dataset.k)}
   else if(H){if(a==='len'){H.len=+b.dataset.v;hostRender()}else if(a==='ms'){H.ms=+b.dataset.v;hostRender()}
-    else if(a==='start')startGame();else if(a==='close')closeQ();
+    else if(a==='start')startGame(false);else if(a==='force')startGame(true);else if(a==='close')closeQ();
     else if(a==='next'){if(H.ph==='board')nextQ()}
     else if(a==='hold'){if(H.ph==='board'){H.hold=!H.hold;H.bT=Date.now();H.bsec=0;pub();hostRender()}}
     else if(a==='again'){H.g=rid();H.ph='lobby';H.n=-1;H.qs=[];H.sel=null;whoPts(0);setTint();liveDots(null);pub();hostRender()}}
