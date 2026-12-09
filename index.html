@@ -1,16 +1,16 @@
 <!DOCTYPE html>
-<html lang="tr">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Passaparola</title>
-<meta name="description" content="A'dan Z'ye 23 harflik çemberli kelime oyunu. Tek başına oyna ya da canlı oyun kur: sunucu PIN verir, oyuncular PIN ile katılır.">
+<meta name="description" content="An A to Z word game on a ring of 26 letters. Create a live game, share the link or the PIN, and everyone plays on their own phone; or play a solo lap against the clock.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%231d55e6'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%23ffd25a' stroke-width='4'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%23fff'%3EP%3C/text%3E%3C/svg%3E">
 <link rel="preconnect" href="https://fonts.googleapis.com"><link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=Baloo+2:wght@500;600;700;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: TV yarışma stüdyosu, hızlı ve neşeli; IDEA: Passaparola harf çemberi + Kahoot salonu; PICTURE: 23 parlak disk, ortada soru / PIN
-   COLOUR: kobalt sahne, beyaz, doğru yeşil, yanlış kırmızı, pas turuncu; Kahoot şıkları kırmızı/mavi/sarı/yeşil; TYPE: Baloo 2; LAYOUT: HUD / çember / kontroller */
+/* VOICE: TV quiz studio, quick and cheerful; IDEA: an alphabet ring plus a live quiz room; PICTURE: 26 glossy discs with the clue or the PIN in the middle
+   COLOUR: cobalt stage, white, green for right, red for wrong, orange for pass; answer tiles red/blue/yellow/green; TYPE: Baloo 2; LAYOUT: strip / ring / controls */
 :root{color-scheme:dark;--ink:#fff;--mut:#bcd0ff;--disc:#2f6bff;--ok:#19c964;--no:#ff4458;--pas:#ff8f1f;--card:rgba(255,255,255,.09)}
 *{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
 [hidden]{display:none!important}
@@ -26,6 +26,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 </head>
 <body>
 <div id="tint"></div>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true"><defs id="avDefs"></defs></svg>
 <div id="app">
 <style>
 .hud{display:flex;align-items:center;justify-content:space-between;gap:8px;height:50px}
@@ -40,13 +41,19 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .tbar i{display:block;height:100%;width:100%;background:linear-gradient(90deg,#7ee8ff,#fff);border-radius:9px;transition:width .2s linear}
 @keyframes bump{50%{transform:scale(1.18)}}
 @keyframes beat{50%{transform:scale(1.08)}}
+.who{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:40px}
+.who .me{display:flex;align-items:center;gap:9px;font-weight:800;font-size:19px;line-height:1.1}
+.who .me span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.who .pts{flex:none;font-weight:700;font-size:15px;background:var(--card);border-radius:99px;padding:3px 13px;font-variant-numeric:tabular-nums;white-space:nowrap}
+.who .pts b{font-weight:800;font-size:17px}
 </style>
 <div class="hud" id="hud" hidden>
-  <div class="sc"><span>Puan</span><b id="score">0</b></div>
+  <div class="sc"><span>Score</span><b id="score">0</b></div>
   <div class="combo" id="combo"></div>
-  <div class="tm" id="tm">80</div>
+  <div class="tm" id="tm">90</div>
 </div>
 <div class="tbar" id="tbarW" hidden><i id="tbar"></i></div>
+<div class="who" id="who" hidden><div class="me"><span id="whoAv"></span><span id="whoNm"></span></div><div class="pts"><b id="whoPts">0</b> pts</div></div>
 
 <style>
 .stage{flex:1;min-height:0;display:grid;place-items:center;position:relative}
@@ -88,7 +95,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .quit.arm{background:var(--no)}
 </style>
 <div class="stage" id="stage">
-  <button class="quit" id="quit" type="button" aria-label="Oyunu kapat" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
+  <button class="quit" id="quit" type="button" aria-label="Close game" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   <div class="ring spin" id="ring">
     <div class="dots" id="dots"></div>
     <div class="center" id="center"></div>
@@ -136,7 +143,7 @@ button:focus-visible,input:focus-visible{outline:3px solid #fff;outline-offset:2
 .bar i{display:block;height:100%;width:0;border-radius:9px;background:linear-gradient(90deg,#ffd25a,#ff8f1f);transition:width 1s cubic-bezier(.2,.8,.2,1)}
 .msg{margin:0;text-align:center;font-size:16px;line-height:1.3}
 .note{font-size:14px;color:var(--mut);text-align:center;margin:0;font-weight:500;line-height:1.35}
-/* canlı oyun */
+/* live game */
 .tiles{display:grid;grid-template-columns:1fr 1fr;gap:10px}
 .tile{min-height:64px;border-radius:14px;display:flex;align-items:center;gap:10px;padding:8px 12px;font-weight:800;font-size:18px;color:#fff;text-align:left;box-shadow:0 5px 0 rgba(0,0,0,.3);line-height:1.1;overflow-wrap:anywhere;transition:opacity .25s,transform .15s}
 button.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
@@ -152,7 +159,7 @@ button.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .pill.t.warn{background:var(--no)}
 .names{display:flex;flex-wrap:wrap;gap:8px;max-height:24vh;overflow:auto;align-content:flex-start;justify-content:center}
 .nm{padding:3px 12px;border-radius:99px;font-weight:800;color:#fff;animation:in .3s both;max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.board{display:flex;flex-direction:column;gap:6px;max-height:38vh;overflow-y:auto;padding:2px}
+.board{display:flex;flex-direction:column;gap:6px;max-height:30vh;overflow-y:auto;padding:2px}
 .brow{display:flex;align-items:center;gap:10px;background:var(--card);border-radius:14px;padding:7px 12px;font-weight:700;animation:in .35s both}
 .brow b{font-size:20px;width:26px;flex:none}.brow span{flex:1;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.brow em{font-style:normal;font-weight:800;font-variant-numeric:tabular-nums;white-space:nowrap}
 .brow{flex:none}
@@ -160,42 +167,64 @@ button.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 .gain{font-style:normal;font-weight:800;font-size:14px;line-height:1.5;white-space:nowrap;padding:0 9px;border-radius:99px;font-variant-numeric:tabular-nums;background:rgba(25,201,100,.22);color:#7dffb0}
 .gain.no{background:rgba(255,68,88,.22);color:#ff9aa6}.gain.pas{background:rgba(255,143,31,.22);color:#ffc27a}
 .brow.me .gain{background:rgba(11,47,156,.12);color:#0b2f9c}
+.mv{flex:none;width:24px;margin-left:-8px;font-size:11px;font-weight:800;text-decoration:none;white-space:nowrap}
+.mv.up{color:#7dffb0}.mv.down{color:#ff9aa6}.brow.me .mv.up{color:#0d8a43}.brow.me .mv.down{color:#b3142a}
+.tile.out{opacity:.1;filter:grayscale(1)}
+.lnk{flex:1;overflow:hidden;text-overflow:ellipsis;font-size:14px;user-select:text;-webkit-user-select:text}
+.pus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.pu{min-height:48px;border-radius:14px;background:linear-gradient(#9a7bff,#5b3fd6);color:#fff;font-weight:800;font-size:15px;line-height:1.1;box-shadow:0 4px 0 #3a2596;padding:4px 6px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.pu i{font-style:normal;font-size:12px;font-weight:700;opacity:.9}
+.pu:active{transform:translateY(3px);box-shadow:none}
+.pu.on,.pu.on:disabled{opacity:1;background:linear-gradient(#ffd25a,#ff8f1f);color:#4a2100;box-shadow:0 4px 0 #b85b00}
+.podium{margin-top:20px}.pod{position:relative}.pod.me{outline:3px solid #fff;outline-offset:-3px}
+.pod small{position:absolute;top:-21px;left:50%;transform:translateX(-50%);background:#fff;color:#0b2f9c;border-radius:99px;padding:0 9px;font-size:12px;line-height:1.5;font-weight:800}
 .podium{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));align-items:end;gap:8px;height:140px}
 .pod{border-radius:14px 14px 0 0;text-align:center;padding:6px 4px;font-weight:800;display:flex;flex-direction:column;transform-origin:bottom;animation:grow .7s both;box-shadow:inset 0 -6px 0 rgba(0,0,0,.18)}
 .pod b{font-size:26px;line-height:1}.pod span{font-size:14px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pod em{font-style:normal;font-size:13px;opacity:.85}
 @keyframes grow{from{transform:scaleY(0)}}
 @media (max-height:640px){.big-btn{min-height:54px;font-size:22px}.opt{min-height:50px;font-size:17px}.tile{min-height:54px;font-size:16px}.st b,.res b{font-size:20px}.hud{height:44px}.podium{height:110px}}
+.avt{display:block;width:28px;height:28px;flex:none;border-radius:50%;box-shadow:0 0 0 2px rgba(255,255,255,.9)}
+.who .avt{width:30px;height:30px}
+.nm{display:inline-flex;align-items:center;gap:7px;padding:3px 12px 3px 4px;background:rgba(255,255,255,.16)}
+.nm .avt{width:24px;height:24px}
+.brow .avt{width:26px;height:26px}
+.avs{display:flex;gap:10px;overflow-x:auto;padding:6px 5px;scrollbar-width:none;scroll-snap-type:x proximity}
+.avs::-webkit-scrollbar{display:none}
+.avb{flex:none;width:48px;height:48px;border-radius:50%;background:none;padding:3px;scroll-snap-align:center;opacity:.55;transition:opacity .15s,transform .15s}
+.avb .avt{width:42px;height:42px;box-shadow:none}
+.avb.on{opacity:1;transform:scale(1.08);box-shadow:0 0 0 3px #fff}
+.podium{margin-top:58px;height:124px}
+.pod{padding-top:9px}
+.pod .avt{position:absolute;top:-54px;left:50%;margin-left:-22px;width:44px;height:44px}
+.pod b{font-size:22px}
+.pod small{top:-11px}
+@media (max-height:640px){.podium{height:112px}}
+.brow b{display:flex;flex-direction:column;justify-content:center;line-height:1}
+.mv{width:auto;margin:2px 0 0;font-size:10px;line-height:1}
+.link{white-space:nowrap}
 </style>
 <div class="panel" id="pMenu">
-  <div class="stats">
-    <div class="st"><b id="mBest">0</b><span>En iyi skor</span></div>
-    <div class="st"><b id="mLvl">1</b><span id="mTitle">Çaylak</span></div>
-    <div class="st"><b id="mStreak">0</b><span>Gün serisi</span></div>
-  </div>
-  <div class="seg" id="seg"><button data-m="c">Şıklı · hızlı</button><button data-m="t">Yazarak · klasik</button></div>
-  <button class="big-btn" id="play">Tek oyna</button>
-  <div class="two"><button class="btn2 blue" id="hostBtn">Canlı oyun kur</button><button class="btn2" id="joinBtn">PIN ile katıl</button></div>
-  <div class="sub"><span id="hint">Bilemediğin harfe pas de, tur sonunda geri gelir.</span><button class="link" id="snd">Ses açık</button></div>
-  <p class="note" style="font-size:13px">Sürüm 5</p>
+  <button class="big-btn" id="hostBtn">Create live game</button>
+  <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
+  <div class="sub"><span id="hint">Create a game, share the link, and everyone plays on their own phone.</span><button class="link" id="snd">Sound on</button></div>
+  <p class="note" style="font-size:13px">Version 7</p>
 </div>
 
 <div class="panel" id="pPlay" hidden>
   <div class="opts" id="opts"></div>
-  <form class="typ" id="typ" autocomplete="off"><input id="inp" autocapitalize="characters" autocorrect="off" spellcheck="false" enterkeyhint="go" placeholder="Cevabını yaz" aria-label="Cevap"><button class="go" type="submit">Gönder</button></form>
-  <button class="pasbtn" id="pas">Pas</button>
+  <button class="pasbtn" id="pas">Pass</button>
 </div>
 
 <div class="panel" id="pOver" hidden>
   <div class="res">
-    <div><b id="rOk" class="cOk">0</b><span>Doğru</span></div>
-    <div><b id="rNo" class="cNo">0</b><span>Yanlış</span></div>
-    <div><b id="rPas" class="cPas">0</b><span>Boş kalan</span></div>
-    <div><b id="rCombo">0</b><span>En uzun kombo</span></div>
+    <div><b id="rOk" class="cOk">0</b><span>Correct</span></div>
+    <div><b id="rNo" class="cNo">0</b><span>Wrong</span></div>
+    <div><b id="rPas" class="cPas">0</b><span>Left blank</span></div>
+    <div><b id="rCombo">0</b><span>Best combo</span></div>
   </div>
-  <div class="xp"><div class="xpt"><span id="xLvl">Seviye 1</span><span id="xNum">0 / 800 XP</span></div><div class="bar"><i id="xBar"></i></div></div>
   <p class="msg" id="msg"></p>
-  <button class="big-btn" id="again">Bir tur daha</button>
-  <div class="sub"><span id="oMode"></span><button class="link" id="menu">Menü</button></div>
+  <button class="big-btn" id="again">Play again</button>
+  <div class="sub"><span>Pass on a letter and it comes back at the end of the lap.</span><button class="link" id="menu">Menu</button></div>
 </div>
 
 <div class="panel" id="pLive" hidden></div>
@@ -203,147 +232,153 @@ button.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(0,0,0,.3)}
 
 <script>
 {
-const RAW=`A|b|Geceleri gökyüzünde parlayan, Dünya'nın tek doğal uydusu|AY
-A|b|Ormanların kralı olarak bilinen, yeleli yırtıcı|ASLAN
-A|b|Çiçekten çiçeğe konup bal yapan böcek|ARI
-A|b|Türkiye Cumhuriyeti'nin başkenti|ANKARA
-A|b|Bilezik ve sikke yapılan, sarı renkli değerli metal|ALTIN
-B|b|Arıların ürettiği tatlı, yapışkan besin|BAL
-B|b|Suda yaşayan, solungaçlarıyla nefes alan hayvan|BALIK
-B|b|Gökyüzünde süzülen, yağmur getiren su buharı kümesi|BULUT
-B|b|Bebeklerin uyutulduğu, sallanan yatak|BEŞİK
-B|b|Ülkeyi simgeleyen, direğe çekilen renkli kumaş|BAYRAK
-C|b|Pencerelerde kullanılan saydam ve kırılgan malzeme|CAM
-C|b|Haftanın beşinci günü|CUMA
-C|b|Pantolon ya da cekette eşya konan küçük bölme|CEP
-C|b|Masallarda sihirli lambadan çıkan varlık|CİN
-C|b|Bir soruya verilen karşılık|CEVAP
-D|b|Tepeden çok daha yüksek doğal yükselti|DAĞ
-D|b|Tuzlu sudan oluşan geniş su kütlesi|DENİZ
-D|b|Çölde yük taşıyan, hörgüçlü hayvan|DEVE
-D|b|Yemeği çiğnemeye yarayan, ağızdaki sert yapılar|DİŞ
-D|b|Salata ve salçada kullanılan kırmızı sebze|DOMATES
-E|b|Fırında pişen, buğday unundan yapılan temel besin|EKMEK
-E|b|Newton'un başına düştüğü söylenen meyve|ELMA
-E|b|İçinde yaşadığımız, çatısı olan yapı|EV
-E|b|Uzun kulaklı, inatçılığıyla bilinen yük hayvanı|EŞEK
-E|b|Kışın ellerimizi sıcak tutan giysi|ELDİVEN
-F|b|Peynire düşkün olduğu söylenen küçük kemirgen|FARE
-F|b|Hortumu olan, en büyük kara hayvanı|FİL
-F|b|Ekmeğin ve pidenin piştiği kapalı ocak|FIRIN
-F|b|Taze ya da kuru olarak yemeği yapılan baklagil|FASULYE
-F|b|On birer kişilik iki takımın topu ayakla oynadığı spor|FUTBOL
-G|b|Gündüzleri ısı ve ışık veren yıldızımız|GÜNEŞ
-G|b|Görme organımız|GÖZ
-G|b|Dikenli saplı, kırmızısı sevgiyi simgeleyen çiçek|GÜL
-G|b|Altından sonra gelen, beyaz renkli değerli metal|GÜMÜŞ
-G|b|Güneş battıktan sonraki karanlık vakit|GECE
-H|b|Tavşanların sevdiği bilinen turuncu sebze|HAVUÇ
-H|b|Yedi günden oluşan zaman dilimi|HAFTA
-H|b|Soluduğumuz, gözle görülmeyen gaz karışımı|HAVA
-H|b|Hastaların tedavi edildiği kurum|HASTANE
-H|b|Sabahları öterek herkesi uyandıran kümes hayvanı|HOROZ
-I|b|Karanlığı aydınlatan şey|IŞIK
-I|b|Denize ya da göle dökülen büyük akarsu|IRMAK
-I|b|Kışın içilen, öksürüğe iyi gelen çiçek çayı|IHLAMUR
-I|b|Demir deposu olarak bilinen yeşil yapraklı sebze|ISPANAK
-I|b|Kuru olmayan, su değmiş|ISLAK
-I|b|Süt veren büyükbaş çiftlik hayvanı|İNEK
-I|b|Türkiye'nin en kalabalık şehri|İSTANBUL
-I|b|Dikiş dikerken kullanılan ucu sivri araç|İĞNE
-I|b|Bir şeyi bağlamaya yarayan uzun, ince örgü|İP
-I|b|Doktorun yazdığı, eczaneden alınan tedavi maddesi|İLAÇ
-J|b|Bir yarışmada kararı veren kurul|JÜRİ
-J|b|Denge ve esneklik isteyen, salonda yapılan spor|JİMNASTİK
-J|b|Saçı şekillendirmek için kullanılan kıvamlı ürün|JÖLE
-J|b|Kırsal bölgelerde güvenliği sağlayan kolluk kuvveti|JANDARMA
-J|b|Kayaları ve yer kabuğunu inceleyen bilim|JEOLOJİ
-K|b|Miyavlayan evcil hayvan|KEDİ
-K|b|Yazı yazmak için kullanılan araç|KALEM
-K|b|Kışın gökten yağan beyaz taneler|KAR
-K|b|Sayfalardan oluşan, okunan basılı eser|KİTAP
-K|b|Yeşil kabuklu, içi kırmızı iri yaz meyvesi|KARPUZ
-L|b|Hollanda ile özdeşleşen, İstanbul'un da simgesi olan bahar çiçeği|LALE
-L|b|Sarı kabuklu, ekşi narenciye|LİMON
-L|b|Deneylerin yapıldığı oda|LABORATUVAR|LABORATUAR
-L|b|Ortaokuldan sonra gidilen okul|LİSE
-L|b|Odayı aydınlatan, ampullü aydınlatma aracı|LAMBA
-M|b|Üzerinde yemek yenen, ayaklı mobilya|MASA
-M|b|Uzun, sarı kabuklu, maymunların sevdiği meyve|MUZ
-M|b|Kâğıda yazılıp zarfla gönderilen yazı|MEKTUP
-M|b|Açık havada gökyüzünün rengi|MAVİ
-M|b|"Bir varmış bir yokmuş" diye başlayan hikâye|MASAL
-N|b|Kırmızı taneli, ekşisi de yapılan kış meyvesi|NAR
-N|b|Akarsu; Mısır'dan geçen Nil gibi|NEHİR
-N|b|Ayran ve cacığa yakışan ferah kokulu yeşil bitki|NANE
-N|b|Yılın dördüncü ayı|NİSAN
-N|b|Bilekten ölçülen kalp atışı|NABIZ
-O|b|Ağaçların sık bulunduğu geniş alan|ORMAN
-O|b|Öğrencilerin eğitim aldığı bina|OKUL
-O|b|Pasifik ya da Atlantik gibi çok büyük su kütlesi|OKYANUS
-O|b|Çocukların eğlenmek için oynadığı eşya|OYUNCAK
-O|b|Şehirler arası yolcu taşıyan büyük taşıt|OTOBÜS
-P|b|Doğum günlerinde mumları üflenen tatlı|PASTA
-P|b|Kışın giyilen kalın, uzun dış giysi|PALTO
-P|b|Siyah beyaz, soğukta yaşayan, uçamayan kuş|PENGUEN
-P|b|Hamur üzerine sos ve peynir konan İtalyan yemeği|PİZZA|PİZA
-P|b|Kızartması ve püresi yapılan yumru sebze|PATATES
-R|b|Hava akımına verilen ad|RÜZGÂR|RÜZGAR
-R|b|Uyurken görülen hayal|RÜYA
-R|b|Kırmızı, sarı, mavi; her birine verilen genel ad|RENK
-R|b|Uzaya fırlatılan, alev saçarak yükselen araç|ROKET
-R|b|Tablo, resim yapan sanatçı|RESSAM
-S|b|İçtiğimiz, hayatın kaynağı olan sıvı|SU
-S|b|İneklerden sağılan beyaz içecek|SÜT
-S|b|Akrep ve yelkovanı olan, zamanı gösteren araç|SAAT
-S|b|Halka şeklinde, susamlı fırın lezzeti|SİMİT
-S|b|Sınıfta öğrencilerin oturduğu uzun masa|SIRA
-T|b|Yumurtlayan kümes hayvanı|TAVUK
-T|b|Uzun kulaklı, zıplayarak koşan hayvan|TAVŞAN
-T|b|Raylar üzerinde giden vagonlu taşıt|TREN
-T|b|Yemeğe lezzet veren beyaz mineral|TUZ
-T|b|Sınıfta öğretmenin yazı yazdığı büyük yüzey|TAHTA
-U|b|Gökyüzünde yolcu taşıyan kanatlı taşıt|UÇAK
-U|b|Gece yorgunluğumuzu gideren dinlenme hâli|UYKU
-U|b|Gezegenlerin ve yıldızların bulunduğu sonsuz boşluk|UZAY
-U|b|Öğütülmüş buğdaydan elde edilen beyaz toz|UN
-U|b|Bir işi çok iyi bilen, ustalaşmış kişi|USTA
-V|b|Çiçek konulan süs kabı|VAZO
-V|b|Uğruna fedakârlık edilen yurt|VATAN
-V|b|File üzerinden topla oynanan takım sporu|VOLEYBOL
-V|b|Trenin her bir bölmesi|VAGON
-V|b|Vatandaşların devlete ödediği para|VERGİ
-Y|b|Gökten düşen su damlaları|YAĞMUR
-Y|b|Tavuğun verdiği, kahvaltıda haşlanıp yenen besin|YUMURTA
-Y|b|Ağaçların yeşil bölümleri|YAPRAK
-Y|b|Geceleri gökyüzünde parlayan ışık noktaları|YILDIZ
-Y|b|Mevsimlerin en sıcağı|YAZ
-Z|b|Uzun boyunlu, benekli Afrika hayvanı|ZÜRAFA|ZURAFA
-Z|b|Siyah beyaz çizgili, ata benzeyen hayvan|ZEBRA
-Z|b|Yağı çıkarılan, yeşil ya da siyah küçük meyve|ZEYTİN
-Z|b|Mektubun konduğu kâğıt kılıf|ZARF
-Z|b|Kapının yanındaki, basınca çalan düğme|ZİL`;
-const LET=[...'ABCDEFGHIJKLMNOPRSTUVYZ'], N=LET.length;
+/* letter|clue|answer. The three wrong options for a clue are other answers from the same letter. */
+const RAW=`A|The largest rainforest on Earth, in South America|AMAZON
+A|A red or green fruit said to keep the doctor away|APPLE
+A|A tiny insect that lives in colonies and carries many times its own weight|ANT
+A|It rings to wake you up in the morning|ALARM
+A|A person who travels into space|ASTRONAUT
+B|A flying mammal that sleeps upside down|BAT
+B|A long yellow fruit that monkeys love|BANANA
+B|A structure built to cross a river|BRIDGE
+B|The insect that makes honey|BEE
+B|Pages bound together that you read|BOOK
+C|The pet that says meow|CAT
+C|A white fluffy shape floating in the sky|CLOUD
+C|An orange vegetable rabbits are said to love|CARROT
+C|A large stone fortress where a king might live|CASTLE
+C|It hangs on the wall and shows the time|CLOCK
+D|The animal known as man's best friend|DOG
+D|A very dry, sandy region with almost no rain|DESERT
+D|A precious stone, the hardest natural material|DIAMOND
+D|A person who treats sick people|DOCTOR
+D|A giant reptile that died out millions of years ago|DINOSAUR
+E|The largest land animal, with a trunk|ELEPHANT
+E|The planet we live on|EARTH
+E|Laid by hens and often eaten at breakfast|EGG
+E|The organ you see with|EYE
+E|The machine that powers a car|ENGINE
+F|An animal that lives in water and breathes through gills|FISH
+F|It burns and gives off heat and light|FIRE
+F|A green amphibian that hops and croaks|FROG
+F|The colourful part of a plant that blooms|FLOWER
+F|A tool with prongs used for eating|FORK
+G|A tall African animal with a very long neck|GIRAFFE
+G|A stringed instrument, acoustic or electric|GUITAR
+G|Small fruits that grow in bunches and are made into wine|GRAPES
+G|The clear material used in windows|GLASS
+G|A precious yellow metal|GOLD
+H|The sweet food made by bees|HONEY
+H|An animal you can ride that gallops|HORSE
+H|The organ that pumps blood around the body|HEART
+H|A building where a family lives|HOUSE
+H|A tool used to drive nails|HAMMER
+I|Frozen water|ICE
+I|Land completely surrounded by water|ISLAND
+I|A small creature with six legs|INSECT
+I|The global network that connects computers|INTERNET
+I|A hot appliance for pressing clothes|IRON
+J|A thick tropical forest|JUNGLE
+J|A drink squeezed from fruit|JUICE
+J|A boneless sea creature with stinging tentacles|JELLYFISH
+J|A short coat|JACKET
+J|The largest planet in our solar system|JUPITER
+K|An Australian animal that hops and carries its young in a pouch|KANGAROO
+K|It opens a lock|KEY
+K|The room where food is cooked|KITCHEN
+K|It flies on a string in the wind|KITE
+K|The male ruler of a kingdom|KING
+L|The big cat called the king of the jungle|LION
+L|A sour yellow citrus fruit|LEMON
+L|A place full of books you can borrow|LIBRARY
+L|A flash of electricity in the sky during a storm|LIGHTNING
+L|The flat green part of a tree|LEAF
+M|Earth's natural satellite|MOON
+M|An animal that swings through trees and loves bananas|MONKEY
+M|A very high natural peak, much taller than a hill|MOUNTAIN
+M|The white drink that comes from cows|MILK
+M|A glass surface that shows your reflection|MIRROR
+N|The part of your face you smell with|NOSE
+N|The dark time after sunset|NIGHT
+N|Where birds lay their eggs|NEST
+N|Printed pages with the day's news|NEWSPAPER
+N|Jewellery worn around the neck|NECKLACE
+O|A huge body of salt water, like the Pacific|OCEAN
+O|A citrus fruit that is also a colour|ORANGE
+O|A sea animal with eight arms|OCTOPUS
+O|A bird that hunts at night and hoots|OWL
+O|A vegetable that makes you cry when you chop it|ONION
+P|A black-and-white bird that cannot fly and lives in the cold|PENGUIN
+P|An Italian dish of dough, tomato sauce and cheese|PIZZA
+P|A keyboard instrument with black and white keys|PIANO
+P|A writing tool with a graphite core|PENCIL
+P|A huge stone monument of ancient Egypt|PYRAMID
+Q|The wife of a king|QUEEN
+Q|A sentence that asks for an answer|QUESTION
+Q|Making very little noise|QUIET
+Q|One of four equal parts|QUARTER
+Q|A short test of knowledge|QUIZ
+R|Water falling from clouds|RAIN
+R|An arc of colours in the sky after a shower|RAINBOW
+R|A long-eared animal that hops|RABBIT
+R|A vehicle launched into space|ROCKET
+R|A large natural stream of flowing water|RIVER
+S|The star at the centre of our solar system|SUN
+S|White flakes that fall in winter|SNOW
+S|An eight-legged creature that spins webs|SPIDER
+S|The place where children go to learn|SCHOOL
+S|A legless reptile that slithers|SNAKE
+T|A big striped cat|TIGER
+T|A vehicle that runs on rails|TRAIN
+T|A tall plant with a trunk and branches|TREE
+T|The red fruit used to make ketchup|TOMATO
+T|An instrument for looking at distant stars|TELESCOPE
+U|You hold it over your head in the rain|UMBRELLA
+U|A mythical horse with a single horn|UNICORN
+U|Everything that exists: space, stars and galaxies|UNIVERSE
+U|Matching clothes worn by a team or a school|UNIFORM
+U|The brother of your mother or father|UNCLE
+V|A mountain that erupts lava|VOLCANO
+V|A stringed instrument played with a bow under the chin|VIOLIN
+V|A container for cut flowers|VASE
+V|A settlement smaller than a town|VILLAGE
+V|The low land between mountains|VALLEY
+W|The largest animal in the ocean|WHALE
+W|The clear liquid all life needs|WATER
+W|An opening in a wall filled with glass|WINDOW
+W|The coldest season|WINTER
+W|A wild relative of the dog that howls|WOLF
+X|A musical instrument with wooden bars struck by mallets|XYLOPHONE
+X|The image doctors use to look at bones|X-RAY
+X|A noble gas with the symbol Xe|XENON
+X|A short informal word for Christmas|XMAS
+X|The plant tissue that carries water up from the roots|XYLEM
+Y|The colour of ripe bananas and lemons|YELLOW
+Y|A period of 365 days|YEAR
+Y|A creamy food made from fermented milk|YOGURT
+Y|A luxury boat for sailing|YACHT
+Y|A toy that goes up and down on a string|YO-YO
+Z|A striped African animal that looks like a horse|ZEBRA
+Z|A place where animals are kept for visitors to see|ZOO
+Z|The number that comes before one|ZERO
+Z|A fastener with interlocking teeth on a jacket|ZIPPER
+Z|A line that turns sharply left and right|ZIGZAG`;
+const LET=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],N=LET.length;
 const Q={};
-RAW.split('\n').forEach(l=>{const [L,t,q,a,...alt]=l.split('|');(Q[L]=Q[L]||[]).push({L,t,q,a,alts:[a,...alt]})});
+RAW.split('\n').forEach(l=>{const [L,q,a]=l.split('|');(Q[L]=Q[L]||[]).push({L,q,a})});
 const $=s=>document.querySelector(s);
 const app=$('#app'),stage=$('#stage'),ring=$('#ring'),dotsEl=$('#dots'),center=$('#center'),LP=$('#pLive'),tint=$('#tint');
 const KEY='passaparola_v1';
-const S={best:{c:0,t:0},xp:0,streak:0,last:'',mode:'c',mute:false,nick:''};
-try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');Object.assign(S,d);S.best=Object.assign({c:0,t:0},d.best||{})}catch(e){}
+const S={mute:false,nick:'',av:-1};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');S.mute=!!d.mute;S.nick=typeof d.nick==='string'?d.nick:'';S.av=Number.isInteger(d.av)?d.av:-1}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
-const TITLES=[[1,'Çaylak'],[3,'Meraklı'],[5,'Kelime Avcısı'],[8,'Sözlük Kurdu'],[12,'Bilge'],[16,'Passaparola Ustası'],[22,'Efsane']];
-function lvl(xp){let n=1,need=800;while(xp>=need){xp-=need;n++;need=800+400*(n-1)}return{n,cur:xp,need,title:TITLES.filter(t=>n>=t[0]).pop()[1]}}
-const dkey=d=>d.getFullYear()+'-'+(d.getMonth()+1)+'-'+d.getDate();
-const fmt=n=>(+n||0).toLocaleString('tr-TR');
+const fmt=n=>(+n||0).toLocaleString('en-US');
+const ord=n=>{n=+n||0;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const FM={'Ç':'C','Ğ':'G','İ':'I','Ö':'O','Ş':'S','Ü':'U','Â':'A','Î':'I','Û':'U'};
-const fold=s=>s.toLocaleUpperCase('tr-TR').replace(/[^A-ZÇĞİIÖŞÜÂÎÛ]/g,'').replace(/[ÇĞİÖŞÜÂÎÛ]/g,c=>FM[c]);
-function lev(a,b){const m=a.length,n=b.length,d=Array.from({length:m+1},(_,i)=>[i]);for(let j=1;j<=n;j++)d[0][j]=j;for(let i=1;i<=m;i++)for(let j=1;j<=n;j++)d[i][j]=Math.min(d[i-1][j]+1,d[i][j-1]+1,d[i-1][j-1]+(a[i-1]===b[j-1]?0:1));return d[m][n]}
 const pickQ=L=>{const pool=Q[L],q=pool[Math.random()*pool.length|0];return{q,o:shuf([q.a,...shuf(pool.filter(x=>x!==q).map(x=>x.a)).slice(0,3)])}};
 
-/* ses & titreşim */
+/* sound & vibration */
 let ac=null;
 function initAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
 function snd(f,d=.12,type='sine',v=.14,to){if(!ac||S.mute)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
@@ -351,46 +386,64 @@ const later=(fn,ms)=>setTimeout(fn,ms);
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const fanfare=()=>[523,659,784,1047].forEach((f,k)=>later(()=>snd(f,.18,'triangle',.13),k*110));
 
-/* çember */
+/* animal profiles: twelve original faces drawn here; a player picks one and it travels with their nickname */
+const EY=(y,dx=5.5,r=2.1)=>`<circle cx="${24-dx}" cy="${y}" r="${r}" fill="#1b1b2f"/><circle cx="${24+dx}" cy="${y}" r="${r}" fill="#1b1b2f"/><circle cx="${24-dx+.7}" cy="${y-.7}" r=".7" fill="#fff"/><circle cx="${24+dx+.7}" cy="${y-.7}" r=".7" fill="#fff"/>`;
+const ANIMALS=[
+['Fox','#ffd8a8',`<path d="M9 9l4 15 9-9zM39 9l-4 15-9-9z" fill="#f07a1a"/><path d="M11.5 13l2.5 8 4.5-4.5zM36.5 13l-2.5 8-4.5-4.5z" fill="#3a2a22"/><circle cx="24" cy="27" r="14" fill="#f07a1a"/><path d="M10.5 29c3 8 8 12 13.5 12s10.5-4 13.5-12c-4 1-7 0-9-3-2 3-7 3-9 0-2 3-5 4-9 3z" fill="#fff"/>${EY(24.5)}<ellipse cx="24" cy="32" rx="2.4" ry="1.8" fill="#1b1b2f"/>`],
+['Panda','#9be7c4',`<circle cx="12.5" cy="15" r="5.5" fill="#1b1b2f"/><circle cx="35.5" cy="15" r="5.5" fill="#1b1b2f"/><circle cx="24" cy="27" r="14" fill="#fff"/><ellipse cx="18" cy="25.5" rx="4" ry="5" fill="#1b1b2f" transform="rotate(18 18 25.5)"/><ellipse cx="30" cy="25.5" rx="4" ry="5" fill="#1b1b2f" transform="rotate(-18 30 25.5)"/><circle cx="18.5" cy="25" r="1.6" fill="#fff"/><circle cx="29.5" cy="25" r="1.6" fill="#fff"/><ellipse cx="24" cy="31.5" rx="2.2" ry="1.6" fill="#1b1b2f"/><path d="M24 33v2M21 36.5c1.5 1.3 4.5 1.3 6 0" stroke="#1b1b2f" stroke-width="1.2" fill="none" stroke-linecap="round"/>`],
+['Frog','#ffe066',`<circle cx="16" cy="17" r="6.5" fill="#3fb950"/><circle cx="32" cy="17" r="6.5" fill="#3fb950"/><ellipse cx="24" cy="28" rx="15" ry="12.5" fill="#3fb950"/><circle cx="16" cy="17" r="4" fill="#fff"/><circle cx="32" cy="17" r="4" fill="#fff"/><circle cx="16.5" cy="17.5" r="2" fill="#1b1b2f"/><circle cx="31.5" cy="17.5" r="2" fill="#1b1b2f"/><path d="M14 30c4 5 16 5 20 0" stroke="#17642a" stroke-width="1.6" fill="none" stroke-linecap="round"/><circle cx="21.5" cy="25.5" r=".8" fill="#17642a"/><circle cx="26.5" cy="25.5" r=".8" fill="#17642a"/>`],
+['Cat','#c8b6ff',`<path d="M10 10l3 14 9-8zM38 10l-3 14-9-8z" fill="#7d8597"/><path d="M12.5 14l2 7 4.5-4zM35.5 14l-2 7-4.5-4z" fill="#ffb3c6"/><circle cx="24" cy="27" r="14" fill="#7d8597"/>${EY(25.5)}<path d="M22.3 30h3.4L24 32z" fill="#ffb3c6"/><path d="M24 32c-1 2-3 2-4 1M24 32c1 2 3 2 4 1" stroke="#1b1b2f" stroke-width="1.1" fill="none" stroke-linecap="round"/><path d="M8 28l7 1M8 32l7-1M40 28l-7 1M40 32l-7-1" stroke="#fff" stroke-width="1" stroke-linecap="round"/>`],
+['Bear','#a5d8ff',`<circle cx="12.5" cy="15.5" r="5.5" fill="#9c6644"/><circle cx="35.5" cy="15.5" r="5.5" fill="#9c6644"/><circle cx="12.5" cy="15.5" r="2.8" fill="#ddb892"/><circle cx="35.5" cy="15.5" r="2.8" fill="#ddb892"/><circle cx="24" cy="27" r="14" fill="#9c6644"/><ellipse cx="24" cy="32" rx="6.5" ry="5" fill="#ddb892"/>${EY(24.5)}<ellipse cx="24" cy="30" rx="2.4" ry="1.7" fill="#1b1b2f"/><path d="M24 31.5v2M21.5 34.5c1.5 1 3.5 1 5 0" stroke="#1b1b2f" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
+['Rabbit','#ffc9de',`<ellipse cx="17" cy="12" rx="4.2" ry="10" fill="#f8f9fa" transform="rotate(-8 17 12)"/><ellipse cx="31" cy="12" rx="4.2" ry="10" fill="#f8f9fa" transform="rotate(8 31 12)"/><ellipse cx="17" cy="12.5" rx="1.9" ry="7" fill="#ffb3c6" transform="rotate(-8 17 12)"/><ellipse cx="31" cy="12.5" rx="1.9" ry="7" fill="#ffb3c6" transform="rotate(8 31 12)"/><circle cx="24" cy="30" r="13" fill="#f8f9fa"/>${EY(28)}<path d="M22.5 32h3L24 33.8z" fill="#ff8fab"/><path d="M24 33.8v1.5M24 35.3c-1 1.4-2.6 1.4-3.4.6M24 35.3c1 1.4 2.6 1.4 3.4.6" stroke="#1b1b2f" stroke-width="1" fill="none" stroke-linecap="round"/>`],
+['Penguin','#b2f2ff',`<circle cx="24" cy="26" r="15" fill="#22304a"/><circle cx="18.5" cy="26" r="7" fill="#fff"/><circle cx="29.5" cy="26" r="7" fill="#fff"/><ellipse cx="24" cy="32" rx="8" ry="6.5" fill="#fff"/>${EY(25,5.5,2)}<path d="M21 29.5h6L24 34z" fill="#ff9f1c"/>`],
+['Owl','#ffd6a5',`<path d="M11 12l4 10 6-6zM37 12l-4 10-6-6z" fill="#6d597a"/><circle cx="24" cy="27" r="14" fill="#6d597a"/><circle cx="18" cy="25" r="6.3" fill="#fff3d6"/><circle cx="30" cy="25" r="6.3" fill="#fff3d6"/><circle cx="18" cy="25" r="2.6" fill="#1b1b2f"/><circle cx="30" cy="25" r="2.6" fill="#1b1b2f"/><circle cx="18.9" cy="24.1" r=".9" fill="#fff"/><circle cx="30.9" cy="24.1" r=".9" fill="#fff"/><path d="M22 29.5h4L24 33.5z" fill="#ff9f1c"/><path d="M17 36c2 2 5 2 7 0 2 2 5 2 7 0" stroke="#4a3b57" stroke-width="1.2" fill="none" stroke-linecap="round"/>`],
+['Koala','#d8f5a2',`<circle cx="10.5" cy="19" r="7" fill="#868e96"/><circle cx="37.5" cy="19" r="7" fill="#868e96"/><circle cx="10.5" cy="19" r="3.8" fill="#dee2e6"/><circle cx="37.5" cy="19" r="3.8" fill="#dee2e6"/><circle cx="24" cy="27" r="13.5" fill="#adb5bd"/>${EY(25,6)}<ellipse cx="24" cy="29.5" rx="3" ry="4.2" fill="#343a40"/><path d="M21.5 36c1.5 1 3.5 1 5 0" stroke="#343a40" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
+['Lion','#ffec99',`<circle cx="24" cy="26" r="17.5" fill="#b5651d"/><circle cx="14.5" cy="16" r="3.6" fill="#f2b866"/><circle cx="33.5" cy="16" r="3.6" fill="#f2b866"/><circle cx="24" cy="27" r="11.5" fill="#f2b866"/>${EY(25,4.6,1.9)}<path d="M22.2 29h3.6L24 31.2z" fill="#6b3a12"/><path d="M24 31.2c-1 2-3 2-4 .8M24 31.2c1 2 3 2 4 .8" stroke="#6b3a12" stroke-width="1.1" fill="none" stroke-linecap="round"/>`],
+['Pig','#d0bfff',`<path d="M10 12l11 4-8 8zM38 12l-11 4 8 8z" fill="#ff8fa3"/><circle cx="24" cy="27" r="14" fill="#ffb3c1"/>${EY(24)}<ellipse cx="24" cy="31.5" rx="6" ry="4.3" fill="#ff8fa3"/><ellipse cx="21.8" cy="31.5" rx="1.1" ry="1.6" fill="#c9184a"/><ellipse cx="26.2" cy="31.5" rx="1.1" ry="1.6" fill="#c9184a"/>`],
+['Monkey','#96f2d7',`<circle cx="9.5" cy="26" r="4.8" fill="#7f5539"/><circle cx="38.5" cy="26" r="4.8" fill="#7f5539"/><circle cx="9.5" cy="26" r="2.4" fill="#e6ccb2"/><circle cx="38.5" cy="26" r="2.4" fill="#e6ccb2"/><circle cx="24" cy="26" r="14" fill="#7f5539"/><circle cx="19" cy="24.5" r="5.5" fill="#e6ccb2"/><circle cx="29" cy="24.5" r="5.5" fill="#e6ccb2"/><ellipse cx="24" cy="32" rx="8.5" ry="6" fill="#e6ccb2"/>${EY(24.5,5,1.9)}<circle cx="22.8" cy="30" r=".7" fill="#7f5539"/><circle cx="25.2" cy="30" r=".7" fill="#7f5539"/><path d="M20 33.5c2 2 6 2 8 0" stroke="#7f5539" stroke-width="1.2" fill="none" stroke-linecap="round"/>`]
+];
+const AVN=ANIMALS.length;
+$('#avDefs').innerHTML='<clipPath id="avc"><circle cx="24" cy="24" r="24"/></clipPath>'+ANIMALS.map((a,i)=>`<symbol id="av${i}" viewBox="0 0 48 48"><circle cx="24" cy="24" r="24" fill="${a[1]}"/><g clip-path="url(#avc)">${a[2]}</g></symbol>`).join('');
+const avIdx=i=>Math.abs(i|0)%AVN;
+const avHTML=i=>`<svg class="avt" viewBox="0 0 48 48" aria-hidden="true"><use href="#av${avIdx(i)}"/></svg>`;
+let pickAv=S.av>=0?avIdx(S.av):Math.random()*AVN|0;
+const avPick=()=>`<div class="avs" id="avs" role="radiogroup" aria-label="Pick your animal">${ANIMALS.map((a,i)=>`<button type="button" class="avb${i===pickAv?' on':''}" data-act="av" data-i="${i}" role="radio" aria-checked="${i===pickAv}" aria-label="${a[0]}">${avHTML(i)}</button>`).join('')}</div>`;
+function setAv(i){pickAv=avIdx(i);document.querySelectorAll('#avs .avb').forEach((b,k)=>{b.classList.toggle('on',k===pickAv);b.setAttribute('aria-checked',k===pickAv)});
+  const b=document.querySelector('#avs .avb.on');if(b)try{b.scrollIntoView({inline:'nearest',block:'nearest'})}catch(e){}}
+
+/* ring */
 const dots=LET.map(L=>{const d=document.createElement('div');d.className='dot';d.textContent=L;dotsEl.appendChild(d);return d});
-function layout(){const r=stage.getBoundingClientRect();const sz=Math.max(180,Math.floor(Math.min(r.width,r.height-4,520)));const d=sz*.1,R=sz/2-d*.66;ring.style.setProperty('--sz',sz+'px');ring.style.setProperty('--d',d+'px');dots.forEach((el,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;el.style.left=(sz/2+R*Math.cos(a))+'px';el.style.top=(sz/2+R*Math.sin(a))+'px'})}
+function layout(){const r=stage.getBoundingClientRect();const sz=Math.max(180,Math.floor(Math.min(r.width,r.height-4,520)));const d=sz*.09,R=sz/2-d*.66;ring.style.setProperty('--sz',sz+'px');ring.style.setProperty('--d',d+'px');dots.forEach((el,i)=>{const a=-Math.PI/2+i*2*Math.PI/N;el.style.left=(sz/2+R*Math.cos(a))+'px';el.style.top=(sz/2+R*Math.sin(a))+'px'})}
 const ro=new ResizeObserver(layout);ro.observe(stage);
 if(window.visualViewport){const vv=()=>{app.style.height=visualViewport.height+'px'};visualViewport.addEventListener('resize',vv);vv()}
 
 const P={menu:$('#pMenu'),play:$('#pPlay'),over:$('#pOver'),live:LP};
-let state='menu',G=null;
+let state='menu',G=null,WHO=null;
 const quit=$('#quit'),QX=quit.innerHTML;let qArm=0;
-function disarm(){clearTimeout(qArm);qArm=0;quit.classList.remove('arm');quit.innerHTML=QX;quit.setAttribute('aria-label','Oyunu kapat')}
-quit.addEventListener('click',()=>{if(qArm){toMenu();return}quit.classList.add('arm');quit.textContent='Çık?';quit.setAttribute('aria-label','Çıkmak için tekrar bas');qArm=later(disarm,2500)});
-function panel(k){for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm()}
+function disarm(){clearTimeout(qArm);qArm=0;quit.classList.remove('arm');quit.innerHTML=QX;quit.setAttribute('aria-label','Close game')}
+quit.addEventListener('click',()=>{if(qArm){toMenu();return}quit.classList.add('arm');quit.textContent='Quit?';quit.setAttribute('aria-label','Press again to quit');qArm=later(disarm,2500)});
+function panel(k){for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO)}
 const nx=ms=>{const g=G;later(()=>{if(G===g&&state==='play')next()},ms)};
 function fx(t,c){const e=document.createElement('div');e.className='fx '+(c||'');e.textContent=t;stage.appendChild(e);later(()=>e.remove(),1000)}
 function setCenter(html){center.classList.remove('pop');center.innerHTML=html;void center.offsetWidth;center.classList.add('pop')}
 function setTint(c){tint.style.background=c||'transparent';tint.style.opacity=c?'.38':'0'}
 
-/* menü */
+/* menu */
 function toMenu(){leaveRoom();state='menu';panel('menu');setTint();ring.classList.add('spin');dots.forEach(d=>d.className='dot');
-  setCenter(`<div class="logo">Passa<br><em>parola</em></div><div class="tag">A'dan Z'ye kelime avı</div>`);
-  const L=lvl(S.xp);$('#mBest').textContent=fmt(S.best[S.mode]);$('#mLvl').textContent=L.n;$('#mTitle').textContent='Seviye · '+L.title;
-  const today=dkey(new Date()),y=new Date();y.setDate(y.getDate()-1);
-  $('#mStreak').textContent=(S.last===today||S.last===dkey(y))?S.streak:0;
-  document.querySelectorAll('#seg button').forEach(b=>b.classList.toggle('on',b.dataset.m===S.mode));
-  $('#hint').textContent=S.mode==='c'?'80 saniye. Seç, hızlı ol, kombo yap.':'140 saniye. Yaz; Türkçe karakter şart değil.';
-  $('#snd').textContent=S.mute?'Ses kapalı':'Ses açık';
+  setCenter(`<div class="logo">Passa<br><em>parola</em></div><div class="tag">A to Z word hunt</div>`);
+  $('#snd').textContent=S.mute?'Sound off':'Sound on';
 }
-$('#seg').addEventListener('click',e=>{const b=e.target.closest('button');if(!b)return;S.mode=b.dataset.m;save();toMenu()});
-$('#snd').addEventListener('click',()=>{S.mute=!S.mute;save();$('#snd').textContent=S.mute?'Ses kapalı':'Ses açık';if(!S.mute){initAudio();snd(660,.1)}});
+$('#snd').addEventListener('click',()=>{S.mute=!S.mute;save();$('#snd').textContent=S.mute?'Sound off':'Sound on';if(!S.mute){initAudio();snd(660,.1)}});
 
-/* tek oyuncu */
+/* solo: one lap of the alphabet against the clock, four options per letter */
+const SOLO_MS=90000;
 const mult=c=>c>=10?4:c>=6?3:c>=3?2:1;
 function start(){initAudio();state='play';setTint();
-  const T=(S.mode==='c'?80:140)*1000;
-  G={i:0,st:Array(N).fill(null),qs:[],opts:[],score:0,combo:0,max:0,T,t:T,last:performance.now(),lap:1,busy:false,sec:0,ok:0,no:0};
+  G={i:0,st:Array(N).fill(null),qs:[],opts:[],score:0,combo:0,max:0,T:SOLO_MS,t:SOLO_MS,last:performance.now(),lap:1,busy:false,sec:0,ok:0,no:0};
   LET.forEach((L,k)=>{const p=pickQ(L);G.qs[k]=p.q;G.opts[k]=p.o});
   panel('play');ring.classList.remove('spin');
   dots.forEach((d,k)=>{d.className='dot';d.style.animationDelay=k*22+'ms';d.classList.add('wave')});
   later(()=>dots.forEach(d=>{d.classList.remove('wave');d.style.animationDelay=''}),1300);
-  $('#opts').hidden=S.mode!=='c';$('#typ').hidden=S.mode!=='t';
   $('#score').textContent='0';$('#combo').textContent='';$('#tm').classList.remove('warn');
   snd(523,.08);later(()=>snd(784,.12),90);
   show(0);requestAnimationFrame(loop);
@@ -398,39 +451,33 @@ function start(){initAudio();state='play';setTint();
 function show(i){G.i=i;G.busy=false;G.q0=performance.now();
   dots.forEach((d,k)=>d.classList.toggle('cur',k===i));
   const q=G.qs[i],L=LET[i];
-  setCenter(`<div class="big">${L}</div><div class="chip">${L} ile başlar</div><div class="q">${q.q}</div>`);
-  if(S.mode==='c')$('#opts').innerHTML=G.opts[i].map(a=>`<button class="opt" data-a="${a}">${a}</button>`).join('');
-  else{const inp=$('#inp');inp.value='';try{inp.focus({preventScroll:true})}catch(e){}}
+  setCenter(`<div class="big">${L}</div><div class="chip">Starts with ${L}</div><div class="q">${esc(q.q)}</div>`);
+  $('#opts').innerHTML=G.opts[i].map(a=>`<button class="opt" data-a="${esc(a)}">${esc(a)}</button>`).join('');
 }
 function next(){let wrapped=false;
   for(let k=1;k<=N;k++){const j=(G.i+k)%N;if(G.i+k>=N)wrapped=true;
-    if(G.st[j]===null||G.st[j]==='pas'){if(wrapped&&G.lap===1&&j!==G.i){G.lap=2;later(()=>fx('2. tur!','y'),60);snd(392,.25,'triangle',.12,784)}return show(j)}}
+    if(G.st[j]===null||G.st[j]==='pas'){if(wrapped&&G.lap===1&&j!==G.i){G.lap=2;later(()=>fx('Lap 2!','y'),60);snd(392,.25,'triangle',.12,784)}return show(j)}}
   end();
 }
 function answer(val,btn){if(state!=='play'||G.busy)return;G.busy=true;
-  const i=G.i,q=G.qs[i],dt=performance.now()-G.q0;let ok,near=false;
-  if(S.mode==='c')ok=val===q.a;
-  else{const v=fold(val);if(!v){G.busy=false;return}const al=q.alts.map(fold);ok=al.includes(v);
-    if(!ok&&v.length>=5&&al.some(a=>lev(v,a)<=1)){ok=true;near=true}}
-  const d=dots[i];
+  const i=G.i,q=G.qs[i],dt=performance.now()-G.q0,ok=val===q.a,d=dots[i];
   if(ok){G.st[i]='ok';G.ok++;G.combo++;G.max=Math.max(G.max,G.combo);
-    const m=mult(G.combo),fast=dt<(S.mode==='c'?2500:6000);const pts=100*m+(fast?50:0);G.score+=pts;
-    d.className='dot ok cur';fx('+'+pts+(near?' neredeyse!':fast?' hızlı!':''),'g');
+    const m=mult(G.combo),fast=dt<2500,pts=100*m+(fast?50:0);G.score+=pts;
+    d.className='dot ok cur';fx('+'+pts+(fast?' fast!':''),'g');
     snd(523*Math.pow(1.06,Math.min(G.combo,14)),.09,'triangle',.16);later(()=>snd(784*Math.pow(1.06,Math.min(G.combo,14)),.14,'triangle',.14),70);buzz(15);
-    if(G.combo>=3&&mult(G.combo)>mult(G.combo-1))later(()=>fx('Kombo x'+m+'!','y'),250);
-    if(G.combo%5===0){G.t+=5000;later(()=>fx('+5 sn','y'),450)}
+    if(G.combo>=3&&mult(G.combo)>mult(G.combo-1))later(()=>fx('Combo x'+m+'!','y'),250);
+    if(G.combo%5===0){G.t+=5000;later(()=>fx('+5 s','y'),450)}
     if(btn)btn.classList.add('right');
-    nx(S.mode==='c'?380:450);
+    nx(380);
   }else{G.st[i]='no';G.no++;G.combo=0;d.className='dot no cur';
     snd(180,.28,'sawtooth',.09,90);buzz([40,40,40]);ring.classList.remove('shake');void ring.offsetWidth;ring.classList.add('shake');
     if(btn){btn.classList.add('wrong');const r=[...document.querySelectorAll('.opt')].find(b=>b.dataset.a===q.a);r&&r.classList.add('right')}
-    else{const a=document.createElement('div');a.className='ans';a.textContent='Cevap: '+q.a;center.appendChild(a)}
-    nx(S.mode==='c'?1000:1400);
+    nx(1000);
   }
   hud();
 }
-function pas(){if(state!=='play'||G.busy)return;G.busy=true;G.st[G.i]='pas';dots[G.i].className='dot pas cur';snd(700,.15,'sine',.1,350);fx('Pas','y');nx(180)}
-function hud(){$('#score').textContent=fmt(G.score);const c=$('#combo');c.textContent=G.combo>=2?'Kombo '+G.combo+' · x'+mult(G.combo):'';if(G.combo>=2){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}
+function pas(){if(state!=='play'||G.busy)return;G.busy=true;G.st[G.i]='pas';dots[G.i].className='dot pas cur';snd(700,.15,'sine',.1,350);fx('Pass','y');nx(180)}
+function hud(){$('#score').textContent=fmt(G.score);const c=$('#combo');c.textContent=G.combo>=2?'Combo '+G.combo+' · x'+mult(G.combo):'';if(G.combo>=2){c.classList.remove('bump');void c.offsetWidth;c.classList.add('bump')}}
 function loop(now){if(state!=='play')return;const dt=Math.min(now-G.last,250);G.last=now;G.t-=dt;
   if(G.t<=0){G.t=0;tick();return end()}
   tick();const s=Math.ceil(G.t/1000);if(s<=10&&s!==G.sec){G.sec=s;snd(990,.05,'square',.04)}
@@ -439,38 +486,26 @@ function tick(){const s=Math.ceil(G.t/1000);$('#tm').textContent=s;$('#tm').clas
 function end(){if(state!=='play')return;state='over';
   const left=G.st.filter(s=>s===null||s==='pas').length;let bonus=0;
   if(!left)bonus+=Math.ceil(G.t/1000)*10;if(G.ok===N)bonus+=1000;G.score+=bonus;
-  const prev=S.best[S.mode],isBest=G.score>prev;if(isBest)S.best[S.mode]=G.score;
-  const L0=lvl(S.xp);S.xp+=G.score;const L1=lvl(S.xp);
-  const today=dkey(new Date()),y=new Date();y.setDate(y.getDate()-1);
-  if(S.last!==today){S.streak=S.last===dkey(y)?S.streak+1:1;S.last=today}save();
   dots.forEach(d=>d.classList.remove('cur'));try{document.activeElement.blur()}catch(e){}
   panel('over');
-  setCenter(`<div class="tag">Puan</div><div class="big" id="cnt">0</div>${isBest?'<div class="rec">Yeni rekor!</div>':''}<div class="tag">${left?left+' harf boş kaldı':'Çember tamam!'}</div>`);
+  setCenter(`<div class="tag">Score</div><div class="big" id="cnt">0</div><div class="tag">${left?left+(left===1?' letter':' letters')+' left':'Full circle!'}</div>`);
   countUp($('#cnt'),G.score);
   $('#rOk').textContent=G.ok;$('#rNo').textContent=G.no;$('#rPas').textContent=left;$('#rCombo').textContent=G.max;
-  const up=L1.n>L0.n;$('#xLvl').textContent='Seviye '+L1.n+' · '+L1.title;$('#xNum').textContent=fmt(L1.cur)+' / '+fmt(L1.need)+' XP';
-  const xb=$('#xBar');xb.style.transition='none';xb.style.width=(up?0:L0.cur/L0.need*100)+'%';void xb.offsetWidth;xb.style.transition='';later(()=>xb.style.width=(L1.cur/L1.need*100)+'%',400);
-  const m=[];if(bonus)m.push('Bonus +'+fmt(bonus)+'.');
-  if(isBest)m.push(prev?'Eski rekorun '+fmt(prev)+' idi.':'İlk rekorun bu!');
-  else{const diff=prev-G.score;m.push(diff<=300?'Rekora sadece '+fmt(diff)+' puan kaldı!':'Rekor '+fmt(prev)+'. '+Math.ceil(diff/200)+' doğru daha ve senin.')}
-  m.push(up?'Seviye atladın: '+L1.title+'!':'Sonraki seviyeye '+fmt(L1.need-L1.cur)+' XP.');
-  $('#msg').textContent=m.join(' ');
-  $('#oMode').textContent=(S.mode==='c'?'Şıklı mod':'Yazarak mod')+' · '+S.streak+' gün seri';
-  fanfare();if(isBest||up)confetti();
+  $('#msg').textContent=G.ok+' of '+N+' correct.'+(bonus?' Bonus +'+fmt(bonus)+'.':'');
+  fanfare();if(!left)confetti();
 }
 function countUp(el,v){if(!el)return;const t0=performance.now();(function up(n){const p=Math.min(1,(n-t0)/900);el.textContent=fmt(Math.round(v*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(up)})(t0)}
 function confetti(){const C=['#ffd25a','#19c964','#ff4458','#7ee8ff','#fff','#ff8f1f'];
   for(let k=0;k<60;k++){const e=document.createElement('i');e.className='conf';e.style.left=Math.random()*100+'vw';e.style.background=C[k%C.length];e.style.animationDuration=(1.6+Math.random()*1.6)+'s';e.style.animationDelay=Math.random()*.5+'s';document.body.appendChild(e);later(()=>e.remove(),4000)}}
 
-/* ---------- canlı oyun (Kahoot tarzı) ---------- */
+/* ---------- live game ---------- */
 const SH=['<path d="M12 3 22 20H2z"/>','<path d="M12 1.5 22.5 12 12 22.5 1.5 12z"/>','<circle cx="12" cy="12" r="10"/>','<rect x="3" y="3" width="18" height="18" rx="2"/>'].map(p=>`<svg viewBox="0 0 24 24" aria-hidden="true">${p}</svg>`);
-const AV=['#e21b3c','#1368ce','#c98f00','#26890c','#0aa3a3','#ff6b2c','#c2185b','#5b6cff'];
 const PODC=['#c98f00','#8c9bb8','#b0662f'];
-const FAIL='Canlı oyun sunucusuna bağlanılamadı. İnternet bağlantını kontrol edip tekrar dene. Tek oyuncu modu her zaman çalışır.';
+const FAIL='Could not reach the game server. Check your connection and try again. Solo play always works.';
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,14);
 const rid=()=>Math.random().toString(36).slice(2,8);
 let R=null,H=null,PL=null;
-/* canlı bağlantı: sayfayı sunan sunucunun /ws ucuna WebSocket. Kopunca aynı kimlikle yeniden bağlanır. */
+/* live connection: a WebSocket to /ws on the server that served this page. Reconnects with the same identity after a drop. */
 function wsRoom(name,asHost){return new Promise((ready,notReady)=>{
   const url=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
   let ws=null,me=null,key=null,off=0,opened=false,closed=false,tries=0,cb=null,fail=null,peers=new Map();
@@ -509,118 +544,159 @@ function wsRoom(name,asHost){return new Promise((ready,notReady)=>{
   }
   open();
 })}
-function leaveRoom(){if(R){const r=R;R=null;r.leave().catch(()=>{})}H=null;PL=null}
+function leaveRoom(){if(R){const r=R;R=null;r.leave().catch(()=>{})}H=null;PL=null;setWho(null)}
 async function connect(pin,host){
-  const t=later(()=>{const n=LP.querySelector('.note');if(n)n.textContent='Bağlanmak biraz sürüyor…'},5000);
+  const t=later(()=>{const n=LP.querySelector('.note');if(n)n.textContent='Still connecting…'},5000);
   try{return await wsRoom('pp-'+pin,host)}finally{clearTimeout(t)}
 }
 function liveFail(){leaveRoom();state='livefail';panel('live');setTint();
-  setCenter(`<div class="mid">Bağlantı yok</div><div class="tag">Canlı oyun açılamadı</div>`);
-  LP.innerHTML=`<p class="note">${FAIL}</p><div class="two"><button class="btn2" data-act="menu">Menü</button><button class="btn2 blue" data-act="solo">Tek oyna</button></div>`}
+  setCenter(`<div class="mid">No connection</div><div class="tag">Could not open the live game</div>`);
+  LP.innerHTML=`<p class="note">${FAIL}</p><div class="two"><button class="btn2" data-act="menu">Menu</button><button class="btn2 blue" data-act="solo">Play solo</button></div>`}
 function liveWait(title,sub){panel('live');setCenter(`<div class="mid">${esc(title)}</div><div class="tag">${esc(sub||'')}</div>`);
-  LP.innerHTML=`<p class="note">${esc(sub||'')}</p><button class="btn2" data-act="menu">Vazgeç</button>`}
-const tilesHTML=(o,opt={})=>`<div class="tiles">${o.map((a,i)=>{const cls=`tile k${i}${opt.c!=null&&i!==opt.c?' dim':''}${opt.sel===i?' sel':''}${opt.selDim&&opt.sel!==i?' dim':''}`;const inner=`${SH[i]}<span class="w">${esc(a)}</span>${opt.cnt?`<span class="n">${+opt.cnt[i]||0}</span>`:''}`;return opt.click?`<button class="${cls}" data-act="ans" data-i="${i}">${inner}</button>`:`<div class="${cls}">${inner}</div>`}).join('')}</div>`;
-/* puan: doğru cevap 500 + hız bonusu en çok 500 (cevap süresi doldukça doğrusal azalır) + seri bonusu */
-const BOARD_MS=5000; /* skor tablosu bu kadar görünür, sonra sıradaki soru kendiliğinden açılır */
+  LP.innerHTML=`<p class="note">${esc(sub||'')}</p><button class="btn2" data-act="menu">Cancel</button>`}
+const tilesHTML=(o,opt={})=>`<div class="tiles">${o.map((a,i)=>{const out=(opt.out||[]).includes(i);const cls=`tile k${i}${out?' out':''}${opt.sel===i?' sel':''}${opt.selDim&&opt.sel!==i&&!out?' dim':''}`;const inner=`${SH[i]}<span class="w">${esc(a)}</span>`;return opt.click&&!out?`<button class="${cls}" data-act="ans" data-i="${i}">${inner}</button>`:`<div class="${cls}">${inner}</div>`}).join('')}</div>`;
+const BOARD_MS=5000; /* the scoreboard stays up this long, then the next question opens by itself */
+/* points: 500 for a correct answer + up to 500 for speed (falls evenly as the time runs out) + streak bonus */
 const speedPts=(t,ms)=>Math.round(500+500*(1-Math.min(Math.max(t,0),ms)/ms));
-const secs=t=>(Math.max(0,+t||0)/1000).toLocaleString('tr-TR',{minimumFractionDigits:1,maximumFractionDigits:1})+' sn';
-const gainHTML=r=>r[4]===1?`<i class="gain ok">+${fmt(r[3])} · ${secs(r[5])}</i>`:r[4]===0?`<i class="gain no">Yanlış · ${secs(r[5])}</i>`:r[4]===2?'<i class="gain pas">Pas</i>':'';
-const rowOf=([p,v])=>[v.nm,v.s,p,v.last,v.r,v.t];
-const boardHTML=(top,me)=>`<div class="board">${(Array.isArray(top)?top:[]).slice(0,50).map((r,k)=>Array.isArray(r)?`<div class="brow${r[2]&&r[2]===me?' me':''}" style="animation-delay:${Math.min(k,8)*60}ms"><b>${k+1}</b><span>${esc(r[0])}</span>${gainHTML(r)}<em>${fmt(r[1])}</em></div>`:'').join('')||'<p class="note">Henüz puan yok.</p>'}</div>`;
-const podiumHTML=top=>{const t=Array.isArray(top)?top:[];const ord=[1,0,2],hgt=[100,70,50];return `<div class="podium">${ord.map(k=>t[k]?`<div class="pod" style="height:${hgt[k]}%;background:${PODC[k]};animation-delay:${(2-k)*.25}s"><b>${k+1}</b><span>${esc(t[k][0])}</span><em>${fmt(t[k][1])}</em></div>`:'<div></div>').join('')}</div>`};
+const secs=t=>(Math.max(0,+t||0)/1000).toFixed(1)+' s';
+/* power-ups: picked while the scoreboard is up, used on the next question. Everyone starts with one of each; three correct in a row earns a random one. */
+const PU={x2:{nm:'2x Points',on:'2x Points active: a correct answer scores double'},h5:{nm:'50:50',on:'50:50 active: two wrong answers removed'},sh:{nm:'Shield',on:'Shield active: a miss will not break your streak'}},PUK=['x2','h5','sh'];
+const invOf=a=>({x2:+(a&&a[0])||0,h5:+(a&&a[1])||0,sh:+(a&&a[2])||0});
+const puBar=(inv,ch)=>`<div class="pus" id="puBar">${PUK.map(k=>{const n=+(inv&&inv[k])||0;return `<button class="pu${ch===k?' on':''}" data-act="pu" data-k="${k}" ${ch||!n?'disabled':''}><span>${PU[k].nm}</span><i>${ch===k?'selected':'×'+n}</i></button>`}).join('')}</div>`;
+const gainHTML=r=>{const pu=PU[r[6]]?r[6]:'';
+  if(r[4]===1)return `<i class="gain ok">+${fmt(r[3])}${pu==='x2'?' (2x)':''} · ${secs(r[5])}${pu==='h5'?' · 50:50':''}</i>`;
+  if(r[4]===0)return `<i class="gain no">Wrong · ${pu==='sh'?'Shield':secs(r[5])}</i>`;
+  if(r[4]===2)return `<i class="gain pas">Pass${pu==='sh'?' · Shield':''}</i>`;
+  return ''};
+const mvHTML=m=>{m=Math.max(-99,Math.min(99,Math.round(+m||0)));return m?`<u class="mv${m>0?' up':' down'}">${m>0?'▲'+m:'▼'+(-m)}</u>`:''};
+const rowOf=([p,v])=>[v.nm,v.s,p,v.last,v.r,v.t,v.act||0,v.mv||0,v.av];
+const boardHTML=(top,me,plain)=>`<div class="board"${plain?' style="max-height:20vh"':''}>${(Array.isArray(top)?top:[]).slice(0,50).map((r,k)=>Array.isArray(r)?`<div class="brow${r[2]&&r[2]===me?' me':''}" style="animation-delay:${Math.min(k,8)*60}ms"><b>${k+1}${plain?'':mvHTML(r[7])}</b>${avHTML(r[8])}<span>${esc(r[0])}${plain&&r[2]&&r[2]===me?' (you)':''}</span>${plain?'':gainHTML(r)}<em>${fmt(r[1])}</em></div>`:'').join('')||'<p class="note">No points yet.</p>'}</div>`;
+const podiumHTML=(top,me)=>{const t=Array.isArray(top)?top:[];const od=[1,0,2],hgt=[100,82,66];return `<div class="podium">${od.map(k=>{const r=t[k],mine=Array.isArray(r)&&r[2]&&r[2]===me;return Array.isArray(r)?`<div class="pod${mine?' me':''}" style="height:${hgt[k]}%;background:${PODC[k]};animation-delay:${(2-k)*.25}s">${avHTML(r[8])}${mine?'<small>YOU</small>':''}<b>${k+1}</b><span>${esc(r[0])}</span><em>${fmt(r[1])}</em></div>`:'<div></div>'}).join('')}</div>`};
 function liveDots(set){dots.forEach((d,k)=>{d.className='dot'+(set&&!set.has(LET[k])?' off':'')})}
 function markCur(L){dots.forEach((d,k)=>d.classList.toggle('cur',LET[k]===L))}
 
-/* sunucu (host): oyunu kurar, yönetir ve kendisi de oynar */
-const HID='__host__';
-function hostForm(){initAudio();leaveRoom();state='hostform';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
-  setCenter(`<div class="mid">Oyun kur</div><div class="tag">Sen de oynayacaksın;<br>tabloda görünecek adını yaz</div>`);
-  LP.innerHTML=`<form class="panel" id="hf" style="padding:0" autocomplete="off"><input class="field" id="hNm" maxlength="14" placeholder="Takma adın" aria-label="Takma ad"><button class="big-btn" type="submit">Oyunu kur</button></form><p class="note" id="hMsg"></p><button class="link" data-act="menu">Menü</button>`;
-  $('#hNm').value=S.nick||'';try{$('#hNm').focus({preventScroll:true})}catch(e){}
+/* top strip: in a live game your own animal, nickname and points stay on screen */
+function setWho(w){WHO=w;$('#who').hidden=!w||P.live.hidden;if(w){$('#whoNm').textContent=w.nm;$('#whoAv').innerHTML=avHTML(w.av);$('#whoPts').textContent=fmt(w.pts||0)}}
+function whoPts(n){if(WHO){WHO.pts=+n||0;$('#whoPts').textContent=fmt(WHO.pts)}}
+
+/* invite link: carries the PIN; whoever opens it lands on the join screen */
+const inviteURL=pin=>location.origin+'/?pin='+pin;
+async function shareLink(){const pin=H?H.pin:PL?PL.pin:'';if(!pin)return;const url=inviteURL(pin);
+  if(navigator.share){try{await navigator.share({title:'Passaparola',text:'Join my Passaparola game! PIN: '+pin,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);fx('Link copied','g')}catch(e){fx('Could not copy: select the link','y')}
 }
-async function hostGame(){if(state!=='hostform')return;const nm=clean(($('#hNm')||{}).value);
-  if(!nm){$('#hMsg').textContent='Bir takma ad yaz.';return}
-  S.nick=nm;save();state='host';try{document.activeElement.blur()}catch(e){}
-  liveWait('Kuruluyor','Oyun odası açılıyor…');
-  let pin,r;
-  for(let k=0;;k++){pin=String(100000+(Math.random()*900000|0));
-    try{r=await connect(pin,true);break}catch(e){if(e&&e.code==='taken'&&k<5&&state==='host')continue;if(state==='host')liveFail();return}}
-  if(state!=='host'){r.leave().catch(()=>{});return}
-  R=r;H={pin,g:rid(),ph:'lobby',len:12,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
-  H.pl.set(HID,{nm,av:Math.random()*AV.length|0,s:0,st:0,last:0,r:null,t:0});
-  R.onPeers(hostPeers,()=>{if(state==='host')liveFail()});pub();hostRender();
-}
-function hostPeers(ch){if(!H)return;const here=new Set();let changed=false;
-  for(const p of ch.peers){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(p.kind!=='viewer'||pr.r!=='p'||p.peer===HID)continue;
-    let e=H.pl.get(p.peer);const nm=clean(pr.nm)||'Oyuncu';
-    if(!e){if(H.pl.size>=50)continue;e={nm,av:Math.abs(pr.av|0)%AV.length,s:0,st:0,last:0,r:null,t:0};H.pl.set(p.peer,e);changed=true;snd(600+(H.pl.size%8)*60,.08,'triangle',.1)}
-    else if(e.nm!==nm){e.nm=nm;changed=true}
-    here.add(p.peer);
-    const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<4){H.ans.set(p.peer,{i:a.i,t:Math.max(0,p.updatedAt-H.q0)});changed=true;snd(880,.04,'sine',.05)}}
-  if(here.size!==H.here.size||[...here].some(x=>!H.here.has(x)))changed=true;H.here=here;
-  if(H.ph==='lobby'){for(const k of [...H.pl.keys()])if(k!==HID&&!here.has(k))H.pl.delete(k);if(changed)hostRender()}
-  if(H.ph==='q'){updQ();maybeClose()}
-}
-/* herkes (sunucu dahil) cevap verince süre beklenmez */
-function maybeClose(){if(!H||H.ph!=='q'||!H.ans.has(HID)||![...H.here].every(x=>H.ans.has(x)))return;
-  const h0=H,n0=H.n;later(()=>{if(H===h0&&H.n===n0)closeQ()},300)}
-function ranked(){return [...H.pl.entries()].sort((a,b)=>b[1].s-a[1].s)}
-function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,tot:H.qs.length||H.len};if(H.qs.length&&H.ph!=='lobby')o.ls=H.qs.map(q=>q.L).join('');
-  if(H.ph==='q'||H.ph==='board'){const q=H.qs[H.n];Object.assign(o,{L:q.L,o:q.o,ms:H.ms})}
-  if(H.ph==='board'){o.c=H.qs[H.n].c;o.nx=H.hold?0:Math.max(0,BOARD_MS-(Date.now()-H.bT))}
-  if(H.ph==='board'||H.ph==='end'){const r=ranked();o.s={};r.slice(0,50).forEach(([p,v],k)=>o.s[p]=[v.s,k+1,v.last,v.st,v.r,v.t]);o.top=r.slice(0,50).map(rowOf)}
-  R.presence({r:'h',h:o}).catch(()=>{});
-}
-/* skor ekranı: sunucu ve oyuncular aynı düzeni görür */
+
+/* scoreboard screen: everyone sees the same layout; a power-up for the next question is picked at the bottom */
 function boardScreen(v){
-  setCenter(`<div class="mid">${v.res===1?'Doğru!':v.res===0?'Yanlış':'Pas'}</div><div class="tag">Doğru cevap: <b style="color:#fff">${esc(v.ans)}</b></div><div class="tag">${v.s?v.s[1]+'. sıradasın · '+fmt(v.s[0])+' puan':''}</div>`);
+  setCenter(`<div class="mid">${v.res===1?'Correct!':v.res===0?'Wrong':'Pass'}</div><div class="tag">Answer: <b style="color:#fff">${esc(v.ans)}</b></div><div class="tag">${v.s?'You are '+ord(v.s[1])+' · '+fmt(v.s[0])+' pts':''}</div>`);
+  const any=!v.last&&PUK.some(k=>v.inv&&v.inv[k]>0);
   LP.innerHTML=boardHTML(v.rows,v.me)
-    +(v.hold?`<p class="note">${v.host?'Beklettin. Devam edince geri sayım 5\'ten yeniden başlar.':'Sunucu bekletiyor; birazdan devam.'}</p>`
-            :`<div class="lrow"><span class="pill" style="flex:1;text-align:center">${v.last?'Kürsü geliyor':'Sonraki soru geliyor'}</span><span class="pill t" id="nCnt">${Math.max(0,Math.ceil(v.nx/1000))}</span></div>`)
-    +(v.host?`<div class="sub"><button class="link" data-act="hold">${v.hold?'Devam et':'Beklet'}</button><button class="link" data-act="next">${v.last?'Hemen kürsü':'Hemen geç'}</button></div>`:'');
+    +(v.hold?`<p class="note">${v.host?'Paused. The countdown restarts from 5 when you resume.':'The host paused the game.'}</p>`
+            :`<div class="lrow"><span class="pill" style="flex:1;text-align:center">${v.last?'Podium coming up':any?'Pick a power-up for the next one':'Next question coming up'}</span><span class="pill t" id="nCnt">${Math.max(0,Math.ceil(v.nx/1000))}</span></div>`)
+    +(v.last?'':puBar(v.inv,v.pu))
+    +(v.host?`<div class="sub"><button class="link" data-act="hold">${v.hold?'Resume':'Pause'}</button><button class="link" data-act="next">${v.last?'Show podium':'Skip'}</button></div>`:'');
   const mine=LP.querySelector('.brow.me');if(mine)try{mine.scrollIntoView({block:'nearest'})}catch(e){}
 }
 function resultFx(L,res){ring.classList.remove('spin');const i=LET.indexOf(L);if(i>=0)dots[i].className='dot cur '+(res===1?'ok':res===0?'no':'pas');
   setTint(res===1?'#19c964':res===0?'#ff4458':'#ff8f1f');
   if(res===1){snd(784,.12,'triangle',.15);later(()=>snd(1047,.16,'triangle',.14),90);buzz(20)}else{snd(180,.28,'sawtooth',.09,90);buzz([40,40,40])}
 }
-function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n];
+function giftFx(k){if(!PU[k])return;later(()=>{fx('New power-up: '+PU[k].nm+'!','y');snd(880,.1,'triangle',.12,1320)},500)}
+/* podium: top three plus the full ranking; your own place is marked */
+function endScreen(v){const rows=Array.isArray(v.rows)?v.rows:[],w=Array.isArray(rows[0])?rows[0]:null,won=!!(w&&w[2]&&w[2]===v.me);
+  setCenter(`<div class="tag">Winner</div><div class="mid">${esc(w?w[0]:'-')}</div><div class="tag">${v.s?(won?'You won! · ':'You finished '+ord(v.s[1])+' · ')+fmt(v.s[0])+' pts':''}</div>`);
+  LP.innerHTML=podiumHTML(rows,v.me)+boardHTML(rows,v.me,true)+(v.host?`<div class="two"><button class="btn2" data-act="menu">Menu</button><button class="btn2 blue" data-act="again">New game</button></div>`:`<button class="btn2" data-act="menu">Menu</button>`);
+  const mine=LP.querySelector('.brow.me');if(mine)try{mine.scrollIntoView({block:'nearest'})}catch(e){}
+}
+
+/* host: creates the game, runs it and plays too */
+const HID='__host__';
+const freshPl=()=>({s:0,st:0,last:0,r:null,t:0,inv:{x2:1,h5:1,sh:1},pu:null,act:null,hide:[],gift:0,rk:0,mv:0});
+function hostForm(){initAudio();leaveRoom();state='hostform';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
+  setCenter(`<div class="mid">Create a game</div><div class="tag">You play too. Pick a nickname<br>and an animal.</div>`);
+  LP.innerHTML=`<form class="panel" id="hf" style="padding:0" autocomplete="off"><input class="field" id="hNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Create game</button></form><p class="note" id="hMsg"></p><button class="link" data-act="menu">Menu</button>`;
+  $('#hNm').value=S.nick||'';setAv(pickAv);try{$('#hNm').focus({preventScroll:true})}catch(e){}
+}
+async function hostGame(){if(state!=='hostform')return;const nm=clean(($('#hNm')||{}).value);
+  if(!nm){$('#hMsg').textContent='Enter a nickname.';return}
+  initAudio();S.nick=nm;S.av=pickAv;save();state='host';try{document.activeElement.blur()}catch(e){}
+  liveWait('Setting up','Opening a game room…');
+  let pin,r;
+  for(let k=0;;k++){pin=String(100000+(Math.random()*900000|0));
+    try{r=await connect(pin,true);break}catch(e){if(e&&e.code==='taken'&&k<5&&state==='host')continue;if(state==='host')liveFail();return}}
+  if(state!=='host'){r.leave().catch(()=>{});return}
+  R=r;H={pin,g:rid(),ph:'lobby',len:N,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
+  H.pl.set(HID,Object.assign({nm,av:pickAv},freshPl()));setWho({nm,av:pickAv,pts:0});
+  R.onPeers(hostPeers,()=>{if(state==='host')liveFail()});pub();hostRender();
+}
+function hostPeers(ch){if(!H)return;const here=new Set();let changed=false;
+  for(const p of ch.peers){if(p.isMe&&p.sameTab)continue;const pr=p.presence||{};if(p.kind!=='viewer'||pr.r!=='p'||p.peer===HID)continue;
+    let e=H.pl.get(p.peer);const nm=clean(pr.nm)||'Player',av=avIdx(pr.av);
+    if(!e){if(H.pl.size>=50)continue;e=Object.assign({nm,av},freshPl());H.pl.set(p.peer,e);changed=true;snd(600+(H.pl.size%8)*60,.08,'triangle',.1)}
+    else if(e.nm!==nm||e.av!==av){e.nm=nm;e.av=av;changed=true}
+    here.add(p.peer);
+    const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<4&&!e.hide.includes(a.i)){H.ans.set(p.peer,{i:a.i,t:Math.max(0,p.updatedAt-H.q0)});changed=true;snd(880,.04,'sine',.05)}
+    const u=pr.u;if(u&&u.g===H.g&&u.n===H.n)pickPu(e,u.k)}
+  if(here.size!==H.here.size||[...here].some(x=>!H.here.has(x)))changed=true;H.here=here;
+  if(H.ph==='lobby'){for(const k of [...H.pl.keys()])if(k!==HID&&!here.has(k))H.pl.delete(k);if(changed)hostRender()}
+  if(H.ph==='q'){updQ();maybeClose()}
+}
+/* a power-up can be picked only while the scoreboard is up, if you hold one, one per question */
+function pickPu(e,k){if(!H||H.ph!=='board'||H.n>=H.qs.length-1||e.pu||!PU[k]||!(e.inv[k]>0))return false;e.pu=k;return true}
+/* once everyone (host included) has answered, the timer is not waited out */
+function maybeClose(){if(!H||H.ph!=='q'||!H.ans.has(HID)||![...H.here].every(x=>H.ans.has(x)))return;
+  const h0=H,n0=H.n;later(()=>{if(H===h0&&H.n===n0)closeQ()},300)}
+function ranked(){return [...H.pl.entries()].sort((a,b)=>b[1].s-a[1].s)}
+function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,tot:H.qs.length||H.len};if(H.qs.length&&H.ph!=='lobby')o.ls=H.qs.map(q=>q.L).join('');
+  if(H.ph==='q'||H.ph==='board'){const q=H.qs[H.n];Object.assign(o,{L:q.L,q:q.q,o:q.o,ms:H.ms})}
+  if(H.ph==='q'){o.pu={};H.pl.forEach((e,p)=>{if(e.act&&p!==HID)o.pu[p]=[e.act,...e.hide]})}
+  if(H.ph==='board'){o.c=H.qs[H.n].c;o.nx=H.hold?0:Math.max(0,BOARD_MS-(Date.now()-H.bT))}
+  if(H.ph==='board'||H.ph==='end'){const r=ranked();o.s={};r.slice(0,50).forEach(([p,v],k)=>o.s[p]=[v.s,k+1,v.last,v.st,v.r,v.t,[v.inv.x2,v.inv.h5,v.inv.sh],v.gift||0]);o.top=r.slice(0,50).map(rowOf)}
+  R.presence({r:'h',h:o}).catch(()=>{});
+}
+function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);
   if(H.ph==='lobby'){
-    setCenter(`<div class="tag">Oyun PIN'i</div><div class="pin">${H.pin}</div><div class="tag">Oyuncular bu sayfayı açıp<br>"PIN ile katıl"a bassın</div>`);
-    LP.innerHTML=`<p class="note">Katılmak için: <b style="color:#fff;user-select:text;-webkit-user-select:text;overflow-wrap:anywhere">${esc(location.host)}</b></p><div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm" style="background:${AV[e.av]}">${esc(e.nm)}${k===HID?' (sen)':''}</span>`).join('')}</div>${n?'':'<p class="note">Oyuncular bekleniyor… Adresi paylaş, herkes PIN ile girsin.</p>'}
-      <div class="seg"><label>Harf</label>${[12,23].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===23?'Tam çember':v+' harf'}</button>`).join('')}</div>
-      <div class="seg"><label>Süre</label>${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} sn</button>`).join('')}</div>
-      <button class="big-btn" data-act="start" ${n?'':'disabled'}>Başlat · ${n+1} oyuncu</button>
-      <div class="sub"><span>Oyunu sen yönetiyorsun ve sen de oynuyorsun.</span><button class="link" data-act="menu">İptal</button></div>`;
+    setCenter(`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag">Share the link or have<br>players enter the PIN</div>`);
+    LP.innerHTML=`<div class="lrow"><span class="pill lnk" id="lnk">${esc(location.host)}/?pin=${H.pin}</span><button class="btn2 blue" data-act="share" style="flex:none;padding:4px 16px">Share link</button></div>
+      <div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':''}</span>`).join('')}</div>${n?'':'<p class="note">Waiting for players…</p>'}
+      <div class="seg"><label>Letters</label>${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All letters':v+' letters'}</button>`).join('')}</div>
+      <div class="seg"><label>Time</label>${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
+      <button class="big-btn" data-act="start" ${n?'':'disabled'}>Start · ${n+1} players</button>
+      <div class="sub"><span>You run the game and play too.</span><button class="link" data-act="menu">Cancel</button></div>`;
   }else if(H.ph==='q'){
-    setCenter(`<div class="big">${q.L}</div><div class="chip">${q.L} ile başlar</div><div class="q">${esc(q.q)}</div>`);
+    setCenter(`<div class="big">${q.L}</div><div class="chip">Starts with ${q.L}</div><div class="q">${esc(q.q)}</div>`);
     hostTiles();
-  }else if(H.ph==='board'){const r=ranked(),me=H.pl.get(HID);
-    boardScreen({res:me.r,ans:q.o[q.c],s:[me.s,r.findIndex(x=>x[0]===HID)+1],rows:r.map(rowOf),me:HID,nx:BOARD_MS-(Date.now()-H.bT),last:H.n>=H.qs.length-1,hold:H.hold,host:true});
+  }else if(H.ph==='board'){const r=ranked();
+    boardScreen({res:me.r,ans:q.o[q.c],s:[me.s,me.rk],rows:r.map(rowOf),me:HID,nx:BOARD_MS-(Date.now()-H.bT),last:H.n>=H.qs.length-1,hold:H.hold,host:true,inv:me.inv,pu:me.pu});
   }else if(H.ph==='end'){const r=ranked();
-    setCenter(`<div class="tag">Kazanan</div><div class="mid">${esc(r[0]?r[0][1].nm:'-')}</div><div class="tag">${fmt(r[0]?r[0][1].s:0)} puan</div>`);
-    LP.innerHTML=podiumHTML(r.slice(0,3).map(([p,v])=>[v.nm,v.s]))+`<div class="two"><button class="btn2" data-act="menu">Menü</button><button class="btn2 blue" data-act="again">Yeni oyun</button></div>`;
+    endScreen({rows:r.map(rowOf),me:HID,s:[me.s,r.findIndex(x=>x[0]===HID)+1],host:true});
   }
 }
-function hostTiles(){const q=H.qs[H.n],done=H.ans.has(HID);
-  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done})+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${Math.max(0,Math.ceil((H.ms-(Date.now()-H.q0))/1000))}</span><button class="btn2" data-act="close">Süreyi bitir</button></div>`;updQ()}
-function hostAns(i){if(!H||H.ph!=='q'||H.ans.has(HID)||!(i>=0&&i<4)||Date.now()-H.q0>=H.ms)return;
+function hostTiles(){const q=H.qs[H.n],me=H.pl.get(HID),done=H.ans.has(HID);
+  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done,out:me.hide})+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${Math.max(0,Math.ceil((H.ms-(Date.now()-H.q0))/1000))}</span><button class="btn2" data-act="close">End now</button></div>${me.act?`<p class="note" id="puOn">${PU[me.act].on}</p>`:''}`;updQ()}
+function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)||!(i>=0&&i<4)||me.hide.includes(i)||Date.now()-H.q0>=H.ms)return;
   H.sel=i;H.ans.set(HID,{i,t:Date.now()-H.q0});snd(700,.06,'triangle',.1);buzz(15);hostTiles();maybeClose()}
-function updQ(){const c=$('#lCnt');if(c&&H)c.textContent='Cevap '+((H.ans.has(HID)?1:0)+[...H.here].filter(x=>H.ans.has(x)).length)+' / '+(H.here.size+1)}
+function hostPu(k){const me=H&&H.pl.get(HID);if(!me||!pickPu(me,k))return;snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(me.inv,me.pu)}
+function updQ(){const c=$('#lCnt');if(c&&H)c.textContent='Answers '+((H.ans.has(HID)?1:0)+[...H.here].filter(x=>H.ans.has(x)).length)+' / '+(H.here.size+1)}
 function startGame(){if(!H||!H.here.size)return;
   const pick=H.len>=N?LET.slice():shuf(LET).slice(0,H.len).sort((a,b)=>LET.indexOf(a)-LET.indexOf(b));
   H.qs=pick.map(L=>{const p=pickQ(L);return{L,q:p.q.q,o:p.o,c:p.o.indexOf(p.q.a)}});
-  H.n=-1;H.pl.forEach(e=>{e.s=0;e.st=0;e.last=0;e.r=null;e.t=0});liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
+  H.n=-1;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
 }
-function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();
-  H.ph='q';H.ans=new Map();H.sel=null;H.q0=Date.now();H.sec=0;setTint();markCur(H.qs[H.n].L);pub();hostRender();snd(440,.1,'triangle',.12,880);
+function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();const q=H.qs[H.n];
+  H.pl.forEach(e=>{e.act=e.pu&&e.inv[e.pu]>0?e.pu:null;e.pu=null;e.hide=[];
+    if(e.act){e.inv[e.act]--;if(e.act==='h5')e.hide=shuf([0,1,2,3].filter(i=>i!==q.c)).slice(0,2)}});
+  H.ph='q';H.ans=new Map();H.sel=null;H.q0=Date.now();H.sec=0;setTint();markCur(q.L);pub();hostRender();snd(440,.1,'triangle',.12,880);
 }
-/* soru kapanır: puanlar hesaplanır, skor tablosu hemen açılır ve geri sayım başlar */
+/* question closes: points are worked out, the scoreboard opens at once and the countdown starts */
 function closeQ(){if(!H||H.ph!=='q')return;const q=H.qs[H.n];
-  H.pl.forEach((e,p)=>{const a=H.ans.get(p);e.r=a?(a.i===q.c?1:0):2;e.t=a?Math.round(Math.min(a.t,H.ms)/100)*100:0;
-    if(e.r===1){e.st++;e.last=speedPts(e.t,H.ms)+Math.min(e.st-1,5)*100;e.s+=e.last}else{e.st=0;e.last=0}});
+  H.pl.forEach((e,p)=>{const a=H.ans.get(p);e.r=a?(a.i===q.c?1:0):2;e.t=a?Math.round(Math.min(a.t,H.ms)/100)*100:0;e.gift=0;
+    if(e.r===1){e.st++;e.last=(speedPts(e.t,H.ms)+Math.min(e.st-1,5)*100)*(e.act==='x2'?2:1);e.s+=e.last;
+      if(e.st%3===0){const k=PUK[Math.random()*PUK.length|0];e.inv[k]++;e.gift=k}}
+    else{if(e.act!=='sh')e.st=0;e.last=0}});
+  ranked().forEach(([p,e],k)=>{e.mv=e.rk?e.rk-(k+1):0;e.rk=k+1});
   H.ph='board';H.bT=Date.now();H.hold=false;H.bsec=0;
-  resultFx(q.L,H.pl.get(HID).r);pub();hostRender();
+  const me=H.pl.get(HID);resultFx(q.L,me.r);whoPts(me.s);if(me.gift)giftFx(me.gift);pub();hostRender();
 }
 function endLive(){H.ph='end';setTint();markCur(null);pub();hostRender();fanfare();confetti()}
 function hostTick(){if(!H)return;
@@ -634,53 +710,58 @@ function hostTick(){if(!H)return;
   if(left<=0)closeQ();
 }
 
-/* oyuncu */
+/* player */
 function joinForm(){initAudio();leaveRoom();state='join';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
-  setCenter(`<div class="mid">Oyuna katıl</div><div class="tag">Sunucunun ekranındaki<br>6 haneli PIN'i gir</div>`);
-  LP.innerHTML=`<form class="panel" id="jf" style="padding:0" autocomplete="off"><input class="field" id="jPin" inputmode="numeric" maxlength="6" placeholder="Oyun PIN'i" aria-label="Oyun PIN'i"><input class="field" id="jNm" maxlength="14" placeholder="Takma adın" aria-label="Takma ad"><button class="big-btn" type="submit">Katıl</button></form><p class="note" id="jMsg"></p><button class="link" data-act="menu">Menü</button>`;
-  $('#jNm').value=S.nick||'';try{$('#jPin').focus({preventScroll:true})}catch(e){}
+  setCenter(`<div class="mid">Join a game</div><div class="tag">Enter the 6-digit PIN from the host,<br>then pick a nickname and an animal</div>`);
+  LP.innerHTML=`<form class="panel" id="jf" style="padding:0" autocomplete="off"><input class="field" id="jPin" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><input class="field" id="jNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Join</button></form><p class="note" id="jMsg"></p><button class="link" data-act="menu">Menu</button>`;
+  $('#jNm').value=S.nick||'';setAv(pickAv);try{$('#jPin').focus({preventScroll:true})}catch(e){}
 }
 async function joinGame(){const pin=($('#jPin').value||'').replace(/\D/g,''),nm=clean($('#jNm').value),m=$('#jMsg');
-  if(pin.length!==6){m.textContent='PIN 6 haneli olmalı.';return}
-  if(!nm){m.textContent='Bir takma ad yaz.';return}
-  S.nick=nm;save();state='player';try{document.activeElement.blur()}catch(e){}
-  liveWait('Bağlanıyor','PIN '+pin+' aranıyor…');
-  let r;try{r=await connect(pin,false)}catch(e){if(state==='player'){const c=e&&e.code;if(c==='noroom'||c==='full'){joinForm();$('#jPin').value=pin;$('#jMsg').textContent=c==='full'?'Bu oyunda yer kalmadı.':'Bu PIN ile açık bir oyun yok. PIN\'i kontrol et.'}else liveFail()}return}
+  if(pin.length!==6){m.textContent='The PIN has 6 digits.';return}
+  if(!nm){m.textContent='Enter a nickname.';return}
+  initAudio();S.nick=nm;S.av=pickAv;save();state='player';try{document.activeElement.blur()}catch(e){}
+  liveWait('Connecting','Looking for PIN '+pin+'…');
+  let r;try{r=await connect(pin,false)}catch(e){if(state==='player'){const c=e&&e.code;if(c==='noroom'||c==='full'){joinForm();$('#jPin').value=pin;$('#jMsg').textContent=c==='full'?'This game is full.':'No open game with this PIN. Check the PIN.'}else liveFail()}return}
   if(state!=='player'){r.leave().catch(()=>{});return}
-  R=r;PL={pin,nm,av:Math.random()*AV.length|0,g:null,n:-1,sel:null,rev:-1,qT:0,ms:10000,me:null,h:null,seen:false,q:null,sec:0,nx:0,bT:0};
-  R.presence({r:'p',nm,av:PL.av,a:null}).catch(()=>{});
+  R=r;PL={pin,nm,av:pickAv,g:null,n:-1,sel:null,rev:-1,qT:0,ms:10000,me:null,h:null,seen:false,q:null,sec:0,nx:0,bT:0,inv:invOf([1,1,1]),pu:null,act:null,hide:[],endG:null};
+  setWho({nm,av:PL.av,pts:0});
+  R.presence({r:'p',nm,av:PL.av,a:null,u:null}).catch(()=>{});
   R.onPeers(playerPeers,()=>{if(state==='player')liveFail()});
-  later(()=>{if(state==='player'&&PL&&!PL.seen)liveWait('Oyun yok','Bu PIN ile açık bir oyun bulunamadı. PIN\'i kontrol et.')},9000);
+  later(()=>{if(state==='player'&&PL&&!PL.seen)liveWait('No game','No open game was found with this PIN. Check the PIN.')},9000);
 }
 function playerPeers(ch){if(!PL)return;const me=ch.peers.find(p=>p.isMe&&p.sameTab);if(me)PL.me=me.peer;
   const host=ch.peers.find(p=>!(p.isMe&&p.sameTab)&&p.presence&&p.presence.r==='h'&&p.presence.h&&typeof p.presence.h==='object');
-  if(!host){if(PL.seen&&PL.h){PL.h=null;setTint();liveWait('Sunucu ayrıldı','Oyun bitti ya da sunucunun bağlantısı koptu.')}return}
+  if(!host){if(PL.seen&&PL.h){PL.h=null;setTint();liveWait('Game over','The host left or lost their connection.')}return}
   const h=host.presence.h;if(h===PL.h)return;PL.h=h;PL.seen=true;playerApply(h);
 }
 function playerApply(h){
-  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){PL.n=-1;PL.rev=-1;PL.sel=null}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
+  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
   const s=(h.s&&PL.me&&Array.isArray(h.s[PL.me]))?h.s[PL.me]:null;
   const opts=Array.isArray(h.o)?h.o.slice(0,4).map(String):[];
   const L=LET.includes(h.L)?h.L:'?';
-  if(h.ph==='lobby'){setTint();PL.ls='';liveDots(null);ring.classList.add('spin');
-    setCenter(`<div class="mid">Hazırsın!</div><div class="tag">${esc(PL.nm)}, adın sunucu ekranında.<br>Oyun birazdan başlıyor.</div>`);
-    LP.innerHTML=`<p class="note">Soruyu sunucu ekranından oku, cevabını burada seç. Şıklar kırmızı, mavi, sarı ve yeşil.</p><button class="link" data-act="menu">Oyundan çık</button>`;
-  }else if(h.ph==='q'){ring.classList.remove('spin');if(h.n!==PL.n){PL.n=h.n;PL.sel=null;PL.qT=Date.now();PL.ms=Math.min(60000,Math.max(3000,+h.ms||10000));PL.sec=0;PL.q={L,o:opts};setTint();markCur(L);playerQ();snd(440,.1,'triangle',.12,880)}
+  if(h.ph==='lobby'){setTint();PL.ls='';liveDots(null);ring.classList.add('spin');whoPts(0);
+    setCenter(`<div class="mid">You are in!</div><div class="tag">${esc(PL.nm)}, the game starts soon.</div>`);
+    LP.innerHTML=`<p class="note">The question and the answers will show up here. Faster answers score more.</p><button class="btn2 blue" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
+  }else if(h.ph==='q'){ring.classList.remove('spin');if(h.n!==PL.n){PL.n=h.n;PL.sel=null;PL.qT=Date.now();PL.ms=Math.min(60000,Math.max(3000,+h.ms||10000));PL.sec=0;PL.q={L,q:String(h.q||''),o:opts};
+      const m=h.pu&&PL.me&&Array.isArray(h.pu[PL.me])?h.pu[PL.me]:null;PL.act=m&&PU[m[0]]?m[0]:null;PL.hide=PL.act==='h5'?m.slice(1,3).map(Number).filter(i=>i>=0&&i<4):[];PL.pu=null;
+      setTint();markCur(L);playerQ();snd(440,.1,'triangle',.12,880)}
   }else if(h.ph==='board'){PL.nx=Math.min(60000,Math.max(0,+h.nx||0));PL.bT=Date.now();const res=s&&(s[4]===1||s[4]===0)?s[4]:2;
-    if(PL.rev!==h.n){PL.rev=h.n;resultFx(L,res)}
-    boardScreen({res,ans:opts[+h.c]||'',s,rows:h.top,me:PL.me,nx:PL.nx,last:+h.n>=+h.tot-1,hold:!PL.nx,host:false});
-  }else if(h.ph==='end'){setTint();markCur(null);
-    setCenter(`<div class="tag">Sonuç</div><div class="big">${s?s[1]+'.':'—'}</div><div class="tag">${s?fmt(s[0])+' puan':''}</div>`);
-    LP.innerHTML=podiumHTML(h.top)+`<button class="btn2" data-act="menu">Menü</button>`;
-    if(s&&s[1]<=3){fanfare();confetti()}
+    if(PL.rev!==h.n){PL.rev=h.n;PL.pu=null;if(s){PL.inv=invOf(s[6]);whoPts(s[0]);if(s[7])giftFx(s[7])}resultFx(L,res)}
+    boardScreen({res,ans:opts[+h.c]||'',s,rows:h.top,me:PL.me,nx:PL.nx,last:+h.n>=+h.tot-1,hold:!PL.nx,host:false,inv:PL.inv,pu:PL.pu});
+  }else if(h.ph==='end'){setTint();markCur(null);if(s)whoPts(s[0]);
+    endScreen({rows:h.top,me:PL.me,s,host:false});
+    if(PL.endG!==h.g){PL.endG=h.g;if(s&&s[1]<=3){fanfare();confetti()}}
   }
 }
 function playerQ(){const q=PL.q,over=Date.now()-PL.qT>=PL.ms;
-  setCenter(`<div class="big">${q.L}</div><div class="chip">${q.L} ile başlar</div><div class="tag">Soru sunucunun ekranında</div>`);
-  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null})+`<div class="lrow"><span class="pill" style="flex:1;text-align:center">${PL.sel!==null?'Cevabın gitti, bekle…':over?'Süre doldu: pas':'Hızlı cevap daha çok puan!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
+  setCenter(`<div class="big">${q.L}</div><div class="chip">Starts with ${q.L}</div><div class="q">${esc(q.q)}</div>`);
+  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?'Answer sent, hang on…':over?'Time is up: pass':PL.act?PU[PL.act].on:'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
 }
-function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||Date.now()-PL.qT>=PL.ms)return;PL.sel=i;
+function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||!(i>=0&&i<4)||PL.hide.includes(i)||Date.now()-PL.qT>=PL.ms)return;PL.sel=i;
   R.presence({a:{g:PL.g,n:PL.n,i}}).catch(()=>{});snd(700,.06,'triangle',.1);buzz(15);playerQ();
+}
+function playerPu(k){if(!PL||!R||!PL.h||PL.h.ph!=='board'||+PL.h.n>=+PL.h.tot-1||PL.pu||!PU[k]||!(PL.inv[k]>0))return;PL.pu=k;
+  R.presence({u:{g:PL.g,n:PL.h.n,k}}).catch(()=>{});snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(PL.inv,PL.pu);
 }
 function playerTick(){if(!PL||!PL.h)return;
   if(PL.h.ph==='board'){const c=$('#nCnt');if(c&&PL.nx)c.textContent=Math.max(0,Math.ceil((PL.nx-(Date.now()-PL.bT))/1000));return}
@@ -693,16 +774,19 @@ setInterval(()=>{if(state==='host')hostTick();else if(state==='player')playerTic
 
 LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='menu')toMenu();else if(a==='solo'){leaveRoom();start()}
+  else if(a==='share')shareLink();
+  else if(a==='av')setAv(+b.dataset.i);
   else if(a==='ans'){if(state==='host')hostAns(+b.dataset.i);else playerAns(+b.dataset.i)}
+  else if(a==='pu'){if(state==='host')hostPu(b.dataset.k);else playerPu(b.dataset.k)}
   else if(H){if(a==='len'){H.len=+b.dataset.v;hostRender()}else if(a==='ms'){H.ms=+b.dataset.v;hostRender()}
     else if(a==='start')startGame();else if(a==='close')closeQ();
     else if(a==='next'){if(H.ph==='board')nextQ()}
     else if(a==='hold'){if(H.ph==='board'){H.hold=!H.hold;H.bT=Date.now();H.bsec=0;pub();hostRender()}}
-    else if(a==='again'){H.g=rid();H.ph='lobby';H.n=-1;H.qs=[];H.sel=null;setTint();liveDots(null);pub();hostRender()}}
+    else if(a==='again'){H.g=rid();H.ph='lobby';H.n=-1;H.qs=[];H.sel=null;whoPts(0);setTint();liveDots(null);pub();hostRender()}}
 });
 LP.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')joinGame();else if(e.target.id==='hf')hostGame()});
 
-/* olaylar */
+/* events */
 $('#play').addEventListener('click',start);
 $('#again').addEventListener('click',start);
 $('#menu').addEventListener('click',toMenu);
@@ -710,15 +794,14 @@ $('#pas').addEventListener('click',pas);
 $('#hostBtn').addEventListener('click',hostForm);
 $('#joinBtn').addEventListener('click',joinForm);
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b.dataset.a,b)});
-$('#typ').addEventListener('submit',e=>{e.preventDefault();answer($('#inp').value)});
-document.addEventListener('keydown',e=>{
-  if(state==='play'){if(S.mode==='c'){const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll('.opt')[n-1];b&&answer(b.dataset.a,b)}else if(e.key===' '||e.key.toLowerCase()==='p'){e.preventDefault();pas()}}
-    else if(e.key==='Escape'){e.preventDefault();pas()}}
+document.addEventListener('keydown',e=>{const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT')return;
+  if(state==='play'){const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll('.opt')[n-1];b&&answer(b.dataset.a,b)}else if(e.key===' '||e.key.toLowerCase()==='p'){e.preventDefault();pas()}}
   else if(state==='player'){const n=+e.key;if(n>=1&&n<=4)playerAns(n-1)}
   else if(state==='host'){const n=+e.key;if(n>=1&&n<=4)hostAns(n-1)}
-  else if((state==='menu'||state==='over')&&e.key==='Enter'&&document.activeElement.tagName!=='BUTTON'){start()}
 });
 toMenu();layout();
+/* someone who arrives through an invite link goes straight to the join screen */
+{const qp=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'');if(qp.length===6){joinForm();$('#jPin').value=qp;try{$('#jNm').focus({preventScroll:true})}catch(e){}}}
 }
 </script>
 </body>
