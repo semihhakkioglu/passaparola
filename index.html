@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Passaparola</title>
 <meta name="theme-color" content="#78bcf2">
-<meta name="description" content="An A to Z word game on a ring of 26 letters. Create a live game, share the PIN, and everyone plays on their own phone; or play a solo lap against the clock.">
+<meta name="description" content="An A to Z word game on a ring of 26 letters. Create a live game, share the link or the PIN, and everyone plays on their own phone; or play a solo lap against the clock.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffd66b'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%234a3324' stroke-width='4'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%234a3324'%3EP%3C/text%3E%3C/svg%3E">
 <!-- Fonts are embedded below so the page needs nothing from outside.
      Lilita One: Copyright (c) 2011 Juan Montoreano, with Reserved Font Name "Lilita One".
@@ -304,7 +304,8 @@ button.tile:active{transform:translateY(2px)}
 /* when the controls are squeezed, the lists give way first (they scroll inside), so the countdown and the buttons stay on screen */
 .board,.names{flex:0 1 auto;min-height:88px}
 .names{min-height:42px}
-.lrow .pill:not(.t){white-space:normal;line-height:1.2}
+.lnk{flex:1;overflow:hidden;text-overflow:ellipsis;font-size:14px;user-select:text;-webkit-user-select:text}
+.lrow .pill:not(.t):not(.lnk){white-space:normal;line-height:1.2}
 .gt{font:inherit}
 /* narrow phones */
 @media (max-width:380px){.gain.no .gt{display:none}}
@@ -320,8 +321,8 @@ button.tile:active{transform:translateY(2px)}
 <div class="panel" id="pMenu">
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
-  <p class="note" id="hint">Create a game, share the PIN, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 23</span></div>
+  <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 24</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -338,7 +339,7 @@ button.tile:active{transform:translateY(2px)}
   </div>
   <p class="msg" id="msg"></p>
   <button class="big-btn" id="again">Play again</button>
-  <div class="two"><button class="btn2" id="sRev">Review answers</button><button class="btn2 blue" id="sShare">Share result</button></div>
+  <button class="btn2" id="sRev">Review answers</button>
   <div class="sub"><span>Pass on a letter and it comes back at the end of the lap.</span><button class="link" id="menu">Menu</button></div>
 </div>
 
@@ -389,13 +390,13 @@ button.tile:active{transform:translateY(2px)}
     <div class="hbody">
       <h3>Live game</h3>
       <ol>
-        <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the 6-digit PIN. The others tap <b>Join with PIN</b>. The host plays too.</li>
+        <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the link or the 6-digit PIN. The host plays too.</li>
         <li>The host picks a <b>category</b>, how many letters to play, the time per question and whether <b>Risk mode</b> is on. The ⓘ next to each setting explains it, and the ring shows a summary of the choices. If a setting changes, everyone confirms <b>I'm ready</b> again.</li>
-        <li>Everyone else taps <b>Join with PIN</b>, enters the PIN, picks a nickname and an animal, checks the game settings and taps <b>I'm ready</b>.</li>
+        <li>Everyone else opens the link, or taps <b>Join with PIN</b> and enters the PIN, picks a nickname and an animal, checks the game settings and taps <b>I'm ready</b>.</li>
         <li>The host starts the game once everyone is ready. Each letter brings one clue, and the answer starts with that letter.</li>
         <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass.</li>
         <li>When everyone has answered, the scoreboard opens and counts down from 5 to the next question.</li>
-        <li>After the last letter, the podium shows the top three and the full ranking, with your own result card. <b>Review answers</b> lists every letter with the right answer and what you picked. <b>Share result</b> copies a summary you can send to friends.</li>
+        <li>After the last letter, the podium shows the top three and the full ranking, with your own result card. <b>Review answers</b> lists every letter with the right answer and what you picked.</li>
       </ol>
       <h3>Categories</h3>
       <p>The host chooses one for the whole game: General Knowledge, History, Geography, Science &amp; Nature, Literature &amp; Art, Film &amp; TV, Music, Sports, Games &amp; Pop Culture, Food &amp; Drink or Mythology &amp; Religion. <b>Mixed</b> draws every letter from a different one.</p>
@@ -2270,7 +2271,7 @@ $('#snd').addEventListener('click',()=>{S.mute=!S.mute;save();$('#snd').textCont
 const SOLO_MS=90000;
 const mult=c=>c>=10?4:c>=6?3:c>=3?2:1;
 function start(){initAudio();state='play';setTint();
-  LOG=[];SHARE=null;closeRev();
+  LOG=[];closeRev();
   G={i:0,giv:[],st:Array(N).fill(null),qs:[],opts:[],score:0,combo:0,max:0,T:SOLO_MS,t:SOLO_MS,last:performance.now(),lap:1,busy:false,sec:0,ok:0,no:0};
   LET.forEach((L,k)=>{const p=pickQ(L,'mix');G.qs[k]=p.q;G.opts[k]=p.o});
   panel('play');ring.classList.remove('spin');
@@ -2325,7 +2326,6 @@ function end(){if(state!=='play')return;state='over';
   $('#rOk').textContent=G.ok;$('#rNo').textContent=G.no;$('#rPas').textContent=left;$('#rCombo').textContent=G.max;
   $('#msg').textContent=G.ok+' of '+N+' correct.'+(bonus?' Bonus +'+fmt(bonus)+'.':'');
   LOG=LET.map((L,i)=>{const q=G.qs[i],st=G.st[i];return{n:i,L,k:q.k,q:q.q,a:q.a,m:st==='no'?G.giv[i]||'':'',r:st==='ok'?1:st==='no'?0:2,p:0,t:0}});
-  SHARE={mode:'Solo',line:fmt(G.score)+' pts',best:G.max};
   fanfare();if(!left)confetti();
 }
 function countUp(el,v){if(!el)return;const t0=performance.now();(function up(n){const p=Math.min(1,(n-t0)/900);el.textContent=fmt(Math.round(v*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(up)})(t0)}
@@ -2339,20 +2339,14 @@ const FAIL='Could not reach the game server. Check your connection and try again
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,14);
 const rid=()=>Math.random().toString(36).slice(2,8);
 let R=null,H=null,PL=null;
-/* your own game, question by question. It stays on this device and feeds the result card, the share text and the answer review. */
-let LOG=[],SHARE=null;
+/* your own game, question by question. It stays on this device and feeds the result card and the answer review. */
+let LOG=[];
 const logQ=e=>{if(!LOG.some(x=>x.n===e.n))LOG.push(e)};
 const logSum=()=>{let ok=0,no=0,pas=0,run=0,best=0,tt=0,tn=0;
   for(const e of LOG){if(e.r===1){ok++;run++;best=Math.max(best,run)}else{run=0;if(e.r===0)no++;else pas++}if(e.r!==2&&e.t>0){tt+=e.t;tn++}}
-  return{n:LOG.length,ok,no,pas,best:SHARE&&SHARE.best!=null?SHARE.best:best,avg:tn?tt/tn:0}};
+  return{n:LOG.length,ok,no,pas,best,avg:tn?tt/tn:0}};
 const sumHTML=()=>{if(!LOG.length)return '';const s=logSum();
-  return `<div class="res" id="mine"><div><b class="cOk">${s.ok}</b><span>Correct</span></div><div><b class="cNo">${s.no}</b><span>Wrong</span></div><div><b class="cPas">${s.pas}</b><span>Pass</span></div><div><b>${s.best}</b><span>Best streak</span></div></div><div class="two"><button class="btn2" data-act="rev">Review answers</button><button class="btn2 blue" data-act="res">Share result</button></div>`};
-/* share text: one square per letter, green for correct, red for wrong, white for a pass */
-function shareText(){const s=logSum(),sq=LOG.map(e=>e.r===1?'🟩':e.r===0?'🟥':'⬜'),rows=[];for(let i=0;i<sq.length;i+=13)rows.push(sq.slice(i,i+13).join(''));
-  return ['Passaparola · '+SHARE.mode,SHARE.line,s.ok+'/'+s.n+' correct · best '+(SHARE.best!=null?'combo ':'streak ')+s.best,...rows,'Play: '+location.origin+'/'].join('\n')}
-async function shareResult(){if(!LOG.length||!SHARE)return;const text=shareText();
-  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text);fx('Result copied','g')}catch(e){fx('Could not copy the result','y')}}
+  return `<div class="res" id="mine"><div><b class="cOk">${s.ok}</b><span>Correct</span></div><div><b class="cNo">${s.no}</b><span>Wrong</span></div><div><b class="cPas">${s.pas}</b><span>Pass</span></div><div><b>${s.best}</b><span>Best streak</span></div></div><button class="btn2" data-act="rev">Review answers</button>`};
 /* answer review: a sheet with every letter you were asked, the right answer and what you picked */
 const rev=$('#rev');let revBack=null;
 function openRev(){if(!LOG.length)return;revBack=document.activeElement;const s=logSum(),multi=new Set(LOG.map(e=>e.k)).size>1;
@@ -2400,7 +2394,7 @@ function wsRoom(name,asHost){return new Promise((ready,notReady)=>{
   }
   open();
 })}
-function leaveRoom(){if(R){const r=R;R=null;r.leave().catch(()=>{})}H=null;PL=null;setWho(null);LOG=[];SHARE=null;closeRev()}
+function leaveRoom(){if(R){const r=R;R=null;r.leave().catch(()=>{})}H=null;PL=null;setWho(null);LOG=[];closeRev()}
 async function connect(pin,host){
   const t=later(()=>{const n=LP.querySelector('.note');if(n)n.textContent='Still connecting…'},5000);
   try{return await wsRoom('pp-'+pin,host)}finally{clearTimeout(t)}
@@ -2462,7 +2456,6 @@ function resultFx(L,res){ring.classList.remove('spin');const i=LET.indexOf(L);if
 /* podium: top three plus the full ranking; your own place is marked */
 function endScreen(v){const rows=Array.isArray(v.rows)?v.rows:[],w=Array.isArray(rows[0])?rows[0]:null,won=!!(w&&w[2]&&w[2]===v.me);
   setCenter(`<div class="tag">Winner</div><div class="mid">${esc(w?w[0]:'-')}</div><div class="tag">${v.s?(won?'You won! · ':'You finished '+ord(v.s[1])+' · ')+fmt(v.s[0])+' pts':''}</div>`);
-  SHARE={mode:(catName(v.ct)||'Live')+(v.rk?' · Risk':''),line:v.s?ord(v.s[1])+' of '+rows.length+' · '+fmt(v.s[0])+' pts':''};
   LP.innerHTML=podiumHTML(rows,v.me)+sumHTML()+boardHTML(rows,v.me,true)+(v.host?`<div class="two"><button class="btn2" data-act="menu">Menu</button><button class="btn2 blue" data-act="again">New game</button></div>`:`<button class="btn2" data-act="menu">Menu</button>`);
   const mine=LP.querySelector('.brow.me');if(mine)try{mine.scrollIntoView({block:'nearest'})}catch(e){}
 }
@@ -2517,13 +2510,14 @@ function hostRender(){if(!H)return;if(H.ph!=='lobby')H.tip=null;const n=H.here.s
   if(H.ph==='lobby'){const rdN=readyCount(),all=n>0&&rdN===n;
     hostCenter();
     const lab=k=>`<button class="lab${H.tip===k?' foc':''}" data-act="info" data-k="${k}" aria-label="About ${SETS[k].nm}" aria-expanded="${H.tip===k}"${H.tip===k?' aria-describedby="pop"':''}>${SETS[k].nm}${II}</button>`;
-    LP.innerHTML=`<div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
+    LP.innerHTML=`<div class="lrow"><span class="pill lnk" id="lnk">${esc(location.host)}/?pin=${H.pin}</span><button class="btn2 blue" data-act="share" style="flex:none;padding:4px 16px">Share link</button></div>
+      <div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
       <div class="seg cat">${lab('cat')}<button data-act="cat" class="on" aria-haspopup="dialog"><span>${esc(catName(H.cat))}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
       <div class="seg">${lab('len')}${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All':v}</button>`).join('')}</div>
       <div class="seg">${lab('ms')}${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
       <div class="seg">${lab('risk')}${[0,1].map(v=>`<button data-act="risk" data-v="${v}" class="${H.risk===!!v?'on':''}">${v?'−'+RISK:'Off'}</button>`).join('')}</div>
       <button class="big-btn" data-act="start" ${all?'':'disabled'}>${!n?'Waiting for players':all?`Start · ${n+1} players`:`${rdN} of ${n} ready`}</button>
-      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${!n?'Share the PIN. You run the game and play too.':'Tap ⓘ next to a setting to see what it does.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
+      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${!n?'Share the link or the PIN. You play too.':'Tap ⓘ next to a setting to see what it does.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
   }else if(H.ph==='q'){
     setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
     hostTiles();
@@ -2577,7 +2571,7 @@ function readyCount(){return [...H.here].filter(p=>(H.pl.get(p)||{}).rd).length}
 function startGame(force){if(!H||!H.here.size||H.ph!=='lobby')return;if(!force&&readyCount()!==H.here.size)return;
   const av=catLetters(H.cat),pick=H.len>=av.length?av:shuf(av).slice(0,H.len).sort((a,b)=>LET.indexOf(a)-LET.indexOf(b));
   H.qs=pick.map(L=>{const p=pickQ(L,H.cat);return{L,k:p.q.k,q:p.q.q,o:p.o,c:p.o.indexOf(p.q.a)}});
-  H.n=-1;H.tip=null;H.cHtml='';LOG=[];SHARE=null;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
+  H.n=-1;H.tip=null;H.cHtml='';LOG=[];H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
 }
 function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();const q=H.qs[H.n];
   H.pl.forEach(e=>{e.act=e.pu&&e.inv[e.pu]>0?e.pu:null;e.pu=null;e.hide=[];
@@ -2631,7 +2625,7 @@ function playerPeers(ch){if(!PL)return;const me=ch.peers.find(p=>p.isMe&&p.sameT
   const h=host.presence.h;if(h===PL.h)return;PL.h=h;PL.seen=true;playerApply(h);
 }
 function playerApply(h){setHelp(h.ph==='lobby');if(h.ph!=='lobby')closeHelp();
-  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){LOG=[];SHARE=null;PL.rd=null;PL.cf=null;PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
+  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){LOG=[];PL.rd=null;PL.cf=null;PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
   const s=(h.s&&PL.me&&Array.isArray(h.s[PL.me]))?h.s[PL.me]:null;
   const opts=Array.isArray(h.o)?h.o.slice(0,4).map(String):[];
   const L=LET.includes(h.L)?h.L:'?';
@@ -2659,13 +2653,15 @@ function playerLobby(){const st=plStamp(),rd=PL.rd===st,again=PL.rd!==null&&!rd,
   const cell=(k,nm,v)=>`<div class="${cf&&cf[k]!==set[k]?'chg':''}" data-k="${k}"><span>${nm}</span><b>${esc(v)}</b></div>`;
   LP.innerHTML=`<div class="gset" id="gset" aria-label="Game settings">${cell('ct','Category',catName(set.ct)||'Mixed')}${cell('tot','Letters',set.tot>=N?'All '+N:String(set.tot||''))}${cell('ms','Time',set.ms/1000+' s')}${cell('rk','Risk',set.rk?'−'+RISK:'Off')}</div>`
     +(rd?`<div class="pill rdybar">${RDY}<span>You are ready</span><button class="link" data-act="unready">Not ready</button></div>`:`<button class="big-btn go" data-act="ready">I'm ready</button>`)
-    +`<p class="note">${again?'<b>The host changed the highlighted settings.</b> ':''}${set.rk?'<b>Risk mode:</b> a wrong answer costs '+RISK+' points, so pass when you are not sure. ':''}Faster answers score more. Tap ? to see how to play.</p><button class="btn2 yel" data-act="invite">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
+    +`<p class="note">${again?'<b>The host changed the highlighted settings.</b> ':''}${set.rk?'<b>Risk mode:</b> a wrong answer costs '+RISK+' points, so pass when you are not sure. ':''}Faster answers score more. Tap ? to see how to play.</p><button class="btn2 yel" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
 }
 function playerReady(on){if(!PL||!R||!PL.h||PL.h.ph!=='lobby')return;PL.rd=on?plStamp():null;if(on)PL.cf=Object.assign({},PL.set);R.presence({rd:PL.rd}).catch(()=>{});if(on){snd(660,.08,'triangle',.12,990);buzz(15)}playerLobby()}
-/* invite: a message with the address and the PIN, through the phone's share sheet or the clipboard */
-async function invite(){if(!PL||!PL.pin)return;const text='Join my Passaparola game! Open '+location.host+', tap Join with PIN and enter '+PL.pin+'.';
-  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(text);fx('Invite copied','g')}catch(e){fx('PIN: '+PL.pin,'y')}}
+/* invite link: carries the PIN; whoever opens it lands on the join screen. The host shares it from the lobby, players with "Invite a friend". */
+const inviteURL=pin=>location.origin+'/?pin='+pin;
+async function shareLink(){const pin=H?H.pin:PL?PL.pin:'';if(!pin)return;const url=inviteURL(pin);
+  if(navigator.share){try{await navigator.share({title:'Passaparola',text:'Join my Passaparola game! PIN: '+pin,url});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(url);fx('Link copied','g')}catch(e){fx('Could not copy: select the link','y')}
+}
 function playerQ(){const q=PL.q,over=Date.now()-PL.qT>=PL.ms;
   setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
   LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+(PL.rk?PASS(PL.sel===null&&!over):'')+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?(PL.sel===4?'Passed, hang on…':'Answer sent, hang on…'):over?'Time is up: pass':PL.act?puOn(PL.act):PL.rk?'Risk: a wrong answer costs '+RISK+' pts':'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
@@ -2687,7 +2683,7 @@ setInterval(()=>{if(state==='host')hostTick();else if(state==='player')playerTic
 
 LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='menu')toMenu();else if(a==='solo'){leaveRoom();start()}
-  else if(a==='rev')openRev();else if(a==='res')shareResult();else if(a==='invite')invite();
+  else if(a==='rev')openRev();else if(a==='share')shareLink();
   else if(a==='av')setAv(+b.dataset.i);
   else if(a==='ready')playerReady(true);else if(a==='unready')playerReady(false);
   else if(a==='ans'){if(state==='host')hostAns(+b.dataset.i);else playerAns(+b.dataset.i)}
@@ -2703,7 +2699,7 @@ LP.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')joinGa
 
 /* events */
 $('#play').addEventListener('click',start);
-$('#again').addEventListener('click',start);$('#sRev').addEventListener('click',openRev);$('#sShare').addEventListener('click',shareResult);
+$('#again').addEventListener('click',start);$('#sRev').addEventListener('click',openRev);
 $('#menu').addEventListener('click',toMenu);
 $('#pas').addEventListener('click',pas);
 $('#hostBtn').addEventListener('click',hostForm);
@@ -2719,6 +2715,8 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){closeT
   else if(state==='host'){const n=+e.key;if(n>=1&&n<=4)hostAns(n-1);else if(e.key.toLowerCase()==='p')hostAns(4)}
 });
 toMenu();layout();
+/* someone who arrives through an invite link goes straight to the join screen */
+{const qp=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'');if(qp.length===6){joinForm();$('#jPin').value=qp;try{$('#jNm').focus({preventScroll:true})}catch(e){}}}
 }
 </script>
 </body>
