@@ -5,7 +5,7 @@
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>Passaparola</title>
 <meta name="theme-color" content="#78bcf2">
-<meta name="description" content="An A to Z word game on a ring of 26 letters. Create a live game, share the link or the PIN, and everyone plays on their own phone; or play a solo lap against the clock.">
+<meta name="description" content="An A to Z word game on a ring of 26 letters. Create a live game, share the PIN, and everyone plays on their own phone; or play a solo lap against the clock.">
 <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Ccircle cx='32' cy='32' r='30' fill='%23ffd66b'/%3E%3Ccircle cx='32' cy='32' r='30' fill='none' stroke='%234a3324' stroke-width='4'/%3E%3Ctext x='32' y='45' font-family='Arial,sans-serif' font-size='38' font-weight='700' text-anchor='middle' fill='%234a3324'%3EP%3C/text%3E%3C/svg%3E">
 <!-- Fonts are embedded below so the page needs nothing from outside.
      Lilita One: Copyright (c) 2011 Juan Montoreano, with Reserved Font Name "Lilita One".
@@ -151,6 +151,23 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .two>.seg{grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
 .two>.seg label{padding:0 4px 0 12px}
 .two>.seg.one{grid-template-columns:minmax(0,1fr)}
+.seg .lab{display:flex;align-items:center;justify-content:flex-start;gap:5px;font-size:14px;white-space:nowrap;padding:0 4px 0 14px;min-width:0}
+.seg .lab.foc{color:var(--ink)}
+.ii{flex:none;width:15px;height:15px}
+.gset{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
+.gset>div{min-width:0;background:var(--cream);box-shadow:var(--sh2);border-radius:18px;padding:6px 8px 8px;text-align:center}
+.gset>div:first-child{grid-column:1/-1;display:flex;align-items:baseline;justify-content:space-between;gap:12px;padding:8px 18px 9px;text-align:left}
+.gset span{display:block;font-size:13px;font-weight:700;color:var(--mut)}
+.gset b{display:block;font:400 19px/1.15 var(--disp);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.gset .chg{background:var(--butter);box-shadow:inset 0 -3px 0 var(--butter-d),var(--sh2)}
+.gset .chg span{color:var(--ink)}
+.big-btn.go{background:var(--ok);box-shadow:inset 0 -7px 0 var(--ok-d),var(--sh)}
+.big-btn.go:active{box-shadow:inset 0 -3px 0 var(--ok-d),var(--sh2)}
+.btn2.yel{background:var(--butter);box-shadow:inset 0 -5px 0 var(--butter-d),var(--sh2)}
+.mid.sm{font-size:calc(var(--sz)*.07);margin-top:4px}
+.tag.tip{font-size:13px;line-height:1.25;text-wrap:balance}
+.tag.sets{font-size:13px;line-height:1.3}.tag.sets b{color:var(--ink);font-weight:700}
+.pinS{font:400 1.25em/1 var(--disp);color:var(--ink);letter-spacing:.04em;user-select:text;-webkit-user-select:text}
 .seg label{font-size:14px;font-weight:700;color:var(--mut);padding:0 6px 0 14px;white-space:nowrap}
 .big-btn{min-height:66px;border-radius:99px;background:var(--butter);color:var(--ink);box-shadow:inset 0 -7px 0 var(--butter-d),var(--sh);font:400 28px/1 var(--disp);padding:4px 14px 9px;animation:breathe 1.6s ease-in-out infinite}
 .big-btn:active{transform:translateY(3px);box-shadow:inset 0 -3px 0 var(--butter-d),var(--sh2)}
@@ -190,7 +207,6 @@ button.tile:active{transform:translateY(2px)}
 .pill{background:var(--cream);box-shadow:var(--sh2);border-radius:99px;padding:9px 16px;font-weight:700;white-space:nowrap}
 .pill.t{font:400 23px/1.15 var(--disp);min-width:66px;text-align:center;padding:7px 14px 6px}
 .pill.t.warn{background:var(--no);color:#fff}
-.lnk{flex:1;overflow:hidden;text-overflow:ellipsis;font-size:14px;user-select:text;-webkit-user-select:text}
 .names{display:flex;flex-wrap:wrap;gap:8px;max-height:24vh;overflow:auto;align-content:flex-start;justify-content:center;padding:4px}
 .nm{display:inline-flex;align-items:center;gap:8px;padding:4px 14px 4px 5px;border-radius:99px;background:var(--cream);box-shadow:var(--sh2);font-weight:700;white-space:nowrap;max-width:100%;animation:in .3s cubic-bezier(.3,1.5,.5,1) both}
 .board{display:flex;flex-direction:column;gap:8px;max-height:30vh;overflow-y:auto;padding:4px 5px 10px}
@@ -214,7 +230,10 @@ button.tile:active{transform:translateY(2px)}
 .pod .avt{position:absolute;top:-58px;left:50%;margin-left:-22px;width:44px;height:44px}
 @keyframes grow{from{transform:scaleY(0)}}
 .pus{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:8px}
-.pu{min-height:50px;border-radius:20px;background:var(--grape);color:#fff;box-shadow:inset 0 -4px 0 var(--grape-d),var(--sh2);font:400 16px/1.1 var(--disp);padding:4px 6px 7px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.pic{flex:none;width:22px;height:22px;fill:currentColor}
+.pic.s{width:16px;height:16px;vertical-align:-3px;margin-right:5px}
+.pu{min-height:50px;border-radius:20px;background:var(--grape);color:#fff;box-shadow:inset 0 -4px 0 var(--grape-d),var(--sh2);font:400 16px/1.1 var(--disp);padding:6px 6px 8px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:1px}
+.pu .pic{margin-bottom:2px}
 .pu i{font:600 12px/1.2 "Fredoka",sans-serif;font-style:normal}
 .pu:active{transform:translateY(2px)}
 .pu.on,.pu.on:disabled{opacity:1;background:var(--butter);color:var(--ink);box-shadow:inset 0 -4px 0 var(--butter-d),var(--sh2)}
@@ -250,7 +269,8 @@ button.tile:active{transform:translateY(2px)}
 .nm.wait{opacity:.6}
 .rdy{flex:none;width:20px;height:20px;margin-right:-6px;border-radius:50%;background:var(--ok);box-shadow:inset 0 -2px 0 var(--ok-d);display:grid;place-items:center}
 .rdy svg{width:13px;height:13px;fill:none;stroke:#fff;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
-.rdybar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:66px;background:var(--ok);box-shadow:inset 0 -7px 0 var(--ok-d),var(--sh);padding:4px 10px 9px 26px;font:400 24px/1 var(--disp)}
+.rdybar{display:flex;align-items:center;justify-content:space-between;gap:10px;min-height:66px;background:#d9f6e4;box-shadow:inset 0 -7px 0 #a8e2bf,var(--sh);padding:4px 10px 9px 26px;font:400 24px/1 var(--disp)}
+.rdybar .rdy{margin:0 2px 0 -8px;width:26px;height:26px}.rdybar span{flex:1}
 .rdybar .link{font:700 14px/1 "Fredoka",sans-serif;padding:0 10px}
 .avt{border-radius:30%;overflow:hidden}
 .avb{border-radius:30%}
@@ -280,7 +300,7 @@ button.tile:active{transform:translateY(2px)}
 /* when the controls are squeezed, the lists give way first (they scroll inside), so the countdown and the buttons stay on screen */
 .board,.names{flex:0 1 auto;min-height:88px}
 .names{min-height:42px}
-.lrow .pill:not(.t):not(.lnk){white-space:normal;line-height:1.2}
+.lrow .pill:not(.t){white-space:normal;line-height:1.2}
 .gt{font:inherit}
 /* narrow phones */
 @media (max-width:380px){.gain.no .gt{display:none}}
@@ -296,8 +316,8 @@ button.tile:active{transform:translateY(2px)}
 <div class="panel" id="pMenu">
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
-  <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 20</span></div>
+  <p class="note" id="hint">Create a game, share the PIN, and everyone plays on their own phone.</p>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 22</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -357,7 +377,7 @@ button.tile:active{transform:translateY(2px)}
 .catb.on{background:var(--butter);box-shadow:inset 0 -4px 0 var(--butter-d),var(--sh2)}
 .catb.on span{color:var(--ink)}
 @media (min-width:520px){.catl{grid-template-columns:1fr 1fr}}
-.hbody .pul i{flex:none;width:96px;text-align:center;font:400 15px/1.1 var(--disp);color:#fff;background:var(--grape);border-radius:14px;padding:8px 4px 10px;box-shadow:inset 0 -4px 0 var(--grape-d)}
+.hbody .pul i{flex:none;width:96px;text-align:center;display:flex;flex-direction:column;align-items:center;gap:3px;font:400 15px/1.1 var(--disp);color:#fff;background:var(--grape);border-radius:14px;padding:8px 4px 10px;box-shadow:inset 0 -4px 0 var(--grape-d)}
 </style>
 <div class="help" id="help" role="dialog" aria-modal="true" aria-labelledby="helpT" hidden>
   <div class="sheet">
@@ -365,9 +385,9 @@ button.tile:active{transform:translateY(2px)}
     <div class="hbody">
       <h3>Live game</h3>
       <ol>
-        <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the link or the 6-digit PIN. The host plays too.</li>
-        <li>The host picks a <b>category</b>, how many letters to play, the time per question and whether <b>Risk mode</b> is on.</li>
-        <li>Everyone else opens the link, or taps <b>Join with PIN</b>, picks a nickname and an animal, then taps <b>I'm ready</b>.</li>
+        <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the 6-digit PIN. The others tap <b>Join with PIN</b>. The host plays too.</li>
+        <li>The host picks a <b>category</b>, how many letters to play, the time per question and whether <b>Risk mode</b> is on. Tapping a setting's name explains it in the ring. If a setting changes, everyone confirms <b>I'm ready</b> again.</li>
+        <li>Everyone else taps <b>Join with PIN</b>, enters the PIN, picks a nickname and an animal, checks the game settings and taps <b>I'm ready</b>.</li>
         <li>The host starts the game once everyone is ready. Each letter brings one clue, and the answer starts with that letter.</li>
         <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass.</li>
         <li>When everyone has answered, the scoreboard opens and counts down from 5 to the next question.</li>
@@ -386,9 +406,9 @@ button.tile:active{transform:translateY(2px)}
       <h3>Power-ups</h3>
       <p>Everyone starts with one of each. Pick one while the scoreboard is up and it works on the next question, one per question. Each can be used once per game.</p>
       <ul class="pul">
-        <li><i>2x Points</i><span>A correct answer on the next question scores double.</span></li>
-        <li><i>50:50</i><span>Two of the three wrong answers are removed for you.</span></li>
-        <li><i>Shield</i><span>A wrong answer or a pass will not break your streak, and in Risk mode a wrong answer costs nothing.</span></li>
+        <li><i><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path d="M13.5 2 5 13.5h5.2L9 22l9.5-12.5h-5.6z"/></svg>2x Points</i><span>A correct answer on the next question scores double.</span></li>
+        <li><i><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z"/></svg>50:50</i><span>Two of the three wrong answers are removed for you.</span></li>
+        <li><i><svg class="pic" viewBox="0 0 24 24" aria-hidden="true"><path fill-rule="evenodd" d="M12 2.2 20 5.2v6.3c0 4.8-3.3 8.6-8 10.3-4.7-1.7-8-5.5-8-10.3V5.2zM10.9 15.9l5.8-6-1.5-1.5-4.3 4.5-2-2-1.5 1.5z"/></svg>Shield</i><span>A wrong answer or a pass will not break your streak, and in Risk mode a wrong answer costs nothing.</span></li>
       </ul>
       <h3>Sound and music</h3>
       <p>Music and sound effects have separate switches on the home screen. During a game, the note button at the top turns the music on or off.</p>
@@ -2228,7 +2248,7 @@ function openCats(){if(!H||H.ph!=='lobby')return;catsBack=document.activeElement
 function closeCats(){if(cats.hidden)return;cats.hidden=true;try{catsBack&&catsBack.isConnected&&catsBack.focus({preventScroll:true})}catch(e){}}
 $('#catsX').addEventListener('click',closeCats);cats.addEventListener('click',e=>{if(e.target===cats)closeCats()});
 $('#catL').addEventListener('click',e=>{const b=e.target.closest('.catb');if(!b)return;const id=catId(b.dataset.c);
-  if(H&&H.ph==='lobby'&&id){H.cat=id;snd(620,.06,'triangle',.1);pub();hostRender()}closeCats();const cb=$('[data-act=cat]');try{cb&&cb.focus({preventScroll:true})}catch(e){}});
+  if(H&&H.ph==='lobby'&&id){const ch=H.cat!==id;H.cat=id;hostSet('cat',ch)}closeCats();const cb=$('[data-act=cat]');try{cb&&cb.focus({preventScroll:true})}catch(e){}});
 
 /* menu */
 function toMenu(){closeCats();closeRev();leaveRoom();state='menu';panel('menu');setTint();ring.classList.add('spin');dots.forEach(d=>d.className='dot');
@@ -2395,8 +2415,14 @@ const speedPts=(t,ms)=>Math.round(500+500*(1-Math.min(Math.max(t,0),ms)/ms));
 const secs=t=>(Math.max(0,+t||0)/1000).toFixed(1)+' s';
 /* power-ups: picked while the scoreboard is up, used on the next question. Everyone starts with one of each and can use each once per game. */
 const PU={x2:{nm:'2x Points',on:'2x Points active: a correct answer scores double'},h5:{nm:'50:50',on:'50:50 active: two wrong answers removed'},sh:{nm:'Shield',on:'Shield active: a miss costs nothing and keeps your streak'}},PUK=['x2','h5','sh'];
+/* power-up icons: a bolt for double points, a half-filled disc for 50:50, a shield with a tick */
+const PIC={x2:'<path d="M13.5 2 5 13.5h5.2L9 22l9.5-12.5h-5.6z"/>',
+  h5:'<circle cx="12" cy="12" r="8.6" fill="none" stroke="currentColor" stroke-width="2.4"/><path d="M12 3.4a8.6 8.6 0 0 1 0 17.2z"/>',
+  sh:'<path fill-rule="evenodd" d="M12 2.2 20 5.2v6.3c0 4.8-3.3 8.6-8 10.3-4.7-1.7-8-5.5-8-10.3V5.2zM10.9 15.9l5.8-6-1.5-1.5-4.3 4.5-2-2-1.5 1.5z"/>'};
+const puIc=(k,c)=>`<svg class="pic${c?' '+c:''}" viewBox="0 0 24 24" aria-hidden="true">${PIC[k]}</svg>`;
+const puOn=k=>puIc(k,'s')+PU[k].on;
 const invOf=a=>({x2:+(a&&a[0])||0,h5:+(a&&a[1])||0,sh:+(a&&a[2])||0});
-const puBar=(inv,ch)=>`<div class="pus" id="puBar">${PUK.map(k=>{const n=+(inv&&inv[k])||0;return `<button class="pu${ch===k?' on':''}" data-act="pu" data-k="${k}" ${ch||!n?'disabled':''}><span>${PU[k].nm}</span><i>${ch===k?'selected':'×'+n}</i></button>`}).join('')}</div>`;
+const puBar=(inv,ch)=>`<div class="pus" id="puBar">${PUK.map(k=>{const n=+(inv&&inv[k])||0;return `<button class="pu${ch===k?' on':''}" data-act="pu" data-k="${k}" ${ch||!n?'disabled':''}>${puIc(k)}<span>${PU[k].nm}</span><i>${ch===k?'selected':'×'+n}</i></button>`}).join('')}</div>`;
 const gainHTML=r=>{const pu=PU[r[6]]?r[6]:'';
   if(r[4]===1)return `<i class="gain ok">+${fmt(r[3])}${pu==='x2'?' (2x)':''}<small class="gt"> · ${secs(r[5])}</small>${pu==='h5'?' · 50:50':''}</i>`;
   if(r[4]===0)return `<i class="gain no">${r[3]<0?'−'+fmt(-r[3]):'Wrong'}${pu==='sh'?' · Shield':`<small class="gt"> · ${secs(r[5])}</small>`}</i>`;
@@ -2412,13 +2438,6 @@ function markCur(L){dots.forEach((d,k)=>d.classList.toggle('cur',LET[k]===L))}
 /* top strip: in a live game your own animal, nickname and points stay on screen */
 function setWho(w){WHO=w;$('#who').hidden=!w||P.live.hidden;if(w){$('#whoNm').textContent=w.nm;$('#whoAv').innerHTML=avHTML(w.av);$('#whoPts').textContent=fmt(w.pts||0)}}
 function whoPts(n){if(WHO){WHO.pts=+n||0;$('#whoPts').textContent=fmt(WHO.pts)}}
-
-/* invite link: carries the PIN; whoever opens it lands on the join screen */
-const inviteURL=pin=>location.origin+'/?pin='+pin;
-async function shareLink(){const pin=H?H.pin:PL?PL.pin:'';if(!pin)return;const url=inviteURL(pin);
-  if(navigator.share){try{await navigator.share({title:'Passaparola',text:'Join my Passaparola game! PIN: '+pin,url});return}catch(e){if(e&&e.name==='AbortError')return}}
-  try{await navigator.clipboard.writeText(url);fx('Link copied','g')}catch(e){fx('Could not copy: select the link','y')}
-}
 
 /* scoreboard screen: everyone sees the same layout; a power-up for the next question is picked at the bottom */
 function boardScreen(v){
@@ -2459,7 +2478,7 @@ async function hostGame(){if(state!=='hostform')return;const nm=clean(($('#hNm')
   for(let k=0;;k++){pin=String(100000+(Math.random()*900000|0));
     try{r=await connect(pin,true);break}catch(e){if(e&&e.code==='taken'&&k<5&&state==='host')continue;if(state==='host')liveFail();return}}
   if(state!=='host'){r.leave().catch(()=>{});return}
-  R=r;H={pin,g:rid(),ph:'lobby',cat:'mix',risk:false,len:N,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
+  R=r;H={pin,g:rid(),ph:'lobby',sv:0,foc:null,cHtml:'',cat:'mix',risk:false,len:N,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
   H.pl.set(HID,Object.assign({nm,av:pickAv},freshPl()));setWho({nm,av:pickAv,pts:0});
   R.onPeers(hostPeers,()=>{if(state==='host')liveFail()});pub();hostRender();
 }
@@ -2468,7 +2487,7 @@ function hostPeers(ch){if(!H)return;const here=new Set();let changed=false;
     let e=H.pl.get(p.peer);const nm=clean(pr.nm)||'Player',av=avIdx(pr.av);
     if(!e){if(H.pl.size>=50)continue;e=Object.assign({nm,av},freshPl());H.pl.set(p.peer,e);changed=true;snd(600+(H.pl.size%8)*60,.08,'triangle',.1)}
     else if(e.nm!==nm||e.av!==av){e.nm=nm;e.av=av;changed=true}
-    const rd=pr.rd===H.g;if(e.rd!==rd){e.rd=rd;changed=true}
+    const rd=pr.rd===H.g+'.'+H.sv;if(e.rd!==rd){e.rd=rd;changed=true}
     here.add(p.peer);
     const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<=4&&!e.hide.includes(a.i)){H.ans.set(p.peer,{i:a.i,t:Math.max(0,p.updatedAt-H.q0)});changed=true;snd(880,.04,'sine',.05)}
     const u=pr.u;if(u&&u.g===H.g&&u.n===H.n)pickPu(e,u.k)}
@@ -2482,7 +2501,7 @@ function pickPu(e,k){if(!H||H.ph!=='board'||H.n>=H.qs.length-1||e.pu||!PU[k]||!(
 function maybeClose(){if(!H||H.ph!=='q'||!H.ans.has(HID)||![...H.here].every(x=>H.ans.has(x)))return;
   const h0=H,n0=H.n;later(()=>{if(H===h0&&H.n===n0)closeQ()},300)}
 function ranked(){return [...H.pl.entries()].sort((a,b)=>b[1].s-a[1].s)}
-function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,ct:H.cat,rk:H.risk?1:0,tot:H.qs.length||Math.min(H.len,catLetters(H.cat).length)};if(H.qs.length&&H.ph!=='lobby')o.ls=H.qs.map(q=>q.L).join('');
+function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,sv:H.sv,ms:H.ms,ct:H.cat,rk:H.risk?1:0,tot:H.qs.length||Math.min(H.len,catLetters(H.cat).length)};if(H.qs.length&&H.ph!=='lobby')o.ls=H.qs.map(q=>q.L).join('');
   if(H.ph==='q'||H.ph==='board'){const q=H.qs[H.n];Object.assign(o,{L:q.L,k:q.k,q:q.q,o:q.o,ms:H.ms})}
   if(H.ph==='q'){o.pu={};H.pl.forEach((e,p)=>{if(e.act&&p!==HID)o.pu[p]=[e.act,...e.hide]})}
   if(H.ph==='board'){o.c=H.qs[H.n].c;o.nx=H.hold?0:Math.max(0,BOARD_MS-(Date.now()-H.bT))}
@@ -2491,15 +2510,15 @@ function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,ct:H.cat,rk:H.risk?
 }
 function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);setHelp(H.ph==='lobby');if(H.ph!=='lobby')closeCats();if(H.ph!=='end')closeRev();
   if(H.ph==='lobby'){const rdN=readyCount(),all=n>0&&rdN===n;
-    setCenter(`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag">Share the link or have<br>players enter the PIN</div>`);
-    LP.innerHTML=`<div class="lrow"><span class="pill lnk" id="lnk">${esc(location.host)}/?pin=${H.pin}</span><button class="btn2 blue" data-act="share" style="flex:none;padding:4px 16px">Share link</button></div>
-      <div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
-      <div class="seg cat"><label>Category</label><button data-act="cat" class="on" aria-haspopup="dialog"><span>${esc(catName(H.cat))}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
-      <div class="two"><div class="seg"><label>Letters</label>${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All':v}</button>`).join('')}</div>
-      <div class="seg one"><button data-act="risk" class="${H.risk?'on':''}" aria-pressed="${H.risk}" aria-label="Risk mode: a wrong answer costs ${RISK} points">${H.risk?'Risk: −'+RISK:'Risk: off'}</button></div></div></div>
-      <div class="seg"><label>Time</label>${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
+    hostCenter();
+    const lab=k=>`<button class="lab${H.foc&&H.foc.k===k?' foc':''}" data-act="info" data-k="${k}" aria-label="About ${SETS[k].nm}: ${esc(SETS[k].tip())}">${SETS[k].nm}${II}</button>`;
+    LP.innerHTML=`<div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
+      <div class="seg cat">${lab('cat')}<button data-act="cat" class="on" aria-haspopup="dialog"><span>${esc(catName(H.cat))}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
+      <div class="seg">${lab('len')}${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All':v}</button>`).join('')}</div>
+      <div class="seg">${lab('ms')}${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
+      <div class="seg">${lab('risk')}${[0,1].map(v=>`<button data-act="risk" data-v="${v}" class="${H.risk===!!v?'on':''}">${v?'−'+RISK:'Off'}</button>`).join('')}</div>
       <button class="big-btn" data-act="start" ${all?'':'disabled'}>${!n?'Waiting for players':all?`Start · ${n+1} players`:`${rdN} of ${n} ready`}</button>
-      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${H.risk?'Risk: a wrong answer costs '+RISK+' pts.':'You run the game and play too.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
+      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${!n?'Share the PIN. You run the game and play too.':'Tap a setting name to see what it does.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
   }else if(H.ph==='q'){
     setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
     hostTiles();
@@ -2510,18 +2529,38 @@ function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(H
   }
 }
 function hostTiles(){const q=H.qs[H.n],me=H.pl.get(HID),done=H.ans.has(HID);
-  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done,out:me.hide})+(H.risk?PASS(!done):'')+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${Math.max(0,Math.ceil((H.ms-(Date.now()-H.q0))/1000))}</span><button class="btn2" data-act="close">End now</button></div>${me.act?`<p class="note" id="puOn">${PU[me.act].on}</p>`:''}`;updQ()}
+  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done,out:me.hide})+(H.risk?PASS(!done):'')+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${Math.max(0,Math.ceil((H.ms-(Date.now()-H.q0))/1000))}</span><button class="btn2" data-act="close">End now</button></div>${me.act?`<p class="note" id="puOn">${puOn(me.act)}</p>`:''}`;updQ()}
 function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)||!(i>=0&&i<=(H.risk?4:3))||me.hide.includes(i)||Date.now()-H.q0>=H.ms)return;
   H.sel=i;H.ans.set(HID,{i,t:Date.now()-H.q0});snd(700,.06,'triangle',.1);buzz(15);hostTiles();maybeClose()}
 function hostPu(k){const me=H&&H.pl.get(HID);if(!me||!pickPu(me,k))return;snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(me.inv,me.pu)}
 function updQ(){const c=$('#lCnt');if(c&&H)c.textContent='Answers '+((H.ans.has(HID)?1:0)+[...H.here].filter(x=>H.ans.has(x)).length)+' / '+(H.here.size+1)}
+/* ---------- game settings (host) ----------
+   Each setting has a name, the value it shows and one line that explains the current choice.
+   Tapping a setting's name, or changing it, puts that line in the ring for a few seconds; otherwise the ring shows the PIN with a summary of all four.
+   Any change bumps H.sv, the settings version: a player's "ready" carries the version they confirmed, so a change asks everyone to confirm again. */
+const II='<svg class="ii" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.3v4.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="8" cy="4.7" r="1.15" fill="currentColor"/></svg>';
+const lettersN=()=>Math.min(H.len,catLetters(H.cat).length);
+const SETS={
+  cat:{nm:'Category',val:()=>catName(H.cat),tip:()=>(H.cat==='mix'?MIX:CATS.find(c=>c[0]===H.cat))[2]+'.'},
+  len:{nm:'Letters',val:()=>H.len>=N?'All '+lettersN():String(lettersN()),tip:()=>H.len>=N?'One question for every letter, from A to Z.':'A shorter game: '+lettersN()+' letters picked at random.'},
+  ms:{nm:'Time',val:()=>H.ms/1000+' s',tip:()=>'Seconds to answer each question. Faster answers score more.'},
+  risk:{nm:'Risk',val:()=>H.risk?'−'+RISK:'Off',tip:()=>H.risk?'A wrong answer costs '+RISK+' points. Players can pass for free.':'Wrong answers cost nothing. Switch on to take '+RISK+' points for each.'}};
+const FOC_MS=7000;
+function hostCenter(){if(!H||H.ph!=='lobby')return;const f=H.foc&&Date.now()<H.foc.until?SETS[H.foc.k]:null;
+  const html=f?`<div class="tag">Game PIN <b class="pinS">${H.pin}</b></div><div class="mid sm">${f.nm}: ${esc(f.val())}</div><div class="tag tip">${esc(f.tip())}</div>`
+    :`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag sets"><b>${esc(catName(H.cat))}</b><br>${lettersN()} letters · ${H.ms/1000} s · Risk ${H.risk?'−'+RISK:'off'}</div>`;
+  if(html!==H.cHtml||!center.firstChild){H.cHtml=html;setCenter(html)}}
+/* show a setting in the ring; "changed" also asks every player to confirm again */
+function hostSet(k,changed){if(!H||H.ph!=='lobby'||!SETS[k])return;H.foc={k,until:Date.now()+FOC_MS};
+  if(changed){H.sv++;H.pl.forEach((e,p)=>{if(p!==HID)e.rd=false});snd(620,.06,'triangle',.1);pub()}else snd(520,.04,'sine',.06);
+  hostRender()}
 /* players confirm they are ready; the host starts when all have, or decides to start anyway */
 const RDY='<i class="rdy" aria-label="ready"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg></i>';
 function readyCount(){return [...H.here].filter(p=>(H.pl.get(p)||{}).rd).length}
 function startGame(force){if(!H||!H.here.size||H.ph!=='lobby')return;if(!force&&readyCount()!==H.here.size)return;
   const av=catLetters(H.cat),pick=H.len>=av.length?av:shuf(av).slice(0,H.len).sort((a,b)=>LET.indexOf(a)-LET.indexOf(b));
   H.qs=pick.map(L=>{const p=pickQ(L,H.cat);return{L,k:p.q.k,q:p.q.q,o:p.o,c:p.o.indexOf(p.q.a)}});
-  H.n=-1;LOG=[];SHARE=null;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
+  H.n=-1;H.foc=null;H.cHtml='';LOG=[];SHARE=null;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
 }
 function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();const q=H.qs[H.n];
   H.pl.forEach(e=>{e.act=e.pu&&e.inv[e.pu]>0?e.pu:null;e.pu=null;e.hide=[];
@@ -2540,6 +2579,7 @@ function closeQ(){if(!H||H.ph!=='q')return;const q=H.qs[H.n];
 }
 function endLive(){H.ph='end';setTint();markCur(null);pub();hostRender();fanfare();confetti()}
 function hostTick(){if(!H)return;
+  if(H.ph==='lobby'){if(H.foc&&Date.now()>=H.foc.until){H.foc=null;hostRender()}return}
   if(H.ph==='board'){if(H.hold)return;const left=BOARD_MS-(Date.now()-H.bT),s=Math.max(0,Math.ceil(left/1000));
     const el=$('#nCnt');if(el)el.textContent=s;
     if(s<=3&&s>0&&s!==H.bsec){H.bsec=s;snd(660,.06,'square',.04)}
@@ -2563,7 +2603,7 @@ async function joinGame(){const pin=($('#jPin').value||'').replace(/\D/g,''),nm=
   liveWait('Connecting','Looking for PIN '+pin+'…');
   let r;try{r=await connect(pin,false)}catch(e){if(state==='player'){const c=e&&e.code;if(c==='noroom'||c==='full'){joinForm();$('#jPin').value=pin;$('#jMsg').textContent=c==='full'?'This game is full.':'No open game with this PIN. Check the PIN.'}else liveFail()}return}
   if(state!=='player'){r.leave().catch(()=>{});return}
-  R=r;PL={pin,nm,av:pickAv,g:null,n:-1,sel:null,rev:-1,qT:0,ms:10000,me:null,h:null,seen:false,q:null,sec:0,nx:0,bT:0,inv:invOf([1,1,1]),pu:null,act:null,hide:[],endG:null,rd:null};
+  R=r;PL={pin,nm,av:pickAv,g:null,n:-1,sel:null,rev:-1,qT:0,ms:10000,me:null,h:null,seen:false,q:null,sec:0,nx:0,bT:0,inv:invOf([1,1,1]),pu:null,act:null,hide:[],endG:null,rd:null,sv:0,set:null,cf:null,warn:''};
   setWho({nm,av:PL.av,pts:0});
   R.presence({r:'p',nm,av:PL.av,a:null,u:null,rd:null}).catch(()=>{});
   R.onPeers(playerPeers,()=>{if(state==='player')liveFail()});
@@ -2575,11 +2615,12 @@ function playerPeers(ch){if(!PL)return;const me=ch.peers.find(p=>p.isMe&&p.sameT
   const h=host.presence.h;if(h===PL.h)return;PL.h=h;PL.seen=true;playerApply(h);
 }
 function playerApply(h){setHelp(h.ph==='lobby');if(h.ph!=='lobby')closeHelp();
-  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){LOG=[];SHARE=null;PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
+  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){LOG=[];SHARE=null;PL.rd=null;PL.cf=null;PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
   const s=(h.s&&PL.me&&Array.isArray(h.s[PL.me]))?h.s[PL.me]:null;
   const opts=Array.isArray(h.o)?h.o.slice(0,4).map(String):[];
   const L=LET.includes(h.L)?h.L:'?';
   PL.ct=catId(h.ct);PL.rk=!!h.rk;if(h.ph!=='end')closeRev();
+  PL.sv=+h.sv||0;PL.set={ct:PL.ct,tot:Math.max(0,Math.min(N,+h.tot||0)),ms:Math.min(60000,Math.max(3000,+h.ms||10000)),rk:PL.rk};
   if(h.ph==='lobby'){setTint();PL.ls='';liveDots(null);ring.classList.add('spin');whoPts(0);playerLobby();
   }else if(h.ph==='q'){ring.classList.remove('spin');if(h.n!==PL.n){PL.n=h.n;PL.sel=null;PL.qT=Date.now();PL.ms=Math.min(60000,Math.max(3000,+h.ms||10000));PL.sec=0;PL.q={L,k:catId(h.k),q:String(h.q||''),o:opts};
       const m=h.pu&&PL.me&&Array.isArray(h.pu[PL.me])?h.pu[PL.me]:null;PL.act=m&&PU[m[0]]?m[0]:null;PL.hide=PL.act==='h5'?m.slice(1,3).map(Number).filter(i=>i>=0&&i<4):[];PL.pu=null;
@@ -2593,16 +2634,25 @@ function playerApply(h){setHelp(h.ph==='lobby');if(h.ph!=='lobby')closeHelp();
   }
 }
 /* waiting room: the player confirms they are ready; the confirmation is tied to this game, so a new game asks again */
-function playerLobby(){const rd=PL.rd!==null&&PL.rd===PL.g;
-  const ct=PL.ct?`<div class="chip">${esc(catName(PL.ct))}</div>`:'';
-  setCenter(rd?`<div class="mid">Ready!</div>${ct}<div class="tag">${esc(PL.nm)}, waiting for the host<br>to start the game.</div>`:`<div class="mid">You are in!</div>${ct}<div class="tag">${esc(PL.nm)}, tap the button<br>when you are ready.</div>`);
-  LP.innerHTML=(rd?`<div class="pill rdybar"><span>You are ready</span><button class="link" data-act="unready">Not ready</button></div>`:`<button class="big-btn" data-act="ready">I'm ready</button>`)
-    +`<p class="note">${PL.rk?'<b>Risk mode:</b> a wrong answer costs '+RISK+' points, so pass when you are not sure. ':'The question and the answers will show up here. '}Faster answers score more. Tap ? to see how to play.</p><button class="btn2 blue" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
+const plStamp=()=>PL.g+'.'+PL.sv;
+function playerLobby(){const st=plStamp(),rd=PL.rd===st,again=PL.rd!==null&&!rd,set=PL.set||{},cf=again&&PL.cf?PL.cf:null;
+  if(again&&PL.warn!==st){PL.warn=st;snd(520,.1,'triangle',.12,700);buzz(20)}
+  setCenter(rd?`<div class="mid">Ready!</div><div class="tag">${esc(PL.nm)}, waiting for the host<br>to start the game.</div>`
+    :again?`<div class="mid">New settings</div><div class="tag">The host changed the game.<br>Check it and confirm again.</div>`
+    :`<div class="mid">You are in!</div><div class="tag">${esc(PL.nm)}, check the settings<br>and tap the button.</div>`);
+  const cell=(k,nm,v)=>`<div class="${cf&&cf[k]!==set[k]?'chg':''}" data-k="${k}"><span>${nm}</span><b>${esc(v)}</b></div>`;
+  LP.innerHTML=`<div class="gset" id="gset" aria-label="Game settings">${cell('ct','Category',catName(set.ct)||'Mixed')}${cell('tot','Letters',set.tot>=N?'All '+N:String(set.tot||''))}${cell('ms','Time',set.ms/1000+' s')}${cell('rk','Risk',set.rk?'−'+RISK:'Off')}</div>`
+    +(rd?`<div class="pill rdybar">${RDY}<span>You are ready</span><button class="link" data-act="unready">Not ready</button></div>`:`<button class="big-btn go" data-act="ready">I'm ready</button>`)
+    +`<p class="note">${again?'<b>The host changed the highlighted settings.</b> ':''}${set.rk?'<b>Risk mode:</b> a wrong answer costs '+RISK+' points, so pass when you are not sure. ':''}Faster answers score more. Tap ? to see how to play.</p><button class="btn2 yel" data-act="invite">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
 }
-function playerReady(on){if(!PL||!R||!PL.h||PL.h.ph!=='lobby')return;PL.rd=on?PL.g:null;R.presence({rd:PL.rd}).catch(()=>{});if(on){snd(660,.08,'triangle',.12,990);buzz(15)}playerLobby()}
+function playerReady(on){if(!PL||!R||!PL.h||PL.h.ph!=='lobby')return;PL.rd=on?plStamp():null;if(on)PL.cf=Object.assign({},PL.set);R.presence({rd:PL.rd}).catch(()=>{});if(on){snd(660,.08,'triangle',.12,990);buzz(15)}playerLobby()}
+/* invite: a message with the address and the PIN, through the phone's share sheet or the clipboard */
+async function invite(){if(!PL||!PL.pin)return;const text='Join my Passaparola game! Open '+location.host+', tap Join with PIN and enter '+PL.pin+'.';
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);fx('Invite copied','g')}catch(e){fx('PIN: '+PL.pin,'y')}}
 function playerQ(){const q=PL.q,over=Date.now()-PL.qT>=PL.ms;
   setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
-  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+(PL.rk?PASS(PL.sel===null&&!over):'')+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?(PL.sel===4?'Passed, hang on…':'Answer sent, hang on…'):over?'Time is up: pass':PL.act?PU[PL.act].on:PL.rk?'Risk: a wrong answer costs '+RISK+' pts':'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
+  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+(PL.rk?PASS(PL.sel===null&&!over):'')+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?(PL.sel===4?'Passed, hang on…':'Answer sent, hang on…'):over?'Time is up: pass':PL.act?puOn(PL.act):PL.rk?'Risk: a wrong answer costs '+RISK+' pts':'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
 }
 function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||!(i>=0&&i<=(PL.rk?4:3))||PL.hide.includes(i)||Date.now()-PL.qT>=PL.ms)return;PL.sel=i;
   R.presence({a:{g:PL.g,n:PL.n,i}}).catch(()=>{});snd(700,.06,'triangle',.1);buzz(15);playerQ();
@@ -2621,13 +2671,13 @@ setInterval(()=>{if(state==='host')hostTick();else if(state==='player')playerTic
 
 LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='menu')toMenu();else if(a==='solo'){leaveRoom();start()}
-  else if(a==='rev')openRev();else if(a==='res')shareResult();
-  else if(a==='share')shareLink();
+  else if(a==='rev')openRev();else if(a==='res')shareResult();else if(a==='invite')invite();
   else if(a==='av')setAv(+b.dataset.i);
   else if(a==='ready')playerReady(true);else if(a==='unready')playerReady(false);
   else if(a==='ans'){if(state==='host')hostAns(+b.dataset.i);else playerAns(+b.dataset.i)}
   else if(a==='pu'){if(state==='host')hostPu(b.dataset.k);else playerPu(b.dataset.k)}
-  else if(H){if(a==='cat'){if(H.ph==='lobby')openCats()}else if(a==='len'){H.len=+b.dataset.v;hostRender()}else if(a==='risk'){if(H.ph==='lobby'){H.risk=!H.risk;snd(H.risk?700:500,.06,'triangle',.1);pub();hostRender()}}else if(a==='ms'){H.ms=+b.dataset.v;hostRender()}
+  else if(H){if(a==='cat'){if(H.ph==='lobby')openCats()}else if(a==='info')hostSet(b.dataset.k,false)
+    else if(a==='len'){const v=+b.dataset.v,ch=H.len!==v;H.len=v;hostSet('len',ch)}else if(a==='risk'){const v=b.dataset.v==='1',ch=H.risk!==v;H.risk=v;hostSet('risk',ch)}else if(a==='ms'){const v=+b.dataset.v,ch=H.ms!==v;H.ms=v;hostSet('ms',ch)}
     else if(a==='start')startGame(false);else if(a==='force')startGame(true);else if(a==='close')closeQ();
     else if(a==='next'){if(H.ph==='board')nextQ()}
     else if(a==='hold'){if(H.ph==='board'){H.hold=!H.hold;H.bT=Date.now();H.bsec=0;pub();hostRender()}}
@@ -2652,8 +2702,6 @@ document.addEventListener('keydown',e=>{if(!rev.hidden){if(e.key==='Escape')clos
   else if(state==='host'){const n=+e.key;if(n>=1&&n<=4)hostAns(n-1);else if(e.key.toLowerCase()==='p')hostAns(4)}
 });
 toMenu();layout();
-/* someone who arrives through an invite link goes straight to the join screen */
-{const qp=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'');if(qp.length===6){joinForm();$('#jPin').value=qp;try{$('#jNm').focus({preventScroll:true})}catch(e){}}}
 }
 </script>
 </body>
