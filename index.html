@@ -321,7 +321,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 27</span></div>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 28</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -338,7 +338,7 @@ button.tile:active{transform:translateY(2px)}
   </div>
   <p class="msg" id="msg"></p>
   <button class="big-btn" id="again">Play again</button>
-  <button class="btn2" id="sRev">Review answers</button>
+  <div class="two"><button class="btn2" id="sRev">Review answers</button><button class="btn2 blue" id="sCat">Change category</button></div>
   <div class="sub"><span>Pass on a letter and it comes back at the end of the lap.</span><button class="link" id="menu">Menu</button></div>
 </div>
 
@@ -418,7 +418,8 @@ button.tile:active{transform:translateY(2px)}
       <p>Music and sound effects have separate switches on the home screen. During a game, the note button at the top turns the music on or off.</p>
       <h3>Solo</h3>
       <ul>
-        <li>One lap of the alphabet in 90 seconds, four answers per letter, with questions from every category.</li>
+        <li>Tap <b>Play solo</b> and choose a category, or Mixed for questions from all of them.</li>
+        <li>One lap of the alphabet in 90 seconds, four answers per letter.</li>
         <li><b>Pass</b> skips a letter, and it comes back at the end of the lap.</li>
         <li>Each correct answer is worth 100 points, plus 50 if you answer in under 2.5 seconds.</li>
         <li>Combos multiply the 100: x2 from 3 in a row, x3 from 6, x4 from 10. Every 5 in a row adds 5 seconds.</li>
@@ -2045,8 +2046,8 @@ const catLetters=id=>LET.filter(L=>id==='mix'?CATS.some(c=>catOK(c[0],L)):catOK(
 const $=s=>document.querySelector(s);
 const app=$('#app'),stage=$('#stage'),ring=$('#ring'),dotsEl=$('#dots'),center=$('#center'),LP=$('#pLive'),tint=$('#tint');
 const KEY='passaparola_v1';
-const S={mute:false,music:true,nick:'',av:-1};
-try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');S.mute=!!d.mute;S.music=d.music!==false;S.nick=typeof d.nick==='string'?d.nick:'';S.av=Number.isInteger(d.av)?d.av:-1}catch(e){}
+const S={mute:false,music:true,nick:'',av:-1,cat:'mix'};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');S.mute=!!d.mute;S.music=d.music!==false;S.nick=typeof d.nick==='string'?d.nick:'';S.av=Number.isInteger(d.av)?d.av:-1;S.cat=typeof d.cat==='string'?d.cat:'mix'}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>(+n||0).toLocaleString('en-US');
 const ord=n=>{n=+n||0;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
@@ -2249,13 +2250,13 @@ $('#helpBtn').addEventListener('click',openHelp);$('#helpX').addEventListener('c
 help.addEventListener('click',e=>{if(e.target===help)closeHelp()});
 /* category picker: a sheet the host opens from the lobby; it lives outside the lobby panel, so players joining do not close it */
 const cats=$('#cats');let catsBack=null;
-function openCats(){if(!H||H.ph!=='lobby')return;catsBack=document.activeElement;
-  $('#catL').innerHTML=[MIX,...CATS].map(c=>`<button type="button" class="catb${H.cat===c[0]?' on':''}" data-c="${c[0]}" aria-pressed="${H.cat===c[0]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span></button>`).join('');
+let catsPick=null;
+function openCats(cur,title,pick){catsBack=document.activeElement;catsPick=pick;$('#catsT').textContent=title;
+  $('#catL').innerHTML=[MIX,...CATS].map(c=>`<button type="button" class="catb${cur===c[0]?' on':''}" data-c="${c[0]}" aria-pressed="${cur===c[0]}"><b>${esc(c[1])}</b><span>${esc(c[2])}</span></button>`).join('');
   cats.hidden=false;const on=$('#catL .on');try{(on||$('#catsX')).focus({preventScroll:true})}catch(e){}if(on)on.scrollIntoView({block:'nearest'})}
 function closeCats(){if(cats.hidden)return;cats.hidden=true;try{catsBack&&catsBack.isConnected&&catsBack.focus({preventScroll:true})}catch(e){}}
 $('#catsX').addEventListener('click',closeCats);cats.addEventListener('click',e=>{if(e.target===cats)closeCats()});
-$('#catL').addEventListener('click',e=>{const b=e.target.closest('.catb');if(!b)return;const id=catId(b.dataset.c);
-  if(H&&H.ph==='lobby'&&id){const ch=H.cat!==id;H.cat=id;hostSet(ch)}closeCats();const cb=$('[data-act=cat]');try{cb&&cb.focus({preventScroll:true})}catch(e){}});
+$('#catL').addEventListener('click',e=>{const b=e.target.closest('.catb');if(!b)return;const id=catId(b.dataset.c),pick=catsPick;closeCats();if(id&&pick)pick(id)});
 
 /* menu */
 function toMenu(){closeCats();closeRev();leaveRoom();state='menu';panel('menu');setTint();ring.classList.add('spin');dots.forEach(d=>d.className='dot');
@@ -2274,7 +2275,8 @@ const mult=c=>c>=10?4:c>=6?3:c>=3?2:1;
 function start(){initAudio();state='play';setTint();
   LOG=[];closeRev();
   G={i:0,giv:[],st:Array(N).fill(null),qs:[],opts:[],score:0,combo:0,max:0,T:SOLO_MS,t:SOLO_MS,last:performance.now(),lap:1,busy:false,sec:0,ok:0,no:0};
-  LET.forEach((L,k)=>{const p=pickQ(L,'mix');G.qs[k]=p.q;G.opts[k]=p.o});
+  const cat=soloCat();
+  LET.forEach((L,k)=>{const p=pickQ(L,catOK(cat,L)?cat:'mix');G.qs[k]=p.q;G.opts[k]=p.o});G.cat=cat;
   panel('play');ring.classList.remove('spin');
   dots.forEach((d,k)=>{d.className='dot';d.style.animationDelay=k*22+'ms';d.classList.add('wave')});
   later(()=>dots.forEach(d=>{d.classList.remove('wave');d.style.animationDelay=''}),1300);
@@ -2322,7 +2324,7 @@ function end(){if(state!=='play')return;state='over';
   if(!left)bonus+=Math.ceil(G.t/1000)*10;if(G.ok===N)bonus+=1000;G.score+=bonus;
   dots.forEach(d=>d.classList.remove('cur'));try{document.activeElement.blur()}catch(e){}
   panel('over');
-  setCenter(`<div class="tag">Score</div><div class="big" id="cnt">0</div><div class="tag">${left?left+(left===1?' letter':' letters')+' left':'Full circle!'}</div>`);
+  setCenter(`<div class="tag">Score</div><div class="big" id="cnt">0</div><div class="chip">${esc(catName(G.cat))}</div><div class="tag">${left?left+(left===1?' letter':' letters')+' left':'Full circle!'}</div>`);
   countUp($('#cnt'),G.score);
   $('#rOk').textContent=G.ok;$('#rNo').textContent=G.no;$('#rPas').textContent=left;$('#rCombo').textContent=G.max;
   $('#msg').textContent=G.ok+' of '+N+' correct.'+(bonus?' Bonus +'+fmt(bonus)+'.':'');
@@ -2689,7 +2691,7 @@ LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
   else if(a==='ready')playerReady(true);else if(a==='unready')playerReady(false);
   else if(a==='ans'){if(state==='host')hostAns(+b.dataset.i);else playerAns(+b.dataset.i)}
   else if(a==='pu'){if(state==='host')hostPu(b.dataset.k);else playerPu(b.dataset.k)}
-  else if(H){if(a==='cat'){if(H.ph==='lobby'){H.tip=null;placeTip();openCats()}}else if(a==='info')toggleTip(b.dataset.k)
+  else if(H){if(a==='cat'){if(H.ph==='lobby'){H.tip=null;placeTip();openCats(H.cat,'Category',id=>{if(H&&H.ph==='lobby'){const ch=H.cat!==id;H.cat=id;hostSet(ch);const cb=$('[data-act=cat]');try{cb&&cb.focus({preventScroll:true})}catch(e){}}})}}else if(a==='info')toggleTip(b.dataset.k)
     else if(a==='len'){const v=+b.dataset.v,ch=H.len!==v;H.len=v;hostSet(ch)}else if(a==='risk'){const v=b.dataset.v==='1',ch=H.risk!==v;H.risk=v;hostSet(ch)}else if(a==='ms'){const v=+b.dataset.v,ch=H.ms!==v;H.ms=v;hostSet(ch)}
     else if(a==='start')startGame(false);else if(a==='force')startGame(true);else if(a==='close')closeQ();
     else if(a==='next'){if(H.ph==='board')nextQ()}
@@ -2699,7 +2701,10 @@ LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
 LP.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')joinGame();else if(e.target.id==='hf')hostGame()});
 
 /* events */
-$('#play').addEventListener('click',start);
+/* solo: the category sheet opens first; picking one starts the lap, and the choice is remembered for next time */
+const soloCat=()=>catId(S.cat)||'mix';
+function soloPick(){initAudio();openCats(soloCat(),'Solo: choose a category',id=>{S.cat=id;save();start()})}
+$('#play').addEventListener('click',soloPick);$('#sCat').addEventListener('click',soloPick);
 $('#again').addEventListener('click',start);$('#sRev').addEventListener('click',openRev);
 $('#menu').addEventListener('click',toMenu);
 $('#pas').addEventListener('click',pas);
