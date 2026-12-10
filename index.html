@@ -144,6 +144,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .seg{display:grid;grid-auto-flow:column;grid-auto-columns:minmax(0,1fr);background:var(--cream);box-shadow:var(--sh2);border-radius:99px;padding:5px;gap:4px;align-items:center}
 .seg button{min-height:40px;border-radius:99px;background:none;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--butter);color:var(--ink);box-shadow:inset 0 -3px 0 var(--butter-d)}
+.seg [data-act=ms]{white-space:nowrap;padding:0 2px}
+@media(max-width:350px){.seg [data-act=ms]{font-size:14px}}
 .seg.cat{grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr)}
 .seg.cat [data-act=cat]{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-width:0}
 .seg.cat [data-act=cat] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
@@ -258,6 +260,7 @@ button.tile:active{transform:translateY(2px)}
 .avb{flex:none;width:48px;height:48px;border-radius:50%;background:none;padding:3px;scroll-snap-align:center;opacity:.6;transition:opacity .15s,transform .15s}
 .avb .avt{width:42px;height:42px}
 .avb.on{opacity:1;transform:scale(1.1)}
+.avb[hidden]{display:none}
 .avb.on .avt{box-shadow:0 0 0 3px #fff,0 0 0 6.5px var(--orange),0 3px 8px rgba(74,51,36,.3)}
 /* avatar motion: the head bobs and turns, the eyes blink; a hop for a right answer, a shake for a wrong one, a bounce for the winner */
 .avt .hd{transform-box:view-box;transform-origin:24px 42px;animation:avbob 2.8s ease-in-out var(--dl,0s) infinite}
@@ -330,7 +333,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 30</span></div>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 32</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -398,11 +401,11 @@ button.tile:active{transform:translateY(2px)}
     <div class="hbody">
       <h3>Live game</h3>
       <ol>
-        <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the link or the 6-digit PIN. The host plays too.</li>
+        <li>One person taps <b>Create live game</b>, picks a nickname and an avatar, then shares the link or the 6-digit PIN. The host plays too.</li>
         <li>The host picks a <b>category</b>, how many letters to play, the time per question and whether <b>Risk mode</b> is on. The ⓘ next to each setting explains it, and the ring shows a summary of the choices. If a setting changes, everyone confirms <b>I'm ready</b> again.</li>
-        <li>Everyone else opens the link, or taps <b>Join with PIN</b> and enters the PIN, picks a nickname and an animal, checks the game settings and taps <b>I'm ready</b>.</li>
+        <li>Everyone else opens the link, or taps <b>Join with PIN</b> and enters the PIN, picks a nickname and an avatar, checks the game settings and taps <b>I'm ready</b>.</li>
         <li>The host starts the game once everyone is ready. Each letter brings one clue, and the answer starts with that letter.</li>
-        <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass.</li>
+        <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass. If the host picks <b>No limit</b>, the question stays open until everyone has answered or the host ends it.</li>
         <li>When everyone has answered, the scoreboard opens and counts down from 5 to the next question.</li>
         <li>After the last letter, the podium shows the top three and the full ranking, with your own result card. <b>Review answers</b> lists every letter with the right answer and what you picked.</li>
       </ol>
@@ -411,7 +414,7 @@ button.tile:active{transform:translateY(2px)}
       <p>The category is shown under the letter. All four answers start with that letter and belong to the same category.</p>
       <h3>Scoring</h3>
       <ul>
-        <li><b>Correct answer:</b> 500 points, plus up to 500 for speed. The speed bonus shrinks steadily as the time runs out.</li>
+        <li><b>Correct answer:</b> 500 points, plus up to 500 for speed. The speed bonus shrinks steadily as the time runs out. With no time limit every correct answer is worth 1000.</li>
         <li><b>Streak:</b> every correct answer in a row after the first adds 100 more, up to 500.</li>
         <li><b>Wrong answer or pass:</b> no points, and your streak starts over.</li>
         <li><b>Risk mode</b> (the host can switch it on): a wrong answer costs 300 points, though a score never drops below zero. A <b>Pass</b> button appears under the answers, and passing costs nothing.</li>
@@ -2144,7 +2147,7 @@ const later=(fn,ms)=>setTimeout(fn,ms);
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
 const fanfare=()=>[523,659,784,1047].forEach((f,k)=>later(()=>snd(f,.18,'triangle',.13),k*110));
 
-/* animal profiles: twelve original faces drawn here; a player picks one and it travels with their nickname */
+/* profiles: twelve animals to pick from and a hidden blueberry, all original faces drawn here; the picked one travels with the nickname */
 /* 3D-look faces. No outlines: every volume is a base colour plus one shared light-and-shade overlay (#avSh: highlight top-left, darker rim bottom-right),
    with a soft halo where parts meet and a contact shadow under the head. Depth in motion: the face layers (.fc) slide one way while the ears (.er) slide the other,
    so the head appears to turn; features are clipped to the head so they tuck under its edge. .ey blinks; .mn / .mh / .ms are the neutral, happy and sad mouths. */
@@ -2196,8 +2199,19 @@ const ANIMALS=[
 {n:'Monkey',bg:'#a8f5df',h:[24,28,15.5,15],c:'#8a5a3c',
  ears:S2('<circle cx="7.5" cy="28" r="5.5"/>','#8a5a3c')+S2('<circle cx="40.5" cy="28" r="5.5"/>','#8a5a3c')+'<circle cx="7.5" cy="28" r="2.6" fill="#ecd2b4"/><circle cx="40.5" cy="28" r="2.6" fill="#ecd2b4"/>',
  patch:'<path d="M24 20.5c-2-3-9-2.5-9.5 3.5-.3 3 1 5 2.5 6.5-2 6 2 10.5 7 10.5s9-4.5 7-10.5c1.5-1.5 2.8-3.5 2.5-6.5-.5-6-7.5-6.5-9.5-3.5z" fill="#ecd2b4"/>',
- face:EY(26.5,5.2,2.1)+CH(32,9.5)+'<circle cx="22.8" cy="31.3" r=".8" fill="#8a5a3c"/><circle cx="25.2" cy="31.3" r=".8" fill="#8a5a3c"/>'+MO(34.6)}
+ face:EY(26.5,5.2,2.1)+CH(32,9.5)+'<circle cx="22.8" cy="31.3" r=".8" fill="#8a5a3c"/><circle cx="25.2" cy="31.3" r=".8" fill="#8a5a3c"/>'+MO(34.6)},
+/* the blueberry: a round berry with its little star crown on top and a leaf behind */
+{n:'Blueberry',bg:'#ffe3ef',h:[24,29.5,16.5,15.5],c:'#6f84ee',
+ ears:'<path d="M24.5 16.5q-.6-5 1.2-8.6" fill="none" stroke="#3f8f4f" stroke-width="1.8" stroke-linecap="round"/>'+S2('<path d="M25.6 9.2c1.2-5 6.2-7.2 12-6-.6 5.8-5.2 9.2-12 6z"/>','#62cf72')+'<path d="M26.8 8.5q4.6-.6 8.6-4" fill="none" stroke="#3f8f4f" stroke-width="1" stroke-linecap="round"/>',
+ patch:'<ellipse cx="17" cy="22" rx="6" ry="3.6" fill="#fff" fill-opacity=".22" transform="rotate(-28 17 22)"/><path d="M24 14.6l1.7 3.1 3.5-.6-1.5 3.2 2.4 2.6-3.5.5-.6 3.5-2-2.9-2 2.9-.6-3.5-3.5-.5 2.4-2.6-1.5-3.2 3.5.6z" fill="#4a5ccb"/><circle cx="24" cy="20.4" r="1.9" fill="#34449f"/>',
+ face:EY(30,6.6,2.4)+CH(35.5,11.5)+MO(36.4,'#27317a')}
 ];
+/* a nickname can bring its own avatar: the blueberry is not in the row of avatars until the nickname reads patipepe
+   (upper or lower case, Turkish i or ı); then it appears and is picked. With any other nickname it cannot be chosen. */
+const NICKAV={patipepe:ANIMALS.findIndex(a=>a.n==='Blueberry')},SECRET=new Set(Object.values(NICKAV));
+const nickKey=v=>String(v||'').trim().toLowerCase().replace(/\u0307/g,'').replace(/ı/g,'i');
+const nickAv=v=>{const k=NICKAV[nickKey(v)];return k>=0?k:-1};
+const OPEN_AV=ANIMALS.map((a,i)=>i).filter(i=>!SECRET.has(i)),rndAv=()=>OPEN_AV[Math.random()*OPEN_AV.length|0];
 const AVN=ANIMALS.length;
 const HE=a=>`<ellipse cx="${a.h[0]}" cy="${a.h[1]}" rx="${a.h[2]}" ry="${a.h[3]}"`;
 $('#avDefs').innerHTML='<radialGradient id="avSh" cx=".36" cy=".28" r=".8"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset=".36" stop-color="#fff" stop-opacity="0"/><stop offset=".6" stop-color="#3a1f0a" stop-opacity="0"/><stop offset="1" stop-color="#3a1f0a" stop-opacity=".36"/></radialGradient>'
@@ -2209,10 +2223,21 @@ const avIdx=i=>Math.abs(i|0)%AVN;
 let avSeq=0;
 const avHTML=i=>{const k=avIdx(i),a=ANIMALS[k],cl=a.clip===false?'':` clip-path="url(#avc${k})"`;
   return `<svg class="avt" data-av="${k}" viewBox="0 0 48 48" aria-hidden="true" style="--dl:-${((avSeq++*.83)%5).toFixed(2)}s"><rect width="48" height="48" fill="${a.bg}"/><rect width="48" height="48" fill="url(#avBg)"/><ellipse cx="24" cy="45.5" rx="15" ry="3.2" fill="#2b1508" fill-opacity=".18"/><g class="hd">${a.back||''}<g class="er">${a.ears||''}</g><ellipse cx="${a.h[0]}" cy="${a.h[1]}" rx="${a.h[2]+1.3}" ry="${a.h[3]+1.3}" fill="#2b1508" fill-opacity=".16"/>${HE(a)} fill="${a.c}"/><g${cl}><g class="fc">${a.patch||''}</g></g>${HE(a)} fill="url(#avSh)"/><g${cl}><g class="fc">${a.face}</g></g><g class="fc">${a.over||''}</g></g></svg>`};
-let pickAv=S.av>=0?avIdx(S.av):Math.random()*AVN|0;
-const avPick=()=>`<div class="avs" id="avs" role="radiogroup" aria-label="Pick your animal">${ANIMALS.map((a,i)=>`<button type="button" class="avb${i===pickAv?' on':''}" data-act="av" data-i="${i}" role="radio" aria-checked="${i===pickAv}" aria-label="${a.n}">${avHTML(i)}</button>`).join('')}</div>`;
-function setAv(i){pickAv=avIdx(i);document.querySelectorAll('#avs .avb').forEach((b,k)=>{b.classList.toggle('on',k===pickAv);b.setAttribute('aria-checked',k===pickAv)});
+let pickAv=S.av>=0&&(!SECRET.has(avIdx(S.av))||nickAv(S.nick)===avIdx(S.av))?avIdx(S.av):rndAv();
+const avPick=()=>`<div class="avs" id="avs" role="radiogroup" aria-label="Pick your avatar">${ANIMALS.map((a,i)=>`<button type="button" class="avb${i===pickAv?' on':''}" data-act="av" data-i="${i}" role="radio" aria-checked="${i===pickAv}" aria-label="${a.n}"${SECRET.has(i)?' hidden':''}>${avHTML(i)}</button>`).join('')}</div>`;
+let lastOpen=-1; /* the last pick that is open to everyone */
+function setAv(i){pickAv=avIdx(i);if(!SECRET.has(pickAv))lastOpen=pickAv;document.querySelectorAll('#avs .avb').forEach((b,k)=>{b.classList.toggle('on',k===pickAv);b.setAttribute('aria-checked',k===pickAv)});
   const b=document.querySelector('#avs .avb.on');if(b)try{b.scrollIntoView({inline:'center',block:'nearest'})}catch(e){}}
+/* the nickname field shows and picks a hidden avatar while the name matches, and takes it away again (back to the earlier pick) when it no longer does */
+function nickWire(inp){if(!inp)return;let was=-1;
+  const sync=()=>{const k=nickAv(inp.value);
+    document.querySelectorAll('#avs .avb').forEach((b,i)=>{if(SECRET.has(i))b.hidden=i!==k});
+    if(k>=0&&k!==was)setAv(k);
+    else if(k<0&&SECRET.has(pickAv))setAv(lastOpen>=0?lastOpen:rndAv());
+    was=k};
+  inp.addEventListener('input',sync);sync()}
+/* last check when a form is sent: a hidden avatar only goes with its own nickname */
+const avFor=nm=>{if(SECRET.has(pickAv)&&nickAv(nm)!==pickAv)setAv(lastOpen>=0?lastOpen:rndAv())};
 
 /* ring */
 const dots=LET.map(L=>{const d=document.createElement('div');d.className='dot';d.textContent=L;dotsEl.appendChild(d);return d});
@@ -2420,9 +2445,14 @@ const tilesHTML=(o,opt={})=>`<div class="tiles">${o.map((a,i)=>{const out=(opt.o
 const RISK=300; /* risk mode (host option): a wrong answer costs this many points, never taking a score below zero */
 /* in risk mode a Pass button sits under the answers: passing is free, a wrong answer is not */
 const PASS=on=>`<button class="pasbtn" data-act="ans" data-i="4"${on?'':' disabled'}>Pass</button>`;
-const BOARD_MS=5000; /* the scoreboard stays up this long, then the next question opens by itself */
-/* points: 500 for a correct answer + up to 500 for speed (falls evenly as the time runs out) + streak bonus */
-const speedPts=(t,ms)=>Math.round(500+500*(1-Math.min(Math.max(t,0),ms)/ms));
+const BOARD_MS=10000; /* the scoreboard stays up this long, then the next question opens by itself */
+/* points: 500 for a correct answer + up to 500 for speed (falls evenly as the time runs out) + streak bonus.
+   With no time limit (ms 0) there is no speed to reward: every correct answer is worth the flat FLAT points. */
+const FLAT=1000;
+const speedPts=(t,ms)=>ms?Math.round(500+500*(1-Math.min(Math.max(t,0),ms)/ms)):FLAT;
+/* the time setting as text, and as it arrives from the host: 0 means no limit, anything else is clamped to 3..60 s */
+const NOLIM='No limit',tLab=ms=>ms?ms/1000+' s':NOLIM,msOf=v=>v===0?0:Math.min(60000,Math.max(3000,+v||10000));
+const tLeft=(ms,t0)=>ms?Math.max(0,Math.ceil((ms-(Date.now()-t0))/1000)):'∞';
 const secs=t=>(Math.max(0,+t||0)/1000).toFixed(1)+' s';
 /* power-ups: picked while the scoreboard is up, used on the next question. Everyone starts with one of each and can use each once per game. */
 const PU={x2:{nm:'2x Points',on:'2x Points active: a correct answer scores double'},h5:{nm:'50:50',on:'50:50 active: two wrong answers removed'},sh:{nm:'Shield',on:'Shield active: a miss costs nothing and keeps your streak'}},PUK=['x2','h5','sh'];
@@ -2455,7 +2485,7 @@ function boardScreen(v){
   setCenter(`<div class="mid">${v.res===1?'Correct!':v.res===0?(v.lost>0?'Wrong −'+fmt(v.lost):'Wrong'):'Pass'}</div><div class="tag">Answer: <b>${esc(v.ans)}</b></div><div class="tag">${v.s?'You are '+ord(v.s[1])+' · '+fmt(v.s[0])+' pts':''}</div>`);
   const any=!v.last&&PUK.some(k=>v.inv&&v.inv[k]>0);
   LP.innerHTML=boardHTML(v.rows,v.me)
-    +(v.hold?`<p class="note">${v.host?'Paused. The countdown restarts from 5 when you resume.':'The host paused the game.'}</p>`
+    +(v.hold?`<p class="note">${v.host?'Paused. The countdown restarts from '+BOARD_MS/1000+' when you resume.':'The host paused the game.'}</p>`
             :`<div class="lrow"><span class="pill" style="flex:1;text-align:center">${v.last?'Podium coming up':any?'Pick a power-up for the next one':'Next question coming up'}</span><span class="pill t" id="nCnt">${Math.max(0,Math.ceil(v.nx/1000))}</span></div>`)
     +(v.last?'':puBar(v.inv,v.pu))
     +(v.host?`<div class="sub"><button class="link" data-act="hold">${v.hold?'Resume':'Pause'}</button><button class="link" data-act="next">${v.last?'Show podium':'Skip'}</button></div>`:'');
@@ -2476,13 +2506,13 @@ function endScreen(v){const rows=Array.isArray(v.rows)?v.rows:[],w=Array.isArray
 const HID='__host__';
 const freshPl=()=>({s:0,st:0,last:0,r:null,t:0,inv:{x2:1,h5:1,sh:1},pu:null,act:null,hide:[],rk:0,mv:0});
 function hostForm(){closeCats();initAudio();leaveRoom();state='hostform';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
-  setCenter(`<div class="mid">Create a game</div><div class="tag">You play too. Pick a nickname<br>and an animal.</div>`);
+  setCenter(`<div class="mid">Create a game</div><div class="tag">You play too. Pick a nickname<br>and an avatar.</div>`);
   LP.innerHTML=`<form class="panel" id="hf" style="padding:0" autocomplete="off"><input class="field" id="hNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Create game</button></form><p class="note" id="hMsg"></p><button class="link" data-act="menu">Menu</button>`;
-  $('#hNm').value=S.nick||'';setAv(pickAv);setHelp(true);try{$('#hNm').focus({preventScroll:true})}catch(e){}
+  $('#hNm').value=S.nick||'';setAv(pickAv);nickWire($('#hNm'));setHelp(true);try{$('#hNm').focus({preventScroll:true})}catch(e){}
 }
 async function hostGame(){if(state!=='hostform')return;const nm=clean(($('#hNm')||{}).value);
   if(!nm){$('#hMsg').textContent='Enter a nickname.';return}
-  initAudio();S.nick=nm;S.av=pickAv;save();state='host';try{document.activeElement.blur()}catch(e){}
+  initAudio();avFor(nm);S.nick=nm;S.av=pickAv;save();state='host';try{document.activeElement.blur()}catch(e){}
   liveWait('Setting up','Opening a game room…');
   let pin,r;
   for(let k=0;;k++){pin=String(100000+(Math.random()*900000|0));
@@ -2526,7 +2556,7 @@ function hostRender(){if(!H)return;if(H.ph!=='lobby')H.tip=null;const n=H.here.s
       <div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
       <div class="seg cat">${lab('cat')}<button data-act="cat" class="on" aria-haspopup="dialog"><span>${esc(catName(H.cat))}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
       <div class="seg">${lab('len')}${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All':v}</button>`).join('')}</div>
-      <div class="seg">${lab('ms')}${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
+      <div class="seg">${lab('ms')}${[10000,20000,0].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${tLab(v)}</button>`).join('')}</div>
       <div class="seg">${lab('risk')}${[0,1].map(v=>`<button data-act="risk" data-v="${v}" class="${H.risk===!!v?'on':''}">${v?'−'+RISK:'Off'}</button>`).join('')}</div>
       <button class="big-btn" data-act="start" ${all?'':'disabled'}>${!n?'Waiting for players':all?`Start · ${n+1} players`:`${rdN} of ${n} ready`}</button>
       <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${!n?'Share the link or the PIN. You play too.':'Tap ⓘ next to a setting to see what it does.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
@@ -2540,8 +2570,8 @@ function hostRender(){if(!H)return;if(H.ph!=='lobby')H.tip=null;const n=H.here.s
   }
 }
 function hostTiles(){const q=H.qs[H.n],me=H.pl.get(HID),done=H.ans.has(HID);
-  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done,out:me.hide})+(H.risk?PASS(!done):'')+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${Math.max(0,Math.ceil((H.ms-(Date.now()-H.q0))/1000))}</span><button class="btn2" data-act="close">End now</button></div>${me.act?`<p class="note" id="puOn">${puOn(me.act)}</p>`:''}`;updQ()}
-function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)||!(i>=0&&i<=(H.risk?4:3))||me.hide.includes(i)||Date.now()-H.q0>=H.ms)return;
+  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done,out:me.hide})+(H.risk?PASS(!done):'')+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${tLeft(H.ms,H.q0)}</span><button class="btn2" data-act="close">End now</button></div>${me.act?`<p class="note" id="puOn">${puOn(me.act)}</p>`:''}`;updQ()}
+function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)||!(i>=0&&i<=(H.risk?4:3))||me.hide.includes(i)||(H.ms&&Date.now()-H.q0>=H.ms))return;
   H.sel=i;H.ans.set(HID,{i,t:Date.now()-H.q0});snd(700,.06,'triangle',.1);buzz(15);hostTiles();maybeClose()}
 function hostPu(k){const me=H&&H.pl.get(HID);if(!me||!pickPu(me,k))return;snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(me.inv,me.pu)}
 function updQ(){const c=$('#lCnt');if(c&&H)c.textContent='Answers '+((H.ans.has(HID)?1:0)+[...H.here].filter(x=>H.ans.has(x)).length)+' / '+(H.here.size+1)}
@@ -2554,10 +2584,10 @@ const lettersN=()=>Math.min(H.len,catLetters(H.cat).length);
 const SETS={
   cat:{nm:'Category',tip:'Every question and all four answers come from the category you pick. Mixed takes each letter from a different category.'},
   len:{nm:'Letters',tip:'All plays one question for every letter from A to Z. 12 is a shorter game on 12 letters picked at random.'},
-  ms:{nm:'Time',tip:'How long everyone has to answer each question. Faster answers score more points, whatever the limit.'},
+  ms:{nm:'Time',tip:'How long everyone has to answer each question. With 10 s or 20 s, faster answers score more. With No limit the question stays open until everyone has answered or you tap End now, and every correct answer scores '+FLAT+'.'},
   risk:{nm:'Risk',tip:'Off: a wrong answer costs nothing. −'+RISK+': a wrong answer takes '+RISK+' points, and players get a Pass button. Passing is free.'}};
 function hostCenter(){if(!H||H.ph!=='lobby')return;
-  const html=`<div class="tag">Game PIN</div><div class="pin" aria-label="Game PIN ${H.pin}">${[...H.pin].map(d=>`<b>${d}</b>`).join('')}</div><div class="tag sets"><b>${esc(catName(H.cat))}</b><br>${lettersN()} letters · ${H.ms/1000} s · Risk ${H.risk?'−'+RISK:'off'}</div>`;
+  const html=`<div class="tag">Game PIN</div><div class="pin" aria-label="Game PIN ${H.pin}">${[...H.pin].map(d=>`<b>${d}</b>`).join('')}</div><div class="tag sets"><b>${esc(catName(H.cat))}</b><br>${lettersN()} letters · ${tLab(H.ms)} · Risk ${H.risk?'−'+RISK:'off'}</div>`;
   if(html!==H.cHtml||!center.firstChild){H.cHtml=html;setCenter(html)}}
 /* a setting changed: the summary in the ring follows, and every player is asked to confirm again */
 function hostSet(changed){if(!H||H.ph!=='lobby')return;H.tip=null;
@@ -2592,7 +2622,7 @@ function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();const q
 }
 /* question closes: points are worked out, the scoreboard opens at once and the countdown starts */
 function closeQ(){if(!H||H.ph!=='q')return;const q=H.qs[H.n];
-  H.pl.forEach((e,p)=>{const a=H.ans.get(p),ans=a&&a.i<4;e.r=ans?(a.i===q.c?1:0):2;e.t=ans?Math.round(Math.min(a.t,H.ms)/100)*100:0;
+  H.pl.forEach((e,p)=>{const a=H.ans.get(p),ans=a&&a.i<4;e.r=ans?(a.i===q.c?1:0):2;e.t=ans?Math.round((H.ms?Math.min(a.t,H.ms):a.t)/100)*100:0;
     if(e.r===1){e.st++;e.last=(speedPts(e.t,H.ms)+Math.min(e.st-1,5)*100)*(e.act==='x2'?2:1);e.s+=e.last}
     else{const sh=e.act==='sh';if(!sh)e.st=0;e.last=H.risk&&e.r===0&&!sh?-Math.min(RISK,e.s):0;e.s+=e.last}});
   ranked().forEach(([p,e],k)=>{e.mv=e.rk?e.rk-(k+1):0;e.rk=k+1});
@@ -2606,7 +2636,7 @@ function hostTick(){if(!H)return;
     const el=$('#nCnt');if(el)el.textContent=s;
     if(s<=3&&s>0&&s!==H.bsec){H.bsec=s;snd(660,.06,'square',.04)}
     if(left<=0)nextQ();return}
-  if(H.ph!=='q')return;const left=H.ms-(Date.now()-H.q0),s=Math.max(0,Math.ceil(left/1000));
+  if(H.ph!=='q'||!H.ms)return;const left=H.ms-(Date.now()-H.q0),s=Math.max(0,Math.ceil(left/1000));
   const el=$('#lTime');if(el){el.textContent=s;el.classList.toggle('warn',s<=5)}
   if(s<=5&&s>0&&s!==H.sec){H.sec=s;snd(990,.05,'square',.04)}
   if(left<=0)closeQ();
@@ -2614,9 +2644,9 @@ function hostTick(){if(!H)return;
 
 /* player */
 function joinForm(){initAudio();leaveRoom();state='join';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
-  setCenter(`<div class="mid">Join a game</div><div class="tag">Enter the 6-digit PIN from the host,<br>then pick a nickname and an animal</div>`);
+  setCenter(`<div class="mid">Join a game</div><div class="tag">Enter the 6-digit PIN from the host,<br>then pick a nickname and an avatar</div>`);
   LP.innerHTML=`<form class="panel" id="jf" style="padding:0" autocomplete="off"><label class="pinin"><input id="jPin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Game PIN, 6 digits"><span class="cells" aria-hidden="true">${'<i></i>'.repeat(6)}</span></label><input class="field" id="jNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Join</button></form><p class="note" id="jMsg"></p><button class="link" data-act="menu">Menu</button>`;
-  $('#jNm').value=S.nick||'';setAv(pickAv);setHelp(true);pinWire();try{$('#jPin').focus({preventScroll:true})}catch(e){}
+  $('#jNm').value=S.nick||'';setAv(pickAv);nickWire($('#jNm'));setHelp(true);pinWire();try{$('#jPin').focus({preventScroll:true})}catch(e){}
 }
 /* the six PIN cells mirror the hidden input: digits only, six at most; the cell being typed is outlined */
 function pinDraw(){const i=$('#jPin');if(!i)return;const v=i.value.replace(/\D/g,'').slice(0,6);if(v!==i.value)i.value=v;
@@ -2628,7 +2658,7 @@ function pinWire(){const i=$('#jPin'),end=()=>{try{i.setSelectionRange(i.value.l
 async function joinGame(){const pin=($('#jPin').value||'').replace(/\D/g,''),nm=clean($('#jNm').value),m=$('#jMsg');
   if(pin.length!==6){m.textContent='The PIN has 6 digits.';return}
   if(!nm){m.textContent='Enter a nickname.';return}
-  initAudio();S.nick=nm;S.av=pickAv;save();state='player';try{document.activeElement.blur()}catch(e){}
+  initAudio();avFor(nm);S.nick=nm;S.av=pickAv;save();state='player';try{document.activeElement.blur()}catch(e){}
   liveWait('Connecting','Looking for PIN '+pin+'…');
   let r;try{r=await connect(pin,false)}catch(e){if(state==='player'){const c=e&&e.code;if(c==='noroom'||c==='full'){joinForm();setPin(pin);$('#jMsg').textContent=c==='full'?'This game is full.':'No open game with this PIN. Check the PIN.'}else liveFail()}return}
   if(state!=='player'){r.leave().catch(()=>{});return}
@@ -2649,9 +2679,9 @@ function playerApply(h){setHelp(h.ph==='lobby');if(h.ph!=='lobby')closeHelp();
   const opts=Array.isArray(h.o)?h.o.slice(0,4).map(String):[];
   const L=LET.includes(h.L)?h.L:'?';
   PL.ct=catId(h.ct);PL.rk=!!h.rk;if(h.ph!=='end')closeRev();
-  PL.sv=+h.sv||0;PL.set={ct:PL.ct,tot:Math.max(0,Math.min(N,+h.tot||0)),ms:Math.min(60000,Math.max(3000,+h.ms||10000)),rk:PL.rk};
+  PL.sv=+h.sv||0;PL.set={ct:PL.ct,tot:Math.max(0,Math.min(N,+h.tot||0)),ms:msOf(h.ms),rk:PL.rk};
   if(h.ph==='lobby'){setTint();PL.ls='';liveDots(null);ring.classList.add('spin');whoPts(0);playerLobby();
-  }else if(h.ph==='q'){ring.classList.remove('spin');if(h.n!==PL.n){PL.n=h.n;PL.sel=null;PL.qT=Date.now();PL.ms=Math.min(60000,Math.max(3000,+h.ms||10000));PL.sec=0;PL.q={L,k:catId(h.k),q:String(h.q||''),o:opts};
+  }else if(h.ph==='q'){ring.classList.remove('spin');if(h.n!==PL.n){PL.n=h.n;PL.sel=null;PL.qT=Date.now();PL.ms=msOf(h.ms);PL.sec=0;PL.q={L,k:catId(h.k),q:String(h.q||''),o:opts};
       const m=h.pu&&PL.me&&Array.isArray(h.pu[PL.me])?h.pu[PL.me]:null;PL.act=m&&PU[m[0]]?m[0]:null;PL.hide=PL.act==='h5'?m.slice(1,3).map(Number).filter(i=>i>=0&&i<4):[];PL.pu=null;
       setTint();markCur(L);playerQ();snd(440,.1,'triangle',.12,880)}
   }else if(h.ph==='board'){PL.nx=Math.min(60000,Math.max(0,+h.nx||0));PL.bT=Date.now();const res=s&&(s[4]===1||s[4]===0)?s[4]:2;
@@ -2670,9 +2700,9 @@ function playerLobby(){const st=plStamp(),rd=PL.rd===st,again=PL.rd!==null&&!rd,
     :again?`<div class="mid">New settings</div><div class="tag">The host changed the game.<br>Check it and confirm again.</div>`
     :`<div class="mid">You are in!</div><div class="tag">${esc(PL.nm)}, check the settings<br>and tap the button.</div>`);
   const cell=(k,nm,v)=>`<div class="${cf&&cf[k]!==set[k]?'chg':''}" data-k="${k}"><span>${nm}</span><b>${esc(v)}</b></div>`;
-  LP.innerHTML=`<div class="gset" id="gset" aria-label="Game settings">${cell('ct','Category',catName(set.ct)||'Mixed')}${cell('tot','Letters',set.tot>=N?'All '+N:String(set.tot||''))}${cell('ms','Time',set.ms/1000+' s')}${cell('rk','Risk',set.rk?'−'+RISK:'Off')}</div>`
+  LP.innerHTML=`<div class="gset" id="gset" aria-label="Game settings">${cell('ct','Category',catName(set.ct)||'Mixed')}${cell('tot','Letters',set.tot>=N?'All '+N:String(set.tot||''))}${cell('ms','Time',tLab(set.ms))}${cell('rk','Risk',set.rk?'−'+RISK:'Off')}</div>`
     +(rd?`<div class="pill rdybar">${RDY}<span>You are ready</span><button class="link" data-act="unready">Not ready</button></div>`:`<button class="big-btn go" data-act="ready">I'm ready</button>`)
-    +`<p class="note">${again?'<b>The host changed the highlighted settings.</b> ':''}${set.rk?'<b>Risk mode:</b> a wrong answer costs '+RISK+' points, so pass when you are not sure. ':''}Faster answers score more. Tap ? to see how to play.</p><button class="btn2 yel" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
+    +`<p class="note">${again?'<b>The host changed the highlighted settings.</b> ':''}${set.rk?'<b>Risk mode:</b> a wrong answer costs '+RISK+' points, so pass when you are not sure. ':''}${set.ms?'Faster answers score more.':'No time limit: every correct answer scores '+FLAT+'.'} Tap ? to see how to play.</p><button class="btn2 yel" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
 }
 function playerReady(on){if(!PL||!R||!PL.h||PL.h.ph!=='lobby')return;PL.rd=on?plStamp():null;if(on)PL.cf=Object.assign({},PL.set);R.presence({rd:PL.rd}).catch(()=>{});if(on){snd(660,.08,'triangle',.12,990);buzz(15)}playerLobby()}
 /* invite link: carries the PIN; whoever opens it lands on the join screen. The host shares it from the lobby, players with "Invite a friend". */
@@ -2681,11 +2711,11 @@ async function shareLink(){const pin=H?H.pin:PL?PL.pin:'';if(!pin)return;const u
   if(navigator.share){try{await navigator.share({title:'Passaparola',text:'Join my Passaparola game! PIN: '+pin,url});return}catch(e){if(e&&e.name==='AbortError')return}}
   try{await navigator.clipboard.writeText(url);fx('Link copied','g')}catch(e){fx('Could not copy: select the link','y')}
 }
-function playerQ(){const q=PL.q,over=Date.now()-PL.qT>=PL.ms;
+function playerQ(){const q=PL.q,over=!!PL.ms&&Date.now()-PL.qT>=PL.ms;
   setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
-  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+(PL.rk?PASS(PL.sel===null&&!over):'')+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?(PL.sel===4?'Passed, hang on…':'Answer sent, hang on…'):over?'Time is up: pass':PL.act?puOn(PL.act):PL.rk?'Risk: a wrong answer costs '+RISK+' pts':'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
+  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+(PL.rk?PASS(PL.sel===null&&!over):'')+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?(PL.sel===4?'Passed, hang on…':'Answer sent, hang on…'):over?'Time is up: pass':PL.act?puOn(PL.act):PL.rk?'Risk: a wrong answer costs '+RISK+' pts':PL.ms?'Faster answers score more!':'No time limit: take your time'}</span><span class="pill t" id="pTime">${tLeft(PL.ms,PL.qT)}</span></div>`;
 }
-function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||!(i>=0&&i<=(PL.rk?4:3))||PL.hide.includes(i)||Date.now()-PL.qT>=PL.ms)return;PL.sel=i;
+function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||!(i>=0&&i<=(PL.rk?4:3))||PL.hide.includes(i)||(PL.ms&&Date.now()-PL.qT>=PL.ms))return;PL.sel=i;
   R.presence({a:{g:PL.g,n:PL.n,i}}).catch(()=>{});snd(700,.06,'triangle',.1);buzz(15);playerQ();
 }
 function playerPu(k){if(!PL||!R||!PL.h||PL.h.ph!=='board'||+PL.h.n>=+PL.h.tot-1||PL.pu||!PU[k]||!(PL.inv[k]>0))return;PL.pu=k;
@@ -2693,7 +2723,7 @@ function playerPu(k){if(!PL||!R||!PL.h||PL.h.ph!=='board'||+PL.h.n>=+PL.h.tot-1|
 }
 function playerTick(){if(!PL||!PL.h)return;
   if(PL.h.ph==='board'){const c=$('#nCnt');if(c&&PL.nx)c.textContent=Math.max(0,Math.ceil((PL.nx-(Date.now()-PL.bT))/1000));return}
-  if(!PL.q||PL.h.ph!=='q')return;const left=PL.ms-(Date.now()-PL.qT),s=Math.max(0,Math.ceil(left/1000));
+  if(!PL.q||PL.h.ph!=='q'||!PL.ms)return;const left=PL.ms-(Date.now()-PL.qT),s=Math.max(0,Math.ceil(left/1000));
   const el=$('#pTime');if(el){el.textContent=s;el.classList.toggle('warn',s<=5)}
   if(s<=3&&s>0&&s!==PL.sec&&PL.sel===null){PL.sec=s;snd(990,.05,'square',.04)}
   if(left<=0&&PL.sel===null&&LP.querySelector('button.tile'))playerQ();
