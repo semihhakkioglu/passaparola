@@ -321,7 +321,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 26</span></div>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 27</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -445,7 +445,9 @@ button.tile:active{transform:translateY(2px)}
 <script>
 {
 /* letter|clue|answer. The three wrong options for a clue are other answers from the same letter. */
-/* question bank: one block per category, one "clue|ANSWER" per line. A line with no clue only adds a wrong answer for its letter. */
+/* question bank: one block per category, one "clue|ANSWER" per line. A line with no clue only adds a wrong answer for its letter.
+   A third field, "clue|ANSWER|WRONG;WRONG;WRONG", gives that question its own three wrong answers (History has them);
+   without it the wrong answers are drawn at random from the other answers of the same letter and category. */
 const CATS=[["gk","General Knowledge","Famous people, inventions, brands and a bit of everything"],["hi","History","Ancient civilisations, empires, wars and turning points"],["ge","Geography","Countries, capitals, rivers, mountains and seas"],["sc","Science & Nature","Space, physics, chemistry, biology and animals"],["la","Literature & Art","Authors, classic novels, poetry, painters and sculpture"],["fi","Film & TV","Films, directors, actors, series and awards"],["mu","Music","Songs, albums, artists, genres and instruments"],["sp","Sports","Football, basketball, tennis, the Olympics and records"],["pc","Games & Pop Culture","Video games, comics, anime, memes and social media"],["fd","Food & Drink","World cuisines, regional dishes, ingredients and drinks"],["my","Mythology & Religion","Greek, Roman, Norse and Turkic myths, and world faiths"]];
 const BANK={
 gk:`First person to walk on the Moon|ARMSTRONG
@@ -555,134 +557,134 @@ Video-meeting app that boomed in 2020|ZOOM
 Airship named after a German count|ZEPPELIN
 Fastener with interlocking teeth|ZIPPER
 The twelve star signs together|ZODIAC`,
-hi:`Macedonian king who conquered the Persian Empire|ALEXANDER
-First Roman emperor|AUGUSTUS
-Founder of modern Turkey|ATATURK
-Empire whose capital was Tenochtitlan|AZTEC
-Hun ruler called the Scourge of God|ATTILA
-Cold War barrier that fell in 1989|BERLIN WALL
-Paris fortress stormed on 14 July 1789|BASTILLE
-Empire whose capital was Constantinople|BYZANTINE
-Senator who helped kill Julius Caesar|BRUTUS
-Plague that devastated 14th-century Europe|BLACK DEATH
-Roman dictator stabbed on the Ides of March|CAESAR
-Last queen of Ptolemaic Egypt|CLEOPATRA
-Medieval holy wars for Jerusalem|CRUSADES
-Rival city destroyed by Rome in 146 BC|CARTHAGE
-Standoff between the USA and the USSR, 1947 to 1991|COLD WAR
-Allied landings in Normandy on 6 June 1944|D-DAY
-Persian king whose army lost at Marathon|DARIUS
-English sea captain who sailed around the world by 1580|DRAKE
-General who led Free France, later president|DE GAULLE
-Queen of England when the Spanish Armada sailed|ELIZABETH
-Land of the pharaohs|EGYPT
-18th-century Age of Reason|ENLIGHTENMENT
-Allied supreme commander on D-Day, later US president|EISENHOWER
-Archduke whose killing sparked World War I|FRANZ FERDINAND
-Spanish dictator from 1939 to 1975|FRANCO
-Medieval system of lords, vassals and land|FEUDALISM
-Prussian king known as "the Great"|FREDERICK
-Mongol founder of the largest land empire|GENGHIS KHAN
-Last leader of the Soviet Union|GORBACHEV
-US Civil War battle of 1863 in Pennsylvania|GETTYSBURG
-Beheading machine of the French Revolution|GUILLOTINE
-Arena fighter of ancient Rome|GLADIATOR
-General who crossed the Alps with elephants|HANNIBAL
-Babylonian king famous for his law code|HAMMURABI
-English king who had six wives|HENRY VIII
-Nazi genocide of six million Jews|HOLOCAUST
-Dynasty that ruled Austria for centuries|HABSBURG
-Andean empire whose capital was Cusco|INCA
-First tsar of Russia, called "the Terrible"|IVAN
-Spanish queen who funded Columbus|ISABELLA
-Church court that hunted heresy in Spain|INQUISITION
-Churchill's name for Europe's Cold War divide|IRON CURTAIN
-Byzantine emperor who built Hagia Sophia|JUSTINIAN
-Main author of the US Declaration of Independence|JEFFERSON
-First permanent English settlement in America|JAMESTOWN
-The Maid of Orleans|JOAN OF ARC
-Mongol ruler who founded China's Yuan dynasty|KUBLAI KHAN
-Title of the German emperors until 1918|KAISER
-Soviet leader during the Cuban Missile Crisis|KHRUSHCHEV
-Armoured mounted warrior of the Middle Ages|KNIGHT
-Site of the 1389 battle between Serbs and Ottomans|KOSOVO
-German monk who launched the Reformation|LUTHER
-France's "Sun King"|LOUIS XIV
-Leader of the 1917 Bolshevik Revolution|LENIN
-President of the USA during its Civil War|LINCOLN
-Naval defeat of the Ottoman fleet in 1571|LEPANTO
-Charter of 1215 that limited the English king's power|MAGNA CARTA
-Founder of the People's Republic of China|MAO
-Sultan who took Constantinople in 1453|MEHMED II
-Battle of 490 BC that gave a race its name|MARATHON
-Ship that carried the Pilgrims in 1620|MAYFLOWER
-Civilisation of Tikal and Chichen Itza|MAYA
-Emperor exiled to Saint Helena|NAPOLEON
-Roman emperor said to have fiddled while Rome burned|NERO
-German city of the post-war Nazi trials|NUREMBERG
-Last tsar of Russia|NICHOLAS II
-Egyptian queen famed for her painted bust|NEFERTITI
-Empire founded by Osman around 1299|OTTOMAN
-Physicist called the father of the atomic bomb|OPPENHEIMER
-Julius Caesar's heir, later called Augustus|OCTAVIAN
-Wagon route of American pioneers to the far Northwest|OREGON TRAIL
-Ancient Mexican culture known for giant stone heads|OLMEC
-Roman city buried by Vesuvius in AD 79|POMPEII
-US naval base attacked in December 1941|PEARL HARBOR
-Title of the rulers of ancient Egypt|PHARAOH
-Tsar who built Russia's new Baltic capital in 1703|PETER THE GREAT
-Statesman of Athens in its Golden Age|PERICLES
-Dynasty that first unified China, in 221 BC|QIN
-China's last imperial dynasty|QING
-Canadian city captured by the British in 1759|QUEBEC
-Members of the Religious Society of Friends|QUAKERS
-Cultural "rebirth" that began in 14th-century Italy|RENAISSANCE
-Dynasty that ruled Russia from 1613 to 1917|ROMANOV
-US president behind the New Deal|ROOSEVELT
-French revolutionary of the Reign of Terror|ROBESPIERRE
-English king known as the Lionheart|RICHARD I
-Greek city-state famed for its warriors|SPARTA
-Soviet dictator during World War II|STALIN
-Sultan who retook Jerusalem from the Crusaders in 1187|SALADIN
-Ottoman sultan called "the Magnificent"|SULEIMAN
-Trade network linking China and the Mediterranean|SILK ROAD
-Battle of 1942-43 that turned the Eastern Front|STALINGRAD
-City besieged for ten years over Helen|TROY
-Boy pharaoh whose tomb was found in 1922|TUTANKHAMUN
-Central Asian conqueror also called Tamerlane|TIMUR
-English royal house of Henry VIII|TUDOR
-Admiral Nelson's naval victory of 1805|TRAFALGAR
-Leader of Yugoslavia after World War II|TITO
-Superpower dissolved in 1991|USSR
-Sumerian city of the great ziggurat|UR
-Pope who called the First Crusade|URBAN II
-The North's side in the US Civil War|UNION
-German submarine of the World Wars|U-BOAT
-Seafaring Norse raiders|VIKINGS
-British queen who reigned from 1837 to 1901|VICTORIA
-Palace of Louis XIV near Paris|VERSAILLES
-Portuguese explorer who sailed to India in 1498|VASCO DA GAMA
-Country at war in Southeast Asia from 1955 to 1975|VIETNAM
-Longest battle of World War I, fought in 1916|VERDUN
-Battle of 1815 that ended Napoleon's rule|WATERLOO
-Norman duke who conquered England in 1066|WILLIAM
-New York financial district of the 1929 crash|WALL STREET
-Scandal that brought down President Nixon|WATERGATE
-Republic that governed Germany from 1919 to 1933|WEIMAR
-Persian king who invaded Greece in 480 BC|XERXES
-Legendary first dynasty of China|XIA
-Chinese city guarded by the Terracotta Army|XI'AN
-Nomads who troubled Han China from the north|XIONGNU
-1945 conference of Churchill, Roosevelt and Stalin|YALTA
-Siege of 1781 that decided the American Revolution|YORKTOWN
-Mongol dynasty of China|YUAN
-Belgian town of World War I gas attacks|YPRES
-English royal house of the white rose|YORK
-Southern African kingdom led by Shaka|ZULU
-Ming admiral of the great treasure fleets|ZHENG HE
-Battle of 202 BC where Scipio beat Hannibal|ZAMA
-German airship that bombed Britain in World War I|ZEPPELIN
-Stepped temple tower of Mesopotamia|ZIGGURAT`,
+hi:`Macedonian king who conquered the Persian Empire|ALEXANDER|ATTILA;AUGUSTUS;ALARIC
+First Roman emperor|AUGUSTUS|AURELIAN;ANTONINUS PIUS;ARCADIUS
+Founder of modern Turkey|ATATURK|ABDULHAMID;ALPARSLAN;ABDULMECID
+Empire whose capital was Tenochtitlan|AZTEC|ASSYRIAN;AKKADIAN;ASHANTI
+Hun ruler called the Scourge of God|ATTILA|ALARIC;ARMINIUS;AETIUS
+Cold War barrier that fell in 1989|BERLIN WALL|BERLIN AIRLIFT;BAMBOO CURTAIN;BAY OF PIGS
+Paris fortress stormed on 14 July 1789|BASTILLE|BOURBON PALACE;BELVEDERE;BRAN CASTLE
+Empire whose capital was Constantinople|BYZANTINE|BABYLONIAN;BULGARIAN;BURGUNDIAN
+Senator who helped kill Julius Caesar|BRUTUS|BIBULUS;BALBUS;BELISARIUS
+Plague that devastated 14th-century Europe|BLACK DEATH|BLACK FRIDAY;BOXER REBELLION;BOSTON MASSACRE
+Roman dictator stabbed on the Ides of March|CAESAR|CICERO;CRASSUS;CALIGULA
+Last queen of Ptolemaic Egypt|CLEOPATRA|CATHERINE;CIXI;CHRISTINA
+Medieval holy wars for Jerusalem|CRUSADES|CRIMEAN WAR;CARLIST WARS;CHACO WAR
+Rival city destroyed by Rome in 146 BC|CARTHAGE|CTESIPHON;CYRENE;CONSTANTINOPLE
+Standoff between the USA and the USSR, 1947 to 1991|COLD WAR|CONTAINMENT;CRIMEAN WAR;CONCERT OF EUROPE
+Allied landings in Normandy on 6 June 1944|D-DAY|DUNKIRK;DIEPPE RAID;DESERT STORM
+Persian king whose army lost at Marathon|DARIUS|DATIS;DEMETRIUS;DIONYSIUS
+English sea captain who sailed around the world by 1580|DRAKE|DIAS;DAMPIER;DA GAMA
+General who led Free France, later president|DE GAULLE|DARLAN;DALADIER;DREYFUS
+Queen of England when the Spanish Armada sailed|ELIZABETH|ELEANOR;EMMA;EUGENIE
+Land of the pharaohs|EGYPT|ETHIOPIA;ELAM;ETRURIA
+18th-century Age of Reason|ENLIGHTENMENT|ELIZABETHAN AGE;EDWARDIAN ERA;EDO PERIOD
+Allied supreme commander on D-Day, later US president|EISENHOWER|EAKER;EICHELBERGER;EDEN
+Archduke whose killing sparked World War I|FRANZ FERDINAND|FRANZ JOSEPH;FERDINAND I;FREDERICK III
+Spanish dictator from 1939 to 1975|FRANCO|FERDINAND VII;FERDINAND II;FIDEL CASTRO
+Medieval system of lords, vassals and land|FEUDALISM|FASCISM;FEDERALISM;FABIANISM
+Prussian king known as "the Great"|FREDERICK|FRANCIS;FERDINAND;FRANZ JOSEPH
+Mongol founder of the largest land empire|GENGHIS KHAN|GUYUK KHAN;GHAZAN KHAN;GALDAN KHAN
+Last leader of the Soviet Union|GORBACHEV|GROMYKO;GAGARIN;GOMULKA
+US Civil War battle of 1863 in Pennsylvania|GETTYSBURG|GERMANTOWN;GAINES'S MILL;GLORIETA PASS
+Beheading machine of the French Revolution|GUILLOTINE|GARROTE;GALLOWS;GIBBET
+Arena fighter of ancient Rome|GLADIATOR|GALLEY SLAVE;GUARDSMAN;GOVERNOR
+General who crossed the Alps with elephants|HANNIBAL|HAMILCAR;HANNO;HADRIAN
+Babylonian king famous for his law code|HAMMURABI|HEROD;HATTUSILI;HIRAM
+English king who had six wives|HENRY VIII|HENRY V;HENRY II;HAROLD II
+Nazi genocide of six million Jews|HOLOCAUST|HOLODOMOR;HIROSHIMA;HUNGER WINTER
+Dynasty that ruled Austria for centuries|HABSBURG|HOHENZOLLERN;HANOVER;HOHENSTAUFEN
+Andean empire whose capital was Cusco|INCA|IROQUOIS;ILKHANATE;INDUS VALLEY
+First tsar of Russia, called "the Terrible"|IVAN|IGOR;IZYASLAV;ISTVAN
+Spanish queen who funded Columbus|ISABELLA|IRENE;ISABEAU;INGEBORG
+Church court that hunted heresy in Spain|INQUISITION|INTERDICT;INDULGENCE;INVESTITURE
+Churchill's name for Europe's Cold War divide|IRON CURTAIN|IRON CROSS;IRON GUARD;IRON LADY
+Byzantine emperor who built Hagia Sophia|JUSTINIAN|JUSTIN;JULIAN;JOVIAN
+Main author of the US Declaration of Independence|JEFFERSON|JAY;JACKSON;JOHN ADAMS
+First permanent English settlement in America|JAMESTOWN|JACKSONVILLE;JUNEAU;JERSEY CITY
+The Maid of Orleans|JOAN OF ARC|JOSEPHINE;JEANNE D'ALBRET;JOANNA THE MAD
+Mongol ruler who founded China's Yuan dynasty|KUBLAI KHAN|KAIDU KHAN;KUCHUM KHAN;KRUM KHAN
+Title of the German emperors until 1918|KAISER|KHEDIVE;KANZLER;KHAN
+Soviet leader during the Cuban Missile Crisis|KHRUSHCHEV|KOSYGIN;KERENSKY;KIROV
+Armoured mounted warrior of the Middle Ages|KNIGHT|KERN;KNAVE;KHAN
+Site of the 1389 battle between Serbs and Ottomans|KOSOVO|KULIKOVO;KAHLENBERG;KUTNA HORA
+German monk who launched the Reformation|LUTHER|LOYOLA;LEO X;LATIMER
+France's "Sun King"|LOUIS XIV|LOUIS XVI;LOUIS XIII;LOUIS IX
+Leader of the 1917 Bolshevik Revolution|LENIN|LVOV;LITVINOV;LUXEMBURG
+President of the USA during its Civil War|LINCOLN|LEE;LONGSTREET;LOGAN
+Naval defeat of the Ottoman fleet in 1571|LEPANTO|LISSA;LA HOGUE;LEYTE GULF
+Charter of 1215 that limited the English king's power|MAGNA CARTA|MAYFLOWER COMPACT;MODEL PARLIAMENT;MAGDEBURG LAW
+Founder of the People's Republic of China|MAO|MENCIUS;MARCOS;MOSSADEGH
+Sultan who took Constantinople in 1453|MEHMED II|MURAD II;MAHMUD II;MEHMED IV
+Battle of 490 BC that gave a race its name|MARATHON|MYCALE;MANTINEA;MEGIDDO
+Ship that carried the Pilgrims in 1620|MAYFLOWER|MARY ROSE;MERRIMACK;MAURETANIA
+Civilisation of Tikal and Chichen Itza|MAYA|MIXTEC;MOCHE;MINOAN
+Emperor exiled to Saint Helena|NAPOLEON|NERO;NERVA;NICHOLAS II
+Roman emperor said to have fiddled while Rome burned|NERO|NERVA;NUMERIAN;NUMA POMPILIUS
+German city of the post-war Nazi trials|NUREMBERG|NAUMBURG;NORDHAUSEN;NEUSS
+Last tsar of Russia|NICHOLAS II|NICHOLAS I;NEVSKY;NIKON
+Egyptian queen famed for her painted bust|NEFERTITI|NEFERTARI;NITOCRIS;NEITHHOTEP
+Empire founded by Osman around 1299|OTTOMAN|OSTROGOTHIC;OYO;OMANI
+Physicist called the father of the atomic bomb|OPPENHEIMER|OTTO HAHN;OHM;OERSTED
+Julius Caesar's heir, later called Augustus|OCTAVIAN|OTHO;OCTAVIA;OVID
+Wagon route of American pioneers to the far Northwest|OREGON TRAIL|OLD SPANISH TRAIL;OZARK TRAIL;OLD NATCHEZ TRACE
+Ancient Mexican culture known for giant stone heads|OLMEC|OTOMI;OJIBWE;OSAGE
+Roman city buried by Vesuvius in AD 79|POMPEII|PAESTUM;POZZUOLI;PALMYRA
+US naval base attacked in December 1941|PEARL HARBOR|PORT ARTHUR;PORT MORESBY;PUGET SOUND
+Title of the rulers of ancient Egypt|PHARAOH|PASHA;PRAETOR;PADISHAH
+Tsar who built Russia's new Baltic capital in 1703|PETER THE GREAT|PETER III;PAUL I;POTEMKIN
+Statesman of Athens in its Golden Age|PERICLES|PEISISTRATUS;PHIDIAS;PYRRHUS
+Dynasty that first unified China, in 221 BC|QIN|QING;QI;QAJAR
+China's last imperial dynasty|QING|QIN;QI;QAJAR
+Canadian city captured by the British in 1759|QUEBEC|QUEENSTON;QUIBERON;QUITO
+Members of the Religious Society of Friends|QUAKERS|QUIETISTS;QADIRIS;QARMATIANS
+Cultural "rebirth" that began in 14th-century Italy|RENAISSANCE|REFORMATION;RISORGIMENTO;ROMANTICISM
+Dynasty that ruled Russia from 1613 to 1917|ROMANOV|RURIKID;RASHIDUN;RADZIWILL
+US president behind the New Deal|ROOSEVELT|REAGAN;ROCKEFELLER;RUTHERFORD HAYES
+French revolutionary of the Reign of Terror|ROBESPIERRE|ROLAND;ROUSSEAU;RICHELIEU
+English king known as the Lionheart|RICHARD I|RICHARD II;RICHARD III;ROBERT BRUCE
+Greek city-state famed for its warriors|SPARTA|SYRACUSE;SAMOS;SICYON
+Soviet dictator during World War II|STALIN|SVERDLOV;SUSLOV;STOLYPIN
+Sultan who retook Jerusalem from the Crusaders in 1187|SALADIN|SELIM I;SANJAR;SHIRKUH
+Ottoman sultan called "the Magnificent"|SULEIMAN|SELIM I;SELIM II;SALADIN
+Trade network linking China and the Mediterranean|SILK ROAD|SALT ROAD;SANTA FE TRAIL;SILVER ROUTE
+Battle of 1942-43 that turned the Eastern Front|STALINGRAD|SEVASTOPOL;SMOLENSK;SEELOW HEIGHTS
+City besieged for ten years over Helen|TROY|TYRE;THEBES;TIRYNS
+Boy pharaoh whose tomb was found in 1922|TUTANKHAMUN|THUTMOSE III;TAHARQA;TETI
+Central Asian conqueror also called Tamerlane|TIMUR|TOGHRUL;TOKHTAMYSH;TOLUI
+English royal house of Henry VIII|TUDOR|TRASTAMARA;TOKUGAWA;THURN UND TAXIS
+Admiral Nelson's naval victory of 1805|TRAFALGAR|TSUSHIMA;TENERIFE;TEXEL
+Leader of Yugoslavia after World War II|TITO|TUDJMAN;TODOR ZHIVKOV;TROTSKY
+Superpower dissolved in 1991|USSR|UAR;UNITED PROVINCES;USA
+Sumerian city of the great ziggurat|UR|UMMA;UGARIT;UTICA
+Pope who called the First Crusade|URBAN II|URBAN VI;URBAN VIII;URSINUS
+The North's side in the US Civil War|UNION|UNITED COLONIES;UPPER SOUTH;UTAH TERRITORY
+German submarine of the World Wars|U-BOAT|U-2;UZI;UHLAN
+Seafaring Norse raiders|VIKINGS|VANDALS;VISIGOTHS;VENETI
+British queen who reigned from 1837 to 1901|VICTORIA|VICTOR EMMANUEL;VALDEMAR;VIOLANT
+Palace of Louis XIV near Paris|VERSAILLES|VINCENNES;VAUX-LE-VICOMTE;VILLANDRY
+Portuguese explorer who sailed to India in 1498|VASCO DA GAMA|VESPUCCI;VERRAZZANO;VANCOUVER
+Country at war in Southeast Asia from 1955 to 1975|VIETNAM|VENEZUELA;VANUATU;VIENTIANE
+Longest battle of World War I, fought in 1916|VERDUN|VIMY RIDGE;VITTORIO VENETO;VARDAR
+Battle of 1815 that ended Napoleon's rule|WATERLOO|WAGRAM;WORCESTER;WHITE MOUNTAIN
+Norman duke who conquered England in 1066|WILLIAM|WALLACE;WARWICK;WAT TYLER
+New York financial district of the 1929 crash|WALL STREET|WEST VILLAGE;WASHINGTON SQUARE;WILLIAMSBURG
+Scandal that brought down President Nixon|WATERGATE|WHITEWATER;WIKILEAKS;WHISKEY RING
+Republic that governed Germany from 1919 to 1933|WEIMAR|WESTPHALIA;WITTENBERG;WURTTEMBERG
+Persian king who invaded Greece in 480 BC|XERXES|XENOPHON;XANTHIPPUS;XUANZONG
+Legendary first dynasty of China|XIA|XIN;XIANBEI;XIONGNU
+Chinese city guarded by the Terracotta Army|XI'AN|XIAMEN;XINING;XUZHOU
+Nomads who troubled Han China from the north|XIONGNU|XHOSA;XIA;XIN
+1945 conference of Churchill, Roosevelt and Stalin|YALTA|YOKOHAMA;YEREVAN;YORK
+Siege of 1781 that decided the American Revolution|YORKTOWN|YELLOW TAVERN;YAZOO PASS;YORK
+Mongol dynasty of China|YUAN|YAN;YI;YAMATO
+Belgian town of World War I gas attacks|YPRES|YSER;YVOIR;YPENBURG
+English royal house of the white rose|YORK|YNGLING;YAMATO;YUAN
+Southern African kingdom led by Shaka|ZULU|ZIMBABWE;ZANZIBAR;ZANDE
+Ming admiral of the great treasure fleets|ZHENG HE|ZHU DI;ZHANG QIAN;ZHUGE LIANG
+Battle of 202 BC where Scipio beat Hannibal|ZAMA|ZELA;ZENTA;ZORNDORF
+German airship that bombed Britain in World War I|ZEPPELIN|ZERO;ZIMMERMANN;ZOUAVE
+Stepped temple tower of Mesopotamia|ZIGGURAT|ZAWIYA;ZWINGER;ZENANA`,
 ge:`World's largest river by volume|AMAZON
 Capital of Greece|ATHENS
 Coldest continent|ANTARCTICA
@@ -2034,7 +2036,7 @@ Biblical name for the hill of Jerusalem|ZION`};
 const LET=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],N=LET.length;
 const MIX=['mix','Mixed','Questions from every category'];
 const QB={};
-for(const [id] of CATS){const by=QB[id]={};BANK[id].split('\n').forEach(l=>{const i=l.indexOf('|'),q=l.slice(0,i),a=l.slice(i+1),L=a[0],e=by[L]=by[L]||{q:[],a:[]};e.a.push(a);if(q)e.q.push({L,q,a,k:id})})}
+for(const [id] of CATS){const by=QB[id]={};BANK[id].split('\n').forEach(l=>{const [q,a,f]=l.split('|'),L=a[0],e=by[L]=by[L]||{q:[],a:[]};e.a.push(a);if(q)e.q.push({L,q,a,k:id,f:f?f.split(';'):null})})}
 /* a category can ask a letter when it has a clue for it and four answers to show */
 const catOK=(id,L)=>{const e=QB[id]&&QB[id][L];return !!e&&e.q.length>0&&e.a.length>=4};
 const catId=id=>id==='mix'||CATS.some(c=>c[0]===id)?id:'';
@@ -2050,8 +2052,8 @@ const fmt=n=>(+n||0).toLocaleString('en-US');
 const ord=n=>{n=+n||0;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
 const shuf=a=>{a=a.slice();for(let i=a.length-1;i>0;i--){const j=Math.random()*(i+1)|0;[a[i],a[j]]=[a[j],a[i]]}return a};
 const esc=s=>String(s==null?'':s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-/* the three wrong answers start with the same letter and come from the same category as the right one; Mixed draws the category per letter */
-const pickQ=(L,cat)=>{const ids=(cat&&cat!=='mix'?[cat]:CATS.map(c=>c[0])).filter(id=>catOK(id,L)),e=QB[ids[Math.random()*ids.length|0]][L],q=e.q[Math.random()*e.q.length|0];return{q,o:shuf([q.a,...shuf(e.a.filter(a=>a!==q.a)).slice(0,3)])}};
+/* the three wrong answers start with the same letter as the right one: the question's own three when it has them, otherwise three drawn from the same category; Mixed draws the category per letter */
+const pickQ=(L,cat)=>{const ids=(cat&&cat!=='mix'?[cat]:CATS.map(c=>c[0])).filter(id=>catOK(id,L)),e=QB[ids[Math.random()*ids.length|0]][L],q=e.q[Math.random()*e.q.length|0];return{q,o:shuf([q.a,...(q.f||shuf(e.a.filter(a=>a!==q.a)).slice(0,3))])}};
 
 /* sound & vibration */
 let ac=null;
