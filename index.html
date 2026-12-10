@@ -144,9 +144,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .seg button{min-height:40px;border-radius:99px;background:none;font-weight:700;color:var(--mut)}
 .seg button.on{background:var(--butter);color:var(--ink);box-shadow:inset 0 -3px 0 var(--butter-d)}
 .seg.cat{grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr)}
-.seg.cat button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-width:0}
-.seg.cat button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.seg.cat button svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.seg.cat [data-act=cat]{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-width:0}
+.seg.cat [data-act=cat] span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.seg.cat [data-act=cat] svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
 .two>.seg{grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
 .two>.seg label{padding:0 4px 0 12px}
 .two>.seg.one{grid-template-columns:minmax(0,1fr)}
@@ -321,7 +321,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 25</span></div>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 26</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
