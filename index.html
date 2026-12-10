@@ -96,7 +96,8 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 @keyframes in{from{opacity:0;transform:translateY(8px) scale(.9)}}
 .big{font:400 calc(var(--sz)*.19)/.95 var(--disp);color:var(--orange);text-shadow:var(--olw),0 5px 0 rgba(74,51,36,.2);overflow-wrap:anywhere}
 .mid{font:400 calc(var(--sz)*.1)/1.05 var(--disp);color:var(--ink);overflow-wrap:anywhere}
-.pin{font:400 calc(var(--sz)*.125)/1 var(--disp);letter-spacing:.05em;background:#fff;color:var(--ink);border-radius:18px;padding:8px 14px 7px;margin-top:6px;box-shadow:inset 0 -4px 0 var(--cream-d),var(--sh2);user-select:text;-webkit-user-select:text}
+.pin{font:400 calc(var(--sz)*.1)/1 var(--disp);color:var(--ink);margin-top:7px;white-space:nowrap;user-select:text;-webkit-user-select:text}
+.pin b{display:inline-block;width:.86em;margin:0 1.5px;padding:.24em 0 .2em;border-radius:.3em;background:#fff;box-shadow:inset 0 -3px 0 var(--cream-d),var(--sh2);font-weight:400;text-align:center}
 .chip{margin-top:6px;font-size:13px;font-weight:600;padding:1px 12px;border-radius:99px;background:var(--ink);color:var(--cream);white-space:nowrap;max-width:100%;overflow:hidden;text-overflow:ellipsis}
 @media (max-width:340px){.chip{font-size:11.5px;padding:1px 9px}}
 .q{margin-top:8px;font-size:clamp(14px,calc(var(--sz)*.047),19px);line-height:1.22;font-weight:600;text-wrap:balance}
@@ -188,6 +189,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .opt.right{background:var(--ok);box-shadow:inset 0 -5px 0 var(--ok-d),var(--sh2)}
 .opt.wrong{background:var(--no);box-shadow:inset 0 -5px 0 var(--no-d),var(--sh2)}
 .field{width:100%;min-height:56px;border-radius:99px;border:3px solid #fff;padding:0 22px;font:600 20px "Fredoka",sans-serif;color:var(--ink);background:#fffdf6;box-shadow:var(--sh2);user-select:text;-webkit-user-select:text}
+.pinin{position:relative;display:block}
+.pinin input{position:absolute;inset:0;width:100%;height:100%;margin:0;padding:0;border:0;opacity:0;font-size:20px;caret-color:transparent;-webkit-appearance:none;appearance:none}
+.pinin .cells{display:grid;grid-template-columns:repeat(6,minmax(0,1fr));gap:8px}
+.pinin .cells i{min-height:56px;border-radius:18px;border:3px solid #fff;background:#fffdf6;box-shadow:var(--sh2);display:grid;place-items:center;font:400 28px/1 var(--disp);font-style:normal;color:var(--ink)}
+.pinin .cells i:empty::after{content:"";width:9px;height:9px;border-radius:50%;background:#dccdb3}
+.pinin .cells i.cur{border-color:var(--orange);box-shadow:0 0 0 3px rgba(240,138,46,.28),var(--sh2)}
+@media (max-width:340px){.pinin .cells{gap:5px}.pinin .cells i{font-size:24px;border-radius:15px}}
+@media (max-height:430px){.pinin .cells i{min-height:46px}}
 .field::placeholder{font-weight:500;color:#a8977f;font-size:17px}
 .pasbtn{min-height:54px;border-radius:99px;background:var(--pas);color:var(--ink);box-shadow:inset 0 -5px 0 var(--pas-d),var(--sh2);font:400 22px/1 var(--disp);padding-bottom:5px}
 .pasbtn:active{transform:translateY(2px)}
@@ -290,7 +299,7 @@ button.tile:active{transform:translateY(2px)}
 #app.tight .tb{position:static;order:2;flex:none}
 #app.tight .big{font-size:34px;text-shadow:var(--olw),0 3px 0 rgba(74,51,36,.2)}
 #app.tight .mid{font-size:23px}
-#app.tight .pin{font-size:30px;margin-top:2px;padding:6px 12px 5px}
+#app.tight .pin{font-size:27px;margin-top:3px}
 #app.tight .logo{font-size:32px;transform:none;line-height:1}
 #app.tight .logo br{display:none}
 #app.tight .q{font-size:15px;margin-top:4px}
@@ -321,7 +330,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 28</span></div>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 30</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -447,117 +456,117 @@ button.tile:active{transform:translateY(2px)}
 {
 /* letter|clue|answer. The three wrong options for a clue are other answers from the same letter. */
 /* question bank: one block per category, one "clue|ANSWER" per line. A line with no clue only adds a wrong answer for its letter.
-   A third field, "clue|ANSWER|WRONG;WRONG;WRONG", gives that question its own three wrong answers (History has them);
-   without it the wrong answers are drawn at random from the other answers of the same letter and category. */
+   A third field, "clue|ANSWER|WRONG;WRONG;WRONG", gives that question its own three wrong answers (every question has them);
+   a question without it would get three drawn at random from the other answers of the same letter and category. */
 const CATS=[["gk","General Knowledge","Famous people, inventions, brands and a bit of everything"],["hi","History","Ancient civilisations, empires, wars and turning points"],["ge","Geography","Countries, capitals, rivers, mountains and seas"],["sc","Science & Nature","Space, physics, chemistry, biology and animals"],["la","Literature & Art","Authors, classic novels, poetry, painters and sculpture"],["fi","Film & TV","Films, directors, actors, series and awards"],["mu","Music","Songs, albums, artists, genres and instruments"],["sp","Sports","Football, basketball, tennis, the Olympics and records"],["pc","Games & Pop Culture","Video games, comics, anime, memes and social media"],["fd","Food & Drink","World cuisines, regional dishes, ingredients and drinks"],["my","Mythology & Religion","Greek, Roman, Norse and Turkic myths, and world faiths"]];
 const BANK={
-gk:`First person to walk on the Moon|ARMSTRONG
-Company that makes the iPhone|APPLE
-Online retailer founded by Jeff Bezos|AMAZON
-Greek thinker who tutored Alexander the Great|ARISTOTLE
-Counting frame with sliding beads|ABACUS
-Inventor credited with the first telephone|BELL
-Writing system of raised dots for blind readers|BRAILLE
-Famous nickname of London's great clock bell|BIG BEN
-Digital currency launched in 2009|BITCOIN
-Explorer who reached the Americas in 1492|COLUMBUS
-Polish-born scientist who won two Nobel Prizes|CURIE
-Britain's prime minister for most of World War II|CHURCHILL
-Soft drink first sold in Atlanta in 1886|COCA-COLA
-Naturalist who wrote On the Origin of Species|DARWIN
-Creator of Mickey Mouse|DISNEY
-Explosive invented by Alfred Nobel|DYNAMITE
-A group of twelve|DOZEN
-Physicist famous for E = mc²|EINSTEIN
-Inventor linked to the practical light bulb|EDISON
-Engineer whose iron tower opened in Paris in 1889|EIFFEL
-Currency shared by twenty or so EU countries|EURO
-Car maker who introduced the moving assembly line|FORD
-Scientist who discovered penicillin|FLEMING
-Social network started by Mark Zuckerberg|FACEBOOK
-Viennese founder of psychoanalysis|FREUD
-Italian astronomer tried for backing a Sun-centred system|GALILEO
-Leader of India's non-violent independence movement|GANDHI
-Printer of the first European movable-type Bible|GUTENBERG
-Search engine founded by Larry Page and Sergey Brin|GOOGLE
-Physicist who wrote A Brief History of Time|HAWKING
-Aircraft lifted by spinning rotor blades|HELICOPTER
-Los Angeles district famous for its film studios|HOLLYWOOD
-Ancient Greek called the father of medicine|HIPPOCRATES
-Global network linking billions of computers|INTERNET
-Swedish flat-pack furniture chain|IKEA
-Photo-sharing app bought by Facebook in 2012|INSTAGRAM
-Apple's smartphone, first sold in 2007|IPHONE
-Apple co-founder who wore black turtlenecks|JOBS
-French heroine burned at the stake in 1431|JOAN OF ARC
-Denim trousers popularised by Levi Strauss|JEANS
-Off-road brand born from a World War II army car|JEEP
-Civil rights leader who gave the "I Have a Dream" speech|KING
-US president assassinated in Dallas in 1963|KENNEDY
-Singing along to backing tracks, a Japanese invention|KARAOKE
-Amazon's e-book reader|KINDLE
-Painter of the Mona Lisa|LEONARDO
-US president who issued the Emancipation Proclamation|LINCOLN
-Danish toy made of plastic bricks|LEGO
-Paris museum with a glass pyramid|LOUVRE
-South African leader jailed for 27 years|MANDELA
-Company founded by Bill Gates and Paul Allen|MICROSOFT
-Code of dots and dashes|MORSE
-Fast-food chain with golden arches|MCDONALD'S
-Scientist said to be inspired by a falling apple|NEWTON
-Swede who founded the world's most famous prizes|NOBEL
-French emperor defeated at Waterloo|NAPOLEON
-US space agency|NASA
-Streaming service that began by mailing DVDs|NETFLIX
-First African American president of the USA|OBAMA
-Games revived in Athens in 1896|OLYMPICS
-English university city, rival of Cambridge|OXFORD
-Golden statuette of the Academy Awards|OSCAR
-Spanish co-founder of Cubism|PICASSO
-Antibiotic discovered from mould in 1928|PENICILLIN
-Ancient Greek with a famous triangle theorem|PYTHAGORAS
-Head of the Catholic Church|POPE
-Keyboard layout named after its first six letters|QWERTY
-Contest of general knowledge questions|QUIZ
-Feather once used as a pen|QUILL
-Isolation period to stop a disease spreading|QUARANTINE
-Puzzle cube invented by a Hungarian professor|RUBIK
-Stone that unlocked Egyptian hieroglyphs|ROSETTA
-Aid movement with a red emblem on white|RED CROSS
-Swiss watch brand with a crown logo|ROLEX
-Author of Hamlet and Macbeth|SHAKESPEARE
-First artificial satellite, launched in 1957|SPUTNIK
-Ancient Greek teacher of Plato|SOCRATES
-Korean maker of Galaxy phones|SAMSUNG
-Ship that sank on its maiden voyage in 1912|TITANIC
-Electric car maker led by Elon Musk|TESLA
-Bell's 1876 invention|TELEPHONE
-Short-video app owned by ByteDance|TIKTOK
-Organisation of 193 member states based in New York|UNITED NATIONS
-Ride-hailing app founded in 2009|UBER
-United Nations agency for children|UNICEF
-Folding shield against the rain|UMBRELLA
-Dutch painter of The Starry Night|VAN GOGH
-Injection that trains the immune system|VACCINE
-City-state where the Pope lives|VATICAN
-Italian whose name became the unit of electric potential|VOLTA
-Brothers who flew the first powered aeroplane|WRIGHT
-First president of the United States|WASHINGTON
-Free online encyclopedia anyone can edit|WIKIPEDIA
-Messaging app bought by Facebook in 2014|WHATSAPP
-Image that lets doctors see your bones|X-RAY
-Brand name that became a verb for photocopying|XEROX
-Fear or dislike of foreigners|XENOPHOBIA
-Short written form of Christmas|XMAS
-Video site bought by Google in 2006|YOUTUBE
-Ivy League university in New Haven|YALE
-Toy that spins up and down a string|YO-YO
-Indian discipline of postures and breathing|YOGA
-Founder of Facebook|ZUCKERBERG
-Video-meeting app that boomed in 2020|ZOOM
-Airship named after a German count|ZEPPELIN
-Fastener with interlocking teeth|ZIPPER
-The twelve star signs together|ZODIAC`,
+gk:`First person to walk on the Moon|ARMSTRONG|ALDRIN;ANDERS;ALAN SHEPARD
+Company that makes the iPhone|APPLE|AMAZON;ALPHABET;ASUS
+Online retailer founded by Jeff Bezos|AMAZON|ALIBABA;ALDI;APPLE
+Greek thinker who tutored Alexander the Great|ARISTOTLE|ARCHIMEDES;ANAXAGORAS;ARISTOPHANES
+Counting frame with sliding beads|ABACUS|ASTROLABE;ALMANAC;ANEMOMETER
+Inventor credited with the first telephone|BELL|BABBAGE;BENZ;BAIRD
+Writing system of raised dots for blind readers|BRAILLE|BINARY;BARCODE;BAUDOT
+Famous nickname of London's great clock bell|BIG BEN|BOW BELLS;BUCKINGHAM;BIG APPLE
+Digital currency launched in 2009|BITCOIN|BINANCE;BLOCKCHAIN;BITTORRENT
+Explorer who reached the Americas in 1492|COLUMBUS|COOK;CABOT;CORTES
+Polish-born scientist who won two Nobel Prizes|CURIE|COPERNICUS;CHOPIN;CRICK
+Britain's prime minister for most of World War II|CHURCHILL|CHAMBERLAIN;CALLAGHAN;CAMERON
+Soft drink first sold in Atlanta in 1886|COCA-COLA|CANADA DRY;CRUSH;CLUB SODA
+Naturalist who wrote On the Origin of Species|DARWIN|DAWKINS;DALTON;DESCARTES
+Creator of Mickey Mouse|DISNEY|DREAMWORKS;DR. SEUSS;DALI
+Explosive invented by Alfred Nobel|DYNAMITE|DIESEL;DYNAMO;DRY ICE
+A group of twelve|DOZEN|DECADE;DUET;DECIMAL
+Physicist famous for E = mc²|EINSTEIN|EDISON;EULER;EDDINGTON
+Inventor linked to the practical light bulb|EDISON|EINSTEIN;EASTMAN;ERICSSON
+Engineer whose iron tower opened in Paris in 1889|EIFFEL|EADS;ERICSSON;ESCHER
+Currency shared by twenty or so EU countries|EURO|ESCUDO;ECU;ETHER
+Car maker who introduced the moving assembly line|FORD|FERRARI;FIRESTONE;FRANKLIN
+Scientist who discovered penicillin|FLEMING|FARADAY;FERMI;FLOREY
+Social network started by Mark Zuckerberg|FACEBOOK|FLICKR;FOURSQUARE;FRIENDSTER
+Viennese founder of psychoanalysis|FREUD|FROMM;FRANKL;FOUCAULT
+Italian astronomer tried for backing a Sun-centred system|GALILEO|GAUSS;GALEN;GALVANI
+Leader of India's non-violent independence movement|GANDHI|GORBACHEV;GARIBALDI;GUEVARA
+Printer of the first European movable-type Bible|GUTENBERG|GARAMOND;GOETHE;GALILEO
+Search engine founded by Larry Page and Sergey Brin|GOOGLE|GITHUB;GROUPON;GODADDY
+Physicist who wrote A Brief History of Time|HAWKING|HEISENBERG;HUBBLE;HIGGS
+Aircraft lifted by spinning rotor blades|HELICOPTER|HOVERCRAFT;HANG GLIDER;HOT-AIR BALLOON
+Los Angeles district famous for its film studios|HOLLYWOOD|HARLEM;HAMPTONS;HOUSTON
+Ancient Greek called the father of medicine|HIPPOCRATES|HERODOTUS;HOMER;HERACLITUS
+Global network linking billions of computers|INTERNET|INTRANET;INTEL;INFRARED
+Swedish flat-pack furniture chain|IKEA|INDITEX;IITTALA;ICELAND
+Photo-sharing app bought by Facebook in 2012|INSTAGRAM|IMGUR;ICQ;ITUNES
+Apple's smartphone, first sold in 2007|IPHONE|IPAD;IPOD;IMAC
+Apple co-founder who wore black turtlenecks|JOBS|JONY IVE;JEFF BEZOS;JACK DORSEY
+French heroine burned at the stake in 1431|JOAN OF ARC|JOSEPHINE;JANE GREY;JOAN OF KENT
+Denim trousers popularised by Levi Strauss|JEANS|JERSEY;JODHPURS;JUMPSUIT
+Off-road brand born from a World War II army car|JEEP|JAGUAR;JENSEN;JETTA
+Civil rights leader who gave the "I Have a Dream" speech|KING|KENNEDY;KISSINGER;KAEPERNICK
+US president assassinated in Dallas in 1963|KENNEDY|KING;KHRUSHCHEV;KISSINGER
+Singing along to backing tracks, a Japanese invention|KARAOKE|KABUKI;KENDO;KOTO
+Amazon's e-book reader|KINDLE|KOBO;KEURIG;KODAK
+Painter of the Mona Lisa|LEONARDO|LIPPI;LORENZETTI;LAUTREC
+US president who issued the Emancipation Proclamation|LINCOLN|LYNDON JOHNSON;LEE;LAFAYETTE
+Danish toy made of plastic bricks|LEGO|LINCOLN LOGS;LITE-BRITE;LEAPFROG
+Paris museum with a glass pyramid|LOUVRE|LUXEMBOURG PALACE;LIDO;LA DEFENSE
+South African leader jailed for 27 years|MANDELA|MUGABE;MBEKI;MACHEL
+Company founded by Bill Gates and Paul Allen|MICROSOFT|MOTOROLA;MOZILLA;MCAFEE
+Code of dots and dashes|MORSE|MARCONI;MODEM;MIDI
+Fast-food chain with golden arches|MCDONALD'S|MOS BURGER;MARS;MCCAIN
+Scientist said to be inspired by a falling apple|NEWTON|NOBEL;NIETZSCHE;NAPIER
+Swede who founded the world's most famous prizes|NOBEL|NEWTON;NANSEN;NIELS BOHR
+French emperor defeated at Waterloo|NAPOLEON|NELSON;NEY;NERO
+US space agency|NASA|NOAA;NATO;NSA
+Streaming service that began by mailing DVDs|NETFLIX|NAPSTER;NOW TV;NINTENDO
+First African American president of the USA|OBAMA|OPRAH;OCASIO-CORTEZ;ORTEGA
+Games revived in Athens in 1896|OLYMPICS|OKTOBERFEST;OSCARS;OPEN
+English university city, rival of Cambridge|OXFORD|OSLO;ORLEANS;OTTAWA
+Golden statuette of the Academy Awards|OSCAR|OLIVIER;OBIE;ORANGE PRIZE
+Spanish co-founder of Cubism|PICASSO|PISSARRO;POLLOCK;PIRANESI
+Antibiotic discovered from mould in 1928|PENICILLIN|PARACETAMOL;PROZAC;POLIO VACCINE
+Ancient Greek with a famous triangle theorem|PYTHAGORAS|PLATO;PTOLEMY;PLUTARCH
+Head of the Catholic Church|POPE|PATRIARCH;PRIMATE;PRELATE
+Keyboard layout named after its first six letters|QWERTY|QUARTO;QUORUM;QUERY
+Contest of general knowledge questions|QUIZ|QUEST;QUORUM;QUARREL
+Feather once used as a pen|QUILL|QUIVER;QUARTO;QUARTZ
+Isolation period to stop a disease spreading|QUARANTINE|QUORUM;QUININE;QUOTA
+Puzzle cube invented by a Hungarian professor|RUBIK|RORSCHACH;ROENTGEN;RICHTER
+Stone that unlocked Egyptian hieroglyphs|ROSETTA|RUNESTONE;ROSEWOOD;RUBICON
+Aid movement with a red emblem on white|RED CROSS|ROTARY;RED ARMY;RSPCA
+Swiss watch brand with a crown logo|ROLEX|RADO;RAYMOND WEIL;RICOH
+Author of Hamlet and Macbeth|SHAKESPEARE|SHELLEY;SWIFT;SOPHOCLES
+First artificial satellite, launched in 1957|SPUTNIK|SOYUZ;SKYLAB;SALYUT
+Ancient Greek teacher of Plato|SOCRATES|SOPHOCLES;SOLON;SENECA
+Korean maker of Galaxy phones|SAMSUNG|SONY;SHARP;SK HYNIX
+Ship that sank on its maiden voyage in 1912|TITANIC|TIRPITZ;TERRA NOVA;THRESHER
+Electric car maker led by Elon Musk|TESLA|TOYOTA;TATA;TRIUMPH
+Bell's 1876 invention|TELEPHONE|TELEGRAPH;TELEVISION;TYPEWRITER
+Short-video app owned by ByteDance|TIKTOK|TINDER;TUMBLR;TWITCH
+Organisation of 193 member states based in New York|UNITED NATIONS|UNESCO;UEFA;UNITED WAY
+Ride-hailing app founded in 2009|UBER|UPWORK;UDEMY;UPS
+United Nations agency for children|UNICEF|UNESCO;UNHCR;UNCTAD
+Folding shield against the rain|UMBRELLA|UMBRA;ULSTER;UGGS
+Dutch painter of The Starry Night|VAN GOGH|VERMEER;VELAZQUEZ;VAN DYCK
+Injection that trains the immune system|VACCINE|VITAMIN;VENTILATOR;VALIUM
+City-state where the Pope lives|VATICAN|VENICE;VADUZ;VALLETTA
+Italian whose name became the unit of electric potential|VOLTA|VESPUCCI;VIVALDI;VERDI
+Brothers who flew the first powered aeroplane|WRIGHT|WARNER;WINKLEVOSS;WACHOWSKI
+First president of the United States|WASHINGTON|WILSON;WEBSTER;WAYNE
+Free online encyclopedia anyone can edit|WIKIPEDIA|WIKILEAKS;WORDPRESS;WEBMD
+Messaging app bought by Facebook in 2014|WHATSAPP|WECHAT;WAZE;WORDLE
+Image that lets doctors see your bones|X-RAY|XEROX;XENON LAMP;X-ACTO
+Brand name that became a verb for photocopying|XEROX|XBOX;XIAOMI;XFINITY
+Fear or dislike of foreigners|XENOPHOBIA|XENOPHILIA;XYLOPHOBIA;XENOGAMY
+Short written form of Christmas|XMAS|XOXO;XL;XING
+Video site bought by Google in 2006|YOUTUBE|YAHOO;YELP;YANDEX
+Ivy League university in New Haven|YALE|YORK;YESHIVA;YONSEI
+Toy that spins up and down a string|YO-YO|YAHTZEE;YARN;YACHT
+Indian discipline of postures and breathing|YOGA|YANTRA;YOGURT;YODEL
+Founder of Facebook|ZUCKERBERG|ZELENSKY;ZIDANE;ZAMENHOF
+Video-meeting app that boomed in 2020|ZOOM|ZELLE;ZENDESK;ZILLOW
+Airship named after a German count|ZEPPELIN|ZAMBONI;ZODIAC;ZERO
+Fastener with interlocking teeth|ZIPPER|ZIPLOC;ZIPLINE;ZIGZAG
+The twelve star signs together|ZODIAC|ZENITH;ZEPHYR;ZEITGEIST`,
 hi:`Macedonian king who conquered the Persian Empire|ALEXANDER|ATTILA;AUGUSTUS;ALARIC
 First Roman emperor|AUGUSTUS|AURELIAN;ANTONINUS PIUS;ARCADIUS
 Founder of modern Turkey|ATATURK|ABDULHAMID;ALPARSLAN;ABDULMECID
@@ -686,1354 +695,1354 @@ Ming admiral of the great treasure fleets|ZHENG HE|ZHU DI;ZHANG QIAN;ZHUGE LIANG
 Battle of 202 BC where Scipio beat Hannibal|ZAMA|ZELA;ZENTA;ZORNDORF
 German airship that bombed Britain in World War I|ZEPPELIN|ZERO;ZIMMERMANN;ZOUAVE
 Stepped temple tower of Mesopotamia|ZIGGURAT|ZAWIYA;ZWINGER;ZENANA`,
-ge:`World's largest river by volume|AMAZON
-Capital of Greece|ATHENS
-Coldest continent|ANTARCTICA
-Mountain range with Mont Blanc|ALPS
-Longest mountain range in South America|ANDES
-Country whose capital is Buenos Aires|ARGENTINA
-Largest country in South America|BRAZIL
-Capital of Germany|BERLIN
-Capital of Thailand|BANGKOK
-Sea north of Turkey|BLACK SEA
-Capital of Hungary|BUDAPEST
-Second-largest country by area|CANADA
-Capital of Egypt|CAIRO
-Long, thin country on South America's Pacific coast|CHILE
-Largest island in the Caribbean|CUBA
-World's largest inland body of water|CASPIAN SEA
-River flowing through Vienna and Budapest|DANUBE
-Capital of Ireland|DUBLIN
-Salt lake at the lowest point on land|DEAD SEA
-Country whose capital is Copenhagen|DENMARK
-Emirate with the Burj Khalifa|DUBAI
-Imaginary line at 0° latitude|EQUATOR
-Highest peak on Earth|EVEREST
-Country of the Nile delta|EGYPT
-Sicily's active volcano|ETNA
-African country whose capital is Addis Ababa|ETHIOPIA
-River of Mesopotamia paired with the Tigris|EUPHRATES
-Country whose capital is Helsinki|FINLAND
-Japan's highest mountain|FUJI
-Narrow sea inlet carved by a glacier|FJORD
-Pacific island nation whose capital is Suva|FIJI
-US state of the Everglades|FLORIDA
-World's largest island|GREENLAND
-River sacred to Hindus|GANGES
-Desert of Mongolia and northern China|GOBI
-Rock at the entrance to the Mediterranean|GIBRALTAR
-Country whose capital is Accra|GHANA
-Mountain range with the world's highest peaks|HIMALAYAS
-Capital of Cuba|HAVANA
-Capital of Finland|HELSINKI
-US island state in the Pacific|HAWAII
-Capital of Vietnam|HANOI
-Country shaped like a boot|ITALY
-Country of the Taj Mahal|INDIA
-Island of volcanoes whose capital is Reykjavik|ICELAND
-World's largest archipelago nation|INDONESIA
-City split between Europe and Asia|ISTANBUL
-Land of the rising sun|JAPAN
-Capital of Indonesia|JAKARTA
-Caribbean island whose capital is Kingston|JAMAICA
-Country whose capital is Amman|JORDAN
-Largest city in South Africa|JOHANNESBURG
-Africa's highest mountain|KILIMANJARO
-Country whose capital is Nairobi|KENYA
-Capital of Nepal|KATHMANDU
-Capital of Ukraine|KYIV
-Capital of Malaysia|KUALA LUMPUR
-Desert of Botswana and Namibia|KALAHARI
-Capital of Peru|LIMA
-Capital of Portugal|LISBON
-Capital city on the River Thames|LONDON
-Lines measuring distance east or west|LONGITUDE
-Lines measuring distance north or south|LATITUDE
-North African country whose capital is Tripoli|LIBYA
-River that flows past New Orleans|MISSISSIPPI
-Island of the lemurs|MADAGASCAR
-Capital of Spain|MADRID
-Sea between Europe and Africa|MEDITERRANEAN
-Country whose capital is Rabat|MOROCCO
-Capital of Russia|MOSCOW
-River that flows north through Egypt|NILE
-Country of fjords whose capital is Oslo|NORWAY
-Himalayan country whose capital is Kathmandu|NEPAL
-Most populous country in Africa|NIGERIA
-Capital of Kenya|NAIROBI
-Falls on the border of the USA and Canada|NIAGARA
-Capital of Norway|OSLO
-Capital of Canada|OTTAWA
-Fertile spot in a desert|OASIS
-Country whose capital is Muscat|OMAN
-Region of Australia and the Pacific islands|OCEANIA
-Largest ocean|PACIFIC
-Capital of France|PARIS
-Canal linking the Atlantic to the largest ocean|PANAMA
-Country of Machu Picchu|PERU
-Mountains between France and Spain|PYRENEES
-Capital of the Czech Republic|PRAGUE
-Gulf state whose capital is Doha|QATAR
-Capital of Ecuador|QUITO
-French-speaking province of Canada|QUEBEC
-Australian state of the Great Barrier Reef|QUEENSLAND
-World's largest country|RUSSIA
-City of the Colosseum|ROME
-River flowing past Cologne to the North Sea|RHINE
-Brazilian city of Sugarloaf Mountain|RIO DE JANEIRO
-Mountain range from Canada to New Mexico|ROCKIES
-Sea between Africa and Arabia|RED SEA
-Largest hot desert|SAHARA
-Canal linking the Mediterranean to the Red Sea|SUEZ
-Russia's vast frozen east|SIBERIA
-City-state at the tip of the Malay Peninsula|SINGAPORE
-River through Paris|SEINE
-Capital of South Korea|SEOUL
-Capital of Japan|TOKYO
-River through London|THAMES
-Island state south of mainland Australia|TASMANIA
-High plateau called the roof of the world|TIBET
-Country whose capital is Ankara|TURKEY
-Twin river of the Euphrates|TIGRIS
-Mountains dividing Europe from Asia|URALS
-Country whose capital is Montevideo|URUGUAY
-Australia's giant red rock|ULURU
-East African country whose capital is Kampala|UGANDA
-Country whose capital is Kyiv|UKRAINE
-City of canals and gondolas|VENICE
-Volcano that looms over Naples|VESUVIUS
-Capital of Austria|VIENNA
-Africa's largest lake|VICTORIA
-Country of Angel Falls|VENEZUELA
-Europe's longest river|VOLGA
-Capital of Poland|WARSAW
-Capital of New Zealand|WELLINGTON
-Capital of the United States|WASHINGTON
-UK country whose capital is Cardiff|WALES
-Capital of Namibia|WINDHOEK
-Chinese city of the Terracotta Army|XI'AN
-China's vast north-western region|XINJIANG
-Chinese port city facing Taiwan|XIAMEN
-Brazilian tributary of the Amazon|XINGU
-China's longest river|YANGTZE
-Arabian country whose capital is Sanaa|YEMEN
-First national park of the USA|YELLOWSTONE
-Canadian territory of the Klondike gold rush|YUKON
-Mexican peninsula of Cancun|YUCATAN
-Country whose capital is Lusaka|ZAMBIA
-Capital of Croatia|ZAGREB
-Largest city in Switzerland|ZURICH
-River that plunges over Victoria Falls|ZAMBEZI
-Spice island off the coast of Tanzania|ZANZIBAR
-Country whose capital is Harare|ZIMBABWE`,
-sc:`Smallest unit of a chemical element|ATOM
-Nearest large galaxy to the Milky Way|ANDROMEDA
-Rocky body orbiting between Mars and Jupiter|ASTEROID
-Animal that lives both in water and on land|AMPHIBIAN
-Noble gas making up about 1% of the air|ARGON
-Region of space that light cannot escape|BLACK HOLE
-Study of living things|BIOLOGY
-Single-celled microbes without a nucleus|BACTERIA
-Largest animal that has ever lived|BLUE WHALE
-Science of plants|BOTANY
-Element at the heart of all known life, symbol C|CARBON
-Green pigment of plants|CHLOROPHYLL
-Icy body with a glowing tail|COMET
-Basic unit of life|CELL
-Fastest land animal|CHEETAH
-Lizard that changes colour|CHAMELEON
-Molecule that carries the genetic code|DNA
-Extinct reptile of the Mesozoic era|DINOSAUR
-Hardest natural substance|DIAMOND
-Sea mammal that finds its way by echolocation|DOLPHIN
-Mass per unit of volume|DENSITY
-Negatively charged particle|ELECTRON
-Darwin's theory of how species change|EVOLUTION
-The Moon hiding the Sun|ECLIPSE
-Largest land animal|ELEPHANT
-Community of living things and their surroundings|ECOSYSTEM
-Protein that speeds up chemical reactions|ENZYME
-Remains of ancient life preserved in rock|FOSSIL
-Force that resists sliding|FRICTION
-Kingdom of mushrooms and moulds|FUNGI
-Splitting of an atomic nucleus|FISSION
-Pink wading bird|FLAMINGO
-Force that pulls objects toward the Earth|GRAVITY
-System of billions of stars|GALAXY
-Unit of heredity|GENE
-Tallest land animal|GIRAFFE
-Slow-moving river of ice|GLACIER
-Precious metal with the symbol Au|GOLD
-Lightest element|HYDROGEN
-Gas that lifts party balloons|HELIUM
-Space telescope launched in 1990|HUBBLE
-Winter sleep of some animals|HIBERNATION
-Animal that eats only plants|HERBIVORE
-Atom or molecule with an electric charge|ION
-Metal with the symbol Fe|IRON
-Six-legged animal|INSECT
-Rock formed from cooled magma|IGNEOUS
-Light just beyond red in the spectrum|INFRARED
-Largest planet|JUPITER
-Unit of energy|JOULE
-Sea creature with a bell and stinging tentacles|JELLYFISH
-Dinosaur period between the Triassic and the Cretaceous|JURASSIC
-Spotted big cat of the Americas|JAGUAR
-Scale of absolute temperature|KELVIN
-Organ that filters the blood|KIDNEY
-Hopping marsupial of Australia|KANGAROO
-Tree-dwelling marsupial that eats eucalyptus|KOALA
-Astronomer of the laws of planetary motion|KEPLER
-Device that emits a narrow beam of coherent light|LASER
-Organs you breathe with|LUNGS
-Molten rock on the surface|LAVA
-Swede called the father of modern taxonomy|LINNAEUS
-Electric flash in a storm|LIGHTNING
-Lightest metal, used in phone batteries|LITHIUM
-The Red Planet|MARS
-Planet closest to the Sun|MERCURY
-Animal that feeds its young with milk|MAMMAL
-Powerhouse of the cell|MITOCHONDRIA
-Our home galaxy|MILKY WAY
-Monk who founded genetics with pea plants|MENDEL
-Most abundant gas in the air|NITROGEN
-Particle with no charge in the nucleus|NEUTRON
-Nerve cell|NEURON
-Farthest planet from the Sun|NEPTUNE
-Cloud of gas and dust in space|NEBULA
-Centre of an atom|NUCLEUS
-Gas we need to breathe|OXYGEN
-Path of a planet around the Sun|ORBIT
-Eight-armed sea animal|OCTOPUS
-Layer that shields the Earth from ultraviolet light|OZONE
-Animal that eats both plants and meat|OMNIVORE
-Largest living bird|OSTRICH
-How plants make food from sunlight|PHOTOSYNTHESIS
-Positively charged particle|PROTON
-Dwarf planet demoted in 2006|PLUTO
-Flightless bird of Antarctica|PENGUIN
-Particle of light|PHOTON
-Chart that arranges all the chemical elements|PERIODIC TABLE
-Particle that makes up protons and neutrons|QUARK
-Common mineral made of silicon dioxide|QUARTZ
-Extremely bright core of a distant galaxy|QUASAR
-Smallest discrete packet of energy|QUANTUM
-Einstein's theory of space and time|RELATIVITY
-Arc of colours after rain|RAINBOW
-Cold-blooded animal with scales|REPTILE
-Emission of particles from unstable nuclei|RADIOACTIVITY
-Scale once used to rate earthquakes|RICHTER
-Molecule that carries the message of DNA|RNA
-Planet with the brightest rings|SATURN
-Star at the centre of our system|SUN
-Bony framework of the body|SKELETON
-Exploding star|SUPERNOVA
-Brightest star in the night sky|SIRIUS
-Fish with a skeleton of cartilage|SHARK
-Instrument for viewing distant stars|TELESCOPE
-Giant wave caused by an undersea earthquake|TSUNAMI
-The "tyrant lizard king"|TYRANNOSAURUS
-Measure of how hot something is|TEMPERATURE
-Largest moon of Saturn|TITAN
-Study of the Earth's moving plates|TECTONICS
-Everything that exists|UNIVERSE
-Planet tilted on its side|URANUS
-Radioactive metal used as nuclear fuel|URANIUM
-Light just beyond violet|ULTRAVIOLET
-Sound too high for humans to hear|ULTRASOUND
-Second planet from the Sun|VENUS
-Mountain that erupts|VOLCANO
-Tiny infectious agent that needs a host cell|VIRUS
-Space with no matter in it|VACUUM
-Animal with a backbone|VERTEBRATE
-Speed in a given direction|VELOCITY
-Unit of power|WATT
-The compound H2O|WATER
-Largest fish in the sea|WHALE SHARK
-Distance between two peaks of a wave|WAVELENGTH
-Co-discoverer of the double helix with Crick|WATSON
-Wild ancestor of the dog|WOLF
-Noble gas with the symbol Xe|XENON
-Radiation discovered by Roentgen in 1895|X-RAY
-Plant tissue that carries water upward|XYLEM
-Women have two of these, men have one|X CHROMOSOME
-Fungus that makes bread rise|YEAST
-Time the Earth takes to orbit the Sun|YEAR
-Long-haired ox of the Himalayas|YAK
-Yellow food store of an egg|YOLK
-Striped African relative of the horse|ZEBRA
-Study of animals|ZOOLOGY
-Metal with the symbol Zn|ZINC
-Point in the sky directly overhead|ZENITH
-Fertilised egg cell|ZYGOTE`,
-la:`Author of Pride and Prejudice|AUSTEN
-Tolstoy heroine who falls for Count Vronsky|ANNA KARENINA
-Author of Murder on the Orient Express|AGATHA CHRISTIE
-Girl who follows a white rabbit to Wonderland|ALICE
-Virgil's epic of a Trojan hero|AENEID
-Sisters who wrote Jane Eyre and Wuthering Heights|BRONTE
-Painter of The Birth of Venus|BOTTICELLI
-Ornate art style of 17th-century Europe|BAROQUE
-Old English epic about a monster-slayer|BEOWULF
-French poet of Les Fleurs du mal|BAUDELAIRE
-Anonymous British street artist|BANKSY
-Author of Don Quixote|CERVANTES
-Art movement of Picasso and Braque|CUBISM
-Author of The Canterbury Tales|CHAUCER
-Italian painter famed for dramatic light and shadow|CARAVAGGIO
-Russian playwright of The Cherry Orchard|CHEKHOV
-Painter of Mont Sainte-Victoire|CEZANNE
-Author of Oliver Twist|DICKENS
-Poet of The Divine Comedy|DANTE
-Author of Crime and Punishment|DOSTOEVSKY
-Surrealist painter of melting clocks|DALI
-Michelangelo's marble statue of a biblical hero|DAVID
-Bram Stoker's vampire count|DRACULA
-Poet of The Waste Land|ELIOT
-Jane Austen's matchmaking heroine|EMMA
-Long poem of heroic deeds|EPIC
-Art movement linked to Munch's The Scream|EXPRESSIONISM
-Greek tragedian who wrote Medea|EURIPIDES
-Mary Shelley's novel of a scientist and his creature|FRANKENSTEIN
-Author of The Great Gatsby|FITZGERALD
-Goethe's scholar who sells his soul|FAUST
-Author of Madame Bovary|FLAUBERT
-Wall painting done on wet plaster|FRESCO
-Mexican painter famous for her self-portraits|FRIDA KAHLO
-German author of Faust|GOETHE
-Picasso's painting of a bombed Basque town|GUERNICA
-Fitzgerald's mysterious millionaire|GATSBY
-Swift's traveller to Lilliput|GULLIVER
-Cathedral style of pointed arches|GOTHIC
-Spanish painter of The Third of May 1808|GOYA
-Shakespeare's prince of Denmark|HAMLET
-Greek poet of the Iliad|HOMER
-Author of The Old Man and the Sea|HEMINGWAY
-French author of Les Misérables|HUGO
-Japanese poem of three short lines|HAIKU
-Tolkien's small hero who finds a ring|HOBBIT
-Homer's epic of the Trojan War|ILIAD
-Art movement named after a Monet sunrise|IMPRESSIONISM
-Norwegian playwright of A Doll's House|IBSEN
-Dante's journey through Hell|INFERNO
-Walter Scott's novel of a Saxon knight|IVANHOE
-Irish author of Ulysses|JOYCE
-Charlotte Brontë's governess heroine|JANE EYRE
-Shakespeare's heroine of Verona|JULIET
-Stevenson's doctor with a dark other self|JEKYLL
-Kipling's tales of Mowgli|JUNGLE BOOK
-Author of The Metamorphosis|KAFKA
-Painter of The Kiss|KLIMT
-English poet of Ode to a Nightingale|KEATS
-British author who created Mowgli|KIPLING
-American master of horror, author of It|KING
-Pioneer of abstract art born in Moscow|KANDINSKY
-Leonardo's mural of Jesus and the apostles at table|LAST SUPPER
-Shakespeare's king with three daughters|LEAR
-Nabokov's controversial novel of 1955|LOLITA
-American author of White Fang|LONDON
-Hugo's novel of Jean Valjean|LES MISERABLES
-Leonardo's smiling portrait|MONA LISA
-Painter of the Sistine Chapel ceiling|MICHELANGELO
-Impressionist painter of water lilies|MONET
-Melville's novel of the white whale|MOBY DICK
-Shakespeare's Scottish tragedy|MACBETH
-Colombian author of One Hundred Years of Solitude|MARQUEZ
-Norwegian painter of The Scream|MUNCH
-Chilean poet who won the Nobel Prize in 1971|NERUDA
-Russian-born author of Lolita|NABOKOV
-C. S. Lewis's land beyond the wardrobe|NARNIA
-Jules Verne's captain of the Nautilus|NEMO
-German philosopher of Thus Spoke Zarathustra|NIETZSCHE
-Homer's epic of a long voyage home|ODYSSEY
-Author of Animal Farm|ORWELL
-Shakespeare's jealous Moor of Venice|OTHELLO
-Dickens orphan who asks for more|OLIVER TWIST
-Greek king who unknowingly marries his mother|OEDIPUS
-Roman poet of the Metamorphoses|OVID
-Painter of Guernica|PICASSO
-Author of The Raven|POE
-French author of In Search of Lost Time|PROUST
-Russian poet of Eugene Onegin|PUSHKIN
-J. M. Barrie's boy who never grows up|PETER PAN
-Art style of Warhol's soup cans|POP ART
-American painter of dripped canvases|POLLOCK
-Cervantes's knight who tilts at windmills|QUIXOTE
-Hugo's bell-ringer of Notre-Dame|QUASIMODO
-Tattooed harpooner of the Pequod|QUEEQUEG
-Stanza of four lines|QUATRAIN
-Dutch painter of The Night Watch|REMBRANDT
-Shakespeare's young lover of Verona|ROMEO
-Sculptor of The Thinker|RODIN
-Painter of The School of Athens|RAPHAEL
-Author of the Harry Potter books|ROWLING
-Defoe's castaway|ROBINSON CRUSOE
-Painter of Dance at Le Moulin de la Galette|RENOIR
-Author of Romeo and Juliet|SHAKESPEARE
-Vatican chapel painted by Michelangelo|SISTINE
-Art movement of dreams led by André Breton|SURREALISM
-Poem of fourteen lines|SONNET
-Author of The Grapes of Wrath|STEINBECK
-Conan Doyle's detective|SHERLOCK HOLMES
-Van Gogh's swirling sky over Saint-Rémy|STARRY NIGHT
-Author of War and Peace|TOLSTOY
-Author of The Lord of the Rings|TOLKIEN
-Creator of Tom Sawyer|TWAIN
-English painter of The Fighting Temeraire|TURNER
-Venetian painter of the Venus of Urbino|TITIAN
-Rodin's seated bronze figure|THINKER
-Joyce's novel set on a single day in Dublin|ULYSSES
-Thomas More's ideal island|UTOPIA
-Title character of Stowe's anti-slavery novel|UNCLE TOM
-Florence gallery of Renaissance art|UFFIZI
-Painter of Sunflowers|VAN GOGH
-Author of Twenty Thousand Leagues Under the Sea|VERNE
-Roman poet of the Aeneid|VIRGIL
-Dutch painter of Girl with a Pearl Earring|VERMEER
-Spanish painter of Las Meninas|VELAZQUEZ
-French author of Candide|VOLTAIRE
-Armless ancient statue in the Louvre|VENUS DE MILO
-Author of The Picture of Dorian Gray|WILDE
-Author of Mrs Dalloway|WOOLF
-Pop artist of the Campbell's soup cans|WARHOL
-American poet of Leaves of Grass|WHITMAN
-Tolstoy's epic of Napoleon's invasion of Russia|WAR AND PEACE
-English Romantic poet of the Lake District|WORDSWORTH
-Kubla Khan's pleasure-dome city in Coleridge's poem|XANADU
-Greek soldier and author of the Anabasis|XENOPHON
+ge:`World's largest river by volume|AMAZON|AMUR;ARKANSAS;ARNO
+Capital of Greece|ATHENS|ANKARA;AMMAN;ALGIERS
+Coldest continent|ANTARCTICA|ASIA;AFRICA;AUSTRALIA
+Mountain range with Mont Blanc|ALPS|ANDES;APENNINES;ATLAS
+Longest mountain range in South America|ANDES|ALPS;APPALACHIANS;ALTAI
+Country whose capital is Buenos Aires|ARGENTINA|ANGOLA;ALGERIA;AUSTRIA
+Largest country in South America|BRAZIL|BOLIVIA;BELIZE;BARBADOS
+Capital of Germany|BERLIN|BONN;BERN;BRUSSELS
+Capital of Thailand|BANGKOK|BEIJING;BAKU;BEIRUT
+Sea north of Turkey|BLACK SEA|BALTIC SEA;BARENTS SEA;BERING SEA
+Capital of Hungary|BUDAPEST|BUCHAREST;BRATISLAVA;BELGRADE
+Second-largest country by area|CANADA|CHINA;CHILE;CHAD
+Capital of Egypt|CAIRO|CASABLANCA;CARACAS;CANBERRA
+Long, thin country on South America's Pacific coast|CHILE|COLOMBIA;CUBA;COSTA RICA
+Largest island in the Caribbean|CUBA|CURACAO;CAYMAN;CYPRUS
+World's largest inland body of water|CASPIAN SEA|CORAL SEA;CELTIC SEA;CHESAPEAKE BAY
+River flowing through Vienna and Budapest|DANUBE|DNIEPER;DON;DRAVA
+Capital of Ireland|DUBLIN|DOHA;DAKAR;DHAKA
+Salt lake at the lowest point on land|DEAD SEA|DEATH VALLEY;DAL LAKE;DONGTING
+Country whose capital is Copenhagen|DENMARK|DJIBOUTI;DOMINICA;DR CONGO
+Emirate with the Burj Khalifa|DUBAI|DOHA;DAMMAM;DELHI
+Imaginary line at 0° latitude|EQUATOR|ECLIPTIC;EQUINOX;EURASIA
+Highest peak on Earth|EVEREST|ELBRUS;EIGER;ETNA
+Country of the Nile delta|EGYPT|ETHIOPIA;ERITREA;ECUADOR
+Sicily's active volcano|ETNA|EREBUS;ELBRUS;EYJAFJALLAJOKULL
+African country whose capital is Addis Ababa|ETHIOPIA|ERITREA;ESWATINI;EGYPT
+River of Mesopotamia paired with the Tigris|EUPHRATES|ELBE;EBRO;EUROTAS
+Country whose capital is Helsinki|FINLAND|FRANCE;FIJI;FAROE ISLANDS
+Japan's highest mountain|FUJI|FANSIPAN;FITZ ROY;FAIRWEATHER
+Narrow sea inlet carved by a glacier|FJORD|FIRTH;FEN;FLOODPLAIN
+Pacific island nation whose capital is Suva|FIJI|FRENCH POLYNESIA;FAROE ISLANDS;FUTUNA
+US state of the Everglades|FLORIDA|FRESNO;FAIRBANKS;FARGO
+World's largest island|GREENLAND|GREAT BRITAIN;GUAM;GRENADA
+River sacred to Hindus|GANGES|GODAVARI;GANDAK;GARONNE
+Desert of Mongolia and northern China|GOBI|GIBSON;GREAT VICTORIA;GREAT BASIN
+Rock at the entrance to the Mediterranean|GIBRALTAR|GALATA;GOZO;GOLAN
+Country whose capital is Accra|GHANA|GAMBIA;GABON;GUINEA
+Mountain range with the world's highest peaks|HIMALAYAS|HINDU KUSH;HARZ;HIGH TATRAS
+Capital of Cuba|HAVANA|HANOI;HARARE;HONIARA
+Capital of Finland|HELSINKI|HAMBURG;HAGUE;HANOVER
+US island state in the Pacific|HAWAII|HOKKAIDO;HAITI;HISPANIOLA
+Capital of Vietnam|HANOI|HUE;HO CHI MINH CITY;HAIPHONG
+Country shaped like a boot|ITALY|INDIA;IRELAND;ISRAEL
+Country of the Taj Mahal|INDIA|IRAN;IRAQ;INDONESIA
+Island of volcanoes whose capital is Reykjavik|ICELAND|IRELAND;ISLE OF MAN;IBIZA
+World's largest archipelago nation|INDONESIA|INDIA;IRELAND;ICELAND
+City split between Europe and Asia|ISTANBUL|IZMIR;ISFAHAN;ISLAMABAD
+Land of the rising sun|JAPAN|JAVA;JORDAN;JAMAICA
+Capital of Indonesia|JAKARTA|JAIPUR;JEDDAH;JUBA
+Caribbean island whose capital is Kingston|JAMAICA|JERSEY;JAVA;JAPAN
+Country whose capital is Amman|JORDAN|JAMAICA;JAPAN;JERSEY
+Largest city in South Africa|JOHANNESBURG|JUBA;JINJA;JOS
+Africa's highest mountain|KILIMANJARO|K2;KOSCIUSZKO;KARISIMBI
+Country whose capital is Nairobi|KENYA|KUWAIT;KIRIBATI;KOSOVO
+Capital of Nepal|KATHMANDU|KABUL;KARACHI;KOLKATA
+Capital of Ukraine|KYIV|KRAKOW;KAUNAS;KAZAN
+Capital of Malaysia|KUALA LUMPUR|KUCHING;KOTA KINABALU;KARACHI
+Desert of Botswana and Namibia|KALAHARI|KARAKUM;KAROO;KYZYLKUM
+Capital of Peru|LIMA|LA PAZ;LISBON;LUANDA
+Capital of Portugal|LISBON|LIMA;LUXEMBOURG;LJUBLJANA
+Capital city on the River Thames|LONDON|LIVERPOOL;LEEDS;LISBON
+Lines measuring distance east or west|LONGITUDE|LATITUDE;LEY LINES;LANDMARKS
+Lines measuring distance north or south|LATITUDE|LONGITUDE;LEY LINES;LANDMARKS
+North African country whose capital is Tripoli|LIBYA|LEBANON;LIBERIA;LESOTHO
+River that flows past New Orleans|MISSISSIPPI|MISSOURI;MACKENZIE;MOHAWK
+Island of the lemurs|MADAGASCAR|MAURITIUS;MALDIVES;MAYOTTE
+Capital of Spain|MADRID|MALAGA;MILAN;MONACO
+Sea between Europe and Africa|MEDITERRANEAN|MARMARA;MOLUCCA SEA;MOZAMBIQUE CHANNEL
+Country whose capital is Rabat|MOROCCO|MAURITANIA;MALI;MALTA
+Capital of Russia|MOSCOW|MINSK;MURMANSK;MUNICH
+River that flows north through Egypt|NILE|NIGER;NEVA;NECKAR
+Country of fjords whose capital is Oslo|NORWAY|NETHERLANDS;NEW ZEALAND;NAMIBIA
+Himalayan country whose capital is Kathmandu|NEPAL|NIGER;NAURU;NICARAGUA
+Most populous country in Africa|NIGERIA|NIGER;NAMIBIA;NATAL
+Capital of Kenya|NAIROBI|NIAMEY;N'DJAMENA;NOUAKCHOTT
+Falls on the border of the USA and Canada|NIAGARA|NIPISSING;NEVADA FALLS;NIOBRARA
+Capital of Norway|OSLO|OTTAWA;ODENSE;OULU
+Capital of Canada|OTTAWA|OSLO;ONTARIO;OSHAWA
+Fertile spot in a desert|OASIS|OXBOW;OUTBACK;ORCHARD
+Country whose capital is Muscat|OMAN|OHIO;ONTARIO;OSSETIA
+Region of Australia and the Pacific islands|OCEANIA|ORIENT;OCCITANIA;OUTBACK
+Largest ocean|PACIFIC|PERSIAN GULF;PHILIPPINE SEA;PANAMA BAY
+Capital of France|PARIS|PRAGUE;PORTO;PISA
+Canal linking the Atlantic to the largest ocean|PANAMA|PERU;PARAGUAY;PUERTO RICO
+Country of Machu Picchu|PERU|PARAGUAY;PANAMA;PORTUGAL
+Mountains between France and Spain|PYRENEES|PINDUS;PENNINES;PAMIRS
+Capital of the Czech Republic|PRAGUE|PILSEN;POZNAN;PORTO
+Gulf state whose capital is Doha|QATAR|QUEBEC;QUITO;QINGHAI
+Capital of Ecuador|QUITO|QUEBEC CITY;QUEZON CITY;QINGDAO
+French-speaking province of Canada|QUEBEC|QUEENSLAND;QUINTANA ROO;QINGHAI
+Australian state of the Great Barrier Reef|QUEENSLAND|QUEBEC;QUINTANA ROO;QINGHAI
+World's largest country|RUSSIA|ROMANIA;RWANDA;REUNION
+City of the Colosseum|ROME|RIMINI;RAVENNA;RIGA
+River flowing past Cologne to the North Sea|RHINE|RHONE;RUHR;ROER
+Brazilian city of Sugarloaf Mountain|RIO DE JANEIRO|RECIFE;ROSARIO;RIO GRANDE
+Mountain range from Canada to New Mexico|ROCKIES|RHODOPES;RWENZORI;ROSS RANGE
+Sea between Africa and Arabia|RED SEA|ROSS SEA;RED RIVER;RHINE
+Largest hot desert|SAHARA|SONORAN;SINAI;SYRIAN DESERT
+Canal linking the Mediterranean to the Red Sea|SUEZ|SAIMAA;SOO;SHATT AL-ARAB
+Russia's vast frozen east|SIBERIA|SAKHALIN;SCANDINAVIA;SVALBARD
+City-state at the tip of the Malay Peninsula|SINGAPORE|SARAWAK;SURABAYA;SEOUL
+River through Paris|SEINE|SAONE;SOMME;SCHELDT
+Capital of South Korea|SEOUL|SAPPORO;SHANGHAI;SURABAYA
+Capital of Japan|TOKYO|TAIPEI;TEHRAN;TASHKENT
+River through London|THAMES|TYNE;TRENT;TWEED
+Island state south of mainland Australia|TASMANIA|TIMOR;TONGA;TAHITI
+High plateau called the roof of the world|TIBET|TAKLAMAKAN;TIEN SHAN;TRANSYLVANIA
+Country whose capital is Ankara|TURKEY|TUNISIA;TURKMENISTAN;TAJIKISTAN
+Twin river of the Euphrates|TIGRIS|TIBER;TAGUS;TISZA
+Mountains dividing Europe from Asia|URALS|UINTA;USAMBARA;ULSTER
+Country whose capital is Montevideo|URUGUAY|UGANDA;UKRAINE;UZBEKISTAN
+Australia's giant red rock|ULURU|UBIRR;ULLADULLA;UMBRIA
+East African country whose capital is Kampala|UGANDA|URUGUAY;UKRAINE;UAE
+Country whose capital is Kyiv|UKRAINE|UZBEKISTAN;UGANDA;URUGUAY
+City of canals and gondolas|VENICE|VERONA;VIENNA;VALENCIA
+Volcano that looms over Naples|VESUVIUS|VULCANO;VILLARRICA;VULTURE
+Capital of Austria|VIENNA|VILNIUS;VADUZ;VALLETTA
+Africa's largest lake|VICTORIA|VOLTA;VAN;VANERN
+Country of Angel Falls|VENEZUELA|VIETNAM;VANUATU;VATICAN
+Europe's longest river|VOLGA|VISTULA;VLTAVA;VOLKHOV
+Capital of Poland|WARSAW|WROCLAW;WINDHOEK;WELLINGTON
+Capital of New Zealand|WELLINGTON|WHANGAREI;WANAKA;WARSAW
+Capital of the United States|WASHINGTON|WICHITA;WILMINGTON;WINNIPEG
+UK country whose capital is Cardiff|WALES|WESSEX;WALLONIA;WESTERN SAHARA
+Capital of Namibia|WINDHOEK|WALVIS BAY;WARSAW;WELLINGTON
+Chinese city of the Terracotta Army|XI'AN|XIAMEN;XINING;XUZHOU
+China's vast north-western region|XINJIANG|XIZANG;XIAMEN;XI'AN
+Chinese port city facing Taiwan|XIAMEN|XI'AN;XINING;XUZHOU
+Brazilian tributary of the Amazon|XINGU|XI;XIANG;XALAPA
+China's longest river|YANGTZE|YELLOW RIVER;YALU;YARLUNG
+Arabian country whose capital is Sanaa|YEMEN|YUKON;YUNNAN;YAP
+First national park of the USA|YELLOWSTONE|YOSEMITE;YUKON;YOHO
+Canadian territory of the Klondike gold rush|YUKON|YELLOWKNIFE;YUNNAN;YAMAL
+Mexican peninsula of Cancun|YUCATAN|YAMAL;YORKE;YUNNAN
+Country whose capital is Lusaka|ZAMBIA|ZIMBABWE;ZAIRE;ZANZIBAR
+Capital of Croatia|ZAGREB|ZADAR;ZURICH;ZENICA
+Largest city in Switzerland|ZURICH|ZUG;ZERMATT;ZAGREB
+River that plunges over Victoria Falls|ZAMBEZI|ZAIRE;ZAB;ZERAVSHAN
+Spice island off the coast of Tanzania|ZANZIBAR|ZAKYNTHOS;ZEALAND;ZADAR
+Country whose capital is Harare|ZIMBABWE|ZAMBIA;ZAIRE;ZANZIBAR`,
+sc:`Smallest unit of a chemical element|ATOM|ALLOY;ANION;AMINO ACID
+Nearest large galaxy to the Milky Way|ANDROMEDA|ALPHA CENTAURI;ANTARES;AQUILA
+Rocky body orbiting between Mars and Jupiter|ASTEROID|AURORA;APHELION;ALTAIR
+Animal that lives both in water and on land|AMPHIBIAN|ARACHNID;ARTHROPOD;ANNELID
+Noble gas making up about 1% of the air|ARGON|AMMONIA;ARSENIC;ASTATINE
+Region of space that light cannot escape|BLACK HOLE|BROWN DWARF;BINARY STAR;BIG BANG
+Study of living things|BIOLOGY|BOTANY;BIONICS;BALLISTICS
+Single-celled microbes without a nucleus|BACTERIA|BRYOZOA;BARNACLES;BASOPHILS
+Largest animal that has ever lived|BLUE WHALE|BOWHEAD WHALE;BASKING SHARK;BRACHIOSAURUS
+Science of plants|BOTANY|BIOLOGY;BIONICS;BALLISTICS
+Element at the heart of all known life, symbol C|CARBON|CALCIUM;COPPER;CHLORINE
+Green pigment of plants|CHLOROPHYLL|CAROTENE;CHLOROPLAST;CELLULOSE
+Icy body with a glowing tail|COMET|CORONA;CEPHEID;CENTAUR
+Basic unit of life|CELL|CHROMOSOME;CAPILLARY;CYTOPLASM
+Fastest land animal|CHEETAH|COUGAR;CARACAL;COYOTE
+Lizard that changes colour|CHAMELEON|COBRA;CAIMAN;CROCODILE
+Molecule that carries the genetic code|DNA|DOPAMINE;DEXTROSE;DIPEPTIDE
+Extinct reptile of the Mesozoic era|DINOSAUR|DODO;DIRE WOLF;DIMETRODON
+Hardest natural substance|DIAMOND|DOLOMITE;DIORITE;DURALUMIN
+Sea mammal that finds its way by echolocation|DOLPHIN|DUGONG;DOGFISH;DORADO
+Mass per unit of volume|DENSITY|DIFFUSION;DISPLACEMENT;DRAG
+Negatively charged particle|ELECTRON|ELEMENT;ELECTRODE;ELECTROLYTE
+Darwin's theory of how species change|EVOLUTION|EUGENICS;EMBRYOLOGY;ECOLOGY
+The Moon hiding the Sun|ECLIPSE|EQUINOX;EARTHSHINE;ECLIPTIC
+Largest land animal|ELEPHANT|ELK;ELAND;EMU
+Community of living things and their surroundings|ECOSYSTEM|EXOSPHERE;ECOTONE;EPIDERMIS
+Protein that speeds up chemical reactions|ENZYME|ELECTROLYTE;ESTROGEN;EMULSION
+Remains of ancient life preserved in rock|FOSSIL|FELDSPAR;FLINT;FAULT
+Force that resists sliding|FRICTION|FUSION;FREQUENCY;FLUX
+Kingdom of mushrooms and moulds|FUNGI|FERNS;FLATWORMS;FLAGELLATES
+Splitting of an atomic nucleus|FISSION|FUSION;FRICTION;FERMENTATION
+Pink wading bird|FLAMINGO|FINCH;FALCON;FRIGATEBIRD
+Force that pulls objects toward the Earth|GRAVITY|GYROSCOPE;GAMMA RAY;GALVANISM
+System of billions of stars|GALAXY|GLOBULAR CLUSTER;GAS GIANT;GEMINI
+Unit of heredity|GENE|GAMETE;GENOME;GLAND
+Tallest land animal|GIRAFFE|GAZELLE;GNU;GORILLA
+Slow-moving river of ice|GLACIER|GEYSER;GORGE;GULF STREAM
+Precious metal with the symbol Au|GOLD|GALLIUM;GERMANIUM;GADOLINIUM
+Lightest element|HYDROGEN|HELIUM;HAFNIUM;HOLMIUM
+Gas that lifts party balloons|HELIUM|HALON;HAFNIUM;HOLMIUM
+Space telescope launched in 1990|HUBBLE|HERSCHEL;HIPPARCOS;HALE
+Winter sleep of some animals|HIBERNATION|HABITUATION;HOMEOSTASIS;HATCHING
+Animal that eats only plants|HERBIVORE|HOMINID;HYBRID;HERMAPHRODITE
+Atom or molecule with an electric charge|ION|ISOTOPE;ISOMER;IODINE
+Metal with the symbol Fe|IRON|IRIDIUM;INDIUM;IODINE
+Six-legged animal|INSECT|ISOPOD;IGUANA;IBIS
+Rock formed from cooled magma|IGNEOUS|IRONSTONE;ICELAND SPAR;IMPACTITE
+Light just beyond red in the spectrum|INFRARED|INDIGO;INFRASOUND;IRIDESCENCE
+Largest planet|JUPITER|JANUS;JUNO;JULIET
+Unit of energy|JOULE|JANSKY;JIFFY;JERK
+Sea creature with a bell and stinging tentacles|JELLYFISH|JOHN DORY;JAWFISH;JACKFISH
+Dinosaur period between the Triassic and the Cretaceous|JURASSIC|JIANGSHANIAN;JOVIAN;JOMON
+Spotted big cat of the Americas|JAGUAR|JAGUARUNDI;JACKAL;JAVELINA
+Scale of absolute temperature|KELVIN|KATAL;KNOT;KILOPASCAL
+Organ that filters the blood|KIDNEY|KNEECAP;KERATIN;KNUCKLE
+Hopping marsupial of Australia|KANGAROO|KOALA;KIWI;KOOKABURRA
+Tree-dwelling marsupial that eats eucalyptus|KOALA|KANGAROO;KINKAJOU;KOOKABURRA
+Astronomer of the laws of planetary motion|KEPLER|KUIPER;KELVIN;KIRCHHOFF
+Device that emits a narrow beam of coherent light|LASER|LED;LENS;LIDAR
+Organs you breathe with|LUNGS|LIVER;LARYNX;LYMPH NODES
+Molten rock on the surface|LAVA|LAHAR;LOESS;LIMESTONE
+Swede called the father of modern taxonomy|LINNAEUS|LAMARCK;LEEUWENHOEK;LYELL
+Electric flash in a storm|LIGHTNING|LANDSPOUT;LA NINA;LIGHT PILLAR
+Lightest metal, used in phone batteries|LITHIUM|LEAD;LANTHANUM;LUTETIUM
+The Red Planet|MARS|MERCURY;MIRANDA;MIMAS
+Planet closest to the Sun|MERCURY|MARS;MOON;MAKEMAKE
+Animal that feeds its young with milk|MAMMAL|MOLLUSC;MILLIPEDE;MONITOR LIZARD
+Powerhouse of the cell|MITOCHONDRIA|MEMBRANE;MICROTUBULES;MYELIN
+Our home galaxy|MILKY WAY|MESSIER 87;MAGELLANIC CLOUD;MARKARIAN 231
+Monk who founded genetics with pea plants|MENDEL|MORGAN;MULLER;MIESCHER
+Most abundant gas in the air|NITROGEN|NEON;NITROUS OXIDE;NATURAL GAS
+Particle with no charge in the nucleus|NEUTRON|NEUTRINO;NUCLIDE;NANOPARTICLE
+Nerve cell|NEURON|NEPHRON;NEUTROPHIL;NUCLEOTIDE
+Farthest planet from the Sun|NEPTUNE|NEREID;NAIAD;NIX
+Cloud of gas and dust in space|NEBULA|NOVA;NEUTRON STAR;NADIR
+Centre of an atom|NUCLEUS|NEUTRINO;NUCLEOTIDE;NOBLE GAS
+Gas we need to breathe|OXYGEN|OZONE;OSMIUM;OGANESSON
+Path of a planet around the Sun|ORBIT|OCCULTATION;OPPOSITION;OBLIQUITY
+Eight-armed sea animal|OCTOPUS|OYSTER;ORCA;OTTER
+Layer that shields the Earth from ultraviolet light|OZONE|OORT CLOUD;OUTER CORE;OCEANIC CRUST
+Animal that eats both plants and meat|OMNIVORE|ODD-TOED UNGULATE;ORNITHOPOD;OVIPAROUS ANIMAL
+Largest living bird|OSTRICH|OWL;OSPREY;ORIOLE
+How plants make food from sunlight|PHOTOSYNTHESIS|PHOTOLYSIS;POLLINATION;PHOTOTROPISM
+Positively charged particle|PROTON|PHOTON;PHONON;PLASMON
+Dwarf planet demoted in 2006|PLUTO|PHOBOS;PALLAS;PANDORA
+Flightless bird of Antarctica|PENGUIN|PUFFIN;PETREL;PELICAN
+Particle of light|PHOTON|PROTON;PHONON;PION
+Chart that arranges all the chemical elements|PERIODIC TABLE|PH SCALE;PIE CHART;PUNNETT SQUARE
+Particle that makes up protons and neutrons|QUARK|QUASAR;QUANTUM;QUBIT
+Common mineral made of silicon dioxide|QUARTZ|QUICKLIME;QUICKSILVER;QUASICRYSTAL
+Extremely bright core of a distant galaxy|QUASAR|QUARK;QUADRANT;QUAOAR
+Smallest discrete packet of energy|QUANTUM|QUARK;QUOTIENT;QUBIT
+Einstein's theory of space and time|RELATIVITY|RADIOACTIVITY;REFRACTION;RESONANCE
+Arc of colours after rain|RAINBOW|REFRACTION;RAIN SHADOW;RED SPRITE
+Cold-blooded animal with scales|REPTILE|RODENT;RAPTOR;RAY
+Emission of particles from unstable nuclei|RADIOACTIVITY|RELATIVITY;REFRACTION;REDSHIFT
+Scale once used to rate earthquakes|RICHTER|RANKINE;REAUMUR;ROCKWELL
+Molecule that carries the message of DNA|RNA|RIBOSE;RETINOL;RENIN
+Planet with the brightest rings|SATURN|SEDNA;SIRIUS;SPICA
+Star at the centre of our system|SUN|SIRIUS;SPICA;SATURN
+Bony framework of the body|SKELETON|SPINAL CORD;SKIN;SPLEEN
+Exploding star|SUPERNOVA|SOLAR FLARE;SUNSPOT;SHOOTING STAR
+Brightest star in the night sky|SIRIUS|SPICA;SAIPH;SHAULA
+Fish with a skeleton of cartilage|SHARK|SALMON;SWORDFISH;SEA BASS
+Instrument for viewing distant stars|TELESCOPE|THEODOLITE;THERMOSCOPE;TACHOMETER
+Giant wave caused by an undersea earthquake|TSUNAMI|TYPHOON;TIDAL BORE;TORNADO
+The "tyrant lizard king"|TYRANNOSAURUS|TRICERATOPS;TROODON;THERIZINOSAURUS
+Measure of how hot something is|TEMPERATURE|TENSION;TORQUE;TURBIDITY
+Largest moon of Saturn|TITAN|TRITON;TITANIA;TETHYS
+Study of the Earth's moving plates|TECTONICS|TOPOGRAPHY;TAXONOMY;THERMODYNAMICS
+Everything that exists|UNIVERSE|UMBRA;UPPER MANTLE;URSA MAJOR
+Planet tilted on its side|URANUS|UMBRIEL;URSA MINOR;ULYSSES
+Radioactive metal used as nuclear fuel|URANIUM|UREA;ULEXITE;UMBER
+Light just beyond violet|ULTRAVIOLET|ULTRASOUND;UMBRA;ULTRAMARINE
+Sound too high for humans to hear|ULTRASOUND|ULTRAVIOLET;UNDERTONE;UNISON
+Second planet from the Sun|VENUS|VESTA;VEGA;VULCAN
+Mountain that erupts|VOLCANO|VALLEY;VORTEX;VELDT
+Tiny infectious agent that needs a host cell|VIRUS|VACUOLE;VIBRIO;VECTOR
+Space with no matter in it|VACUUM|VAPOUR;VORTEX;VISCOSITY
+Animal with a backbone|VERTEBRATE|VELVET WORM;VINEGAR EEL;VENUS CLAM
+Speed in a given direction|VELOCITY|VISCOSITY;VOLTAGE;VOLUME
+Unit of power|WATT|WEBER;WATT-HOUR;WAVELENGTH
+The compound H2O|WATER|WHITE SPIRIT;WOOD ALCOHOL;WASHING SODA
+Largest fish in the sea|WHALE SHARK|WHITE SHARK;WAHOO;WELS CATFISH
+Distance between two peaks of a wave|WAVELENGTH|WAVEFRONT;WAVENUMBER;WATTAGE
+Co-discoverer of the double helix with Crick|WATSON|WALLACE;WEGENER;WOHLER
+Wild ancestor of the dog|WOLF|WEASEL;WOLVERINE;WILD BOAR
+Noble gas with the symbol Xe|XENON|XYLENE;XANTHAN;XENOTIME
+Radiation discovered by Roentgen in 1895|X-RAY|XENON;XYLEM;X CHROMOSOME
+Plant tissue that carries water upward|XYLEM|XENON;XANTHOPHYLL;XYLOSE
+Women have two of these, men have one|X CHROMOSOME|XYLEM;XENON;X-RAY
+Fungus that makes bread rise|YEAST|YARROW;YEW;YERSINIA
+Time the Earth takes to orbit the Sun|YEAR|YOTTASECOND;YARD;YUGA
+Long-haired ox of the Himalayas|YAK|YELLOW BABOON;YABBY;YAPOK
+Yellow food store of an egg|YOLK|YEAST;YTTRIUM;YAM
+Striped African relative of the horse|ZEBRA|ZEBU;ZORILLA;ZOKOR
+Study of animals|ZOOLOGY|ZYMOLOGY;ZOOTECHNICS;ZOOPHOBIA
+Metal with the symbol Zn|ZINC|ZIRCONIUM;ZEOLITE;ZIRCON
+Point in the sky directly overhead|ZENITH|ZODIAC;ZEPHYR;ZERO POINT
+Fertilised egg cell|ZYGOTE|ZOOSPORE;ZYMOGEN;ZOOID`,
+la:`Author of Pride and Prejudice|AUSTEN|ALCOTT;ATWOOD;ANGELOU
+Tolstoy heroine who falls for Count Vronsky|ANNA KARENINA|AGLAYA;ANTIGONE;ANNE ELLIOT
+Author of Murder on the Orient Express|AGATHA CHRISTIE|ARTHUR CONAN DOYLE;ANN CLEEVES;ANTHONY HOROWITZ
+Girl who follows a white rabbit to Wonderland|ALICE|ANNE SHIRLEY;ARRIETTY;AURORA
+Virgil's epic of a Trojan hero|AENEID|ARGONAUTICA;ACHILLEID;ANNALS
+Sisters who wrote Jane Eyre and Wuthering Heights|BRONTE|BROWNING;BARRETT;BENNET
+Painter of The Birth of Venus|BOTTICELLI|BELLINI;BRONZINO;BRUEGEL
+Ornate art style of 17th-century Europe|BAROQUE|BAUHAUS;BYZANTINE;BRUTALISM
+Old English epic about a monster-slayer|BEOWULF|BRUT;BATTLE OF MALDON;BALDR
+French poet of Les Fleurs du mal|BAUDELAIRE|BALZAC;BRETON;BECKETT
+Anonymous British street artist|BANKSY|BLEK LE RAT;BASQUIAT;BEN EINE
+Author of Don Quixote|CERVANTES|CALDERON;CAMOES;CALVINO
+Art movement of Picasso and Braque|CUBISM|CONSTRUCTIVISM;CLASSICISM;COLOUR FIELD
+Author of The Canterbury Tales|CHAUCER|CAXTON;CAEDMON;COLERIDGE
+Italian painter famed for dramatic light and shadow|CARAVAGGIO|CANALETTO;CORREGGIO;CIMABUE
+Russian playwright of The Cherry Orchard|CHEKHOV|CHERNYSHEVSKY;CHUKOVSKY;CAMUS
+Painter of Mont Sainte-Victoire|CEZANNE|COURBET;COROT;CHAGALL
+Author of Oliver Twist|DICKENS|DEFOE;DOYLE;DAHL
+Poet of The Divine Comedy|DANTE|D'ANNUNZIO;DONNE;DRYDEN
+Author of Crime and Punishment|DOSTOEVSKY|DERZHAVIN;DOVLATOV;DUMAS
+Surrealist painter of melting clocks|DALI|DUCHAMP;DEGAS;DELACROIX
+Michelangelo's marble statue of a biblical hero|DAVID|DANIEL;DISCOBOLUS;DYING SLAVE
+Bram Stoker's vampire count|DRACULA|DORIAN GRAY;DR MOREAU;DON JUAN
+Poet of The Waste Land|ELIOT|EMERSON;E. E. CUMMINGS;EZRA POUND
+Jane Austen's matchmaking heroine|EMMA|ELINOR;ELIZABETH BENNET;EVELINA
+Long poem of heroic deeds|EPIC|ELEGY;EPIGRAM;ECLOGUE
+Art movement linked to Munch's The Scream|EXPRESSIONISM|EXISTENTIALISM;ECLECTICISM;EARLY RENAISSANCE
+Greek tragedian who wrote Medea|EURIPIDES|EUPOLIS;EPICHARMUS;EUCLID
+Mary Shelley's novel of a scientist and his creature|FRANKENSTEIN|FAUST;FRANNY AND ZOOEY;FAHRENHEIT 451
+Author of The Great Gatsby|FITZGERALD|FAULKNER;FORSTER;FLAUBERT
+Goethe's scholar who sells his soul|FAUST|FALSTAFF;FIGARO;FRANKENSTEIN
+Author of Madame Bovary|FLAUBERT|FEYDEAU;FENELON;FROMENTIN
+Wall painting done on wet plaster|FRESCO|FRIEZE;FILIGREE;FAIENCE
+Mexican painter famous for her self-portraits|FRIDA KAHLO|FERNANDO BOTERO;FRANCISCO GOYA;FRANZ MARC
+German author of Faust|GOETHE|GRASS;GRIMM;GOTTFRIED KELLER
+Picasso's painting of a bombed Basque town|GUERNICA|GLEANERS;GRANDE ODALISQUE;GIN LANE
+Fitzgerald's mysterious millionaire|GATSBY|GANTRY;GARP;GRAY
+Swift's traveller to Lilliput|GULLIVER|GARGANTUA;GIL BLAS;GODOT
+Cathedral style of pointed arches|GOTHIC|GEORGIAN;GREEK REVIVAL;GRECO-ROMAN
+Spanish painter of The Third of May 1808|GOYA|GRIS;GAUDI;GIOTTO
+Shakespeare's prince of Denmark|HAMLET|HORATIO;HENRY V;HOTSPUR
+Greek poet of the Iliad|HOMER|HESIOD;HERODOTUS;HORACE
+Author of The Old Man and the Sea|HEMINGWAY|HAWTHORNE;HENRY JAMES;HARPER LEE
+French author of Les Misérables|HUGO|HOUELLEBECQ;HUYSMANS;HEREDIA
+Japanese poem of three short lines|HAIKU|HYMN;HEROIC COUPLET;HORATIAN ODE
+Tolkien's small hero who finds a ring|HOBBIT|HUORN;HARADRIM;HURIN
+Homer's epic of the Trojan War|ILIAD|IDYLLS;ION;IPHIGENIA
+Art movement named after a Monet sunrise|IMPRESSIONISM|ILLUSIONISM;ITALIAN FUTURISM;INTIMISM
+Norwegian playwright of A Doll's House|IBSEN|IONESCO;ISHERWOOD;INGE
+Dante's journey through Hell|INFERNO|IL PARADISO;IL PURGATORIO;IL CONVIVIO
+Walter Scott's novel of a Saxon knight|IVANHOE|IDYLLS OF THE KING;IDIOT;INVISIBLE MAN
+Irish author of Ulysses|JOYCE|JONSON;JEROME K. JEROME;JOHN OSBORNE
+Charlotte Brontë's governess heroine|JANE EYRE|JANE BENNET;JO MARCH;JULIA FLYTE
+Shakespeare's heroine of Verona|JULIET|JESSICA;JAQUENETTA;JUNO
+Stevenson's doctor with a dark other self|JEKYLL|JIM HAWKINS;JOHN SILVER;JAVERT
+Kipling's tales of Mowgli|JUNGLE BOOK|JUST SO STORIES;JAMAICA INN;JUMANJI
+Author of The Metamorphosis|KAFKA|KUNDERA;KLEIST;KRAUS
+Painter of The Kiss|KLIMT|KLEE;KOKOSCHKA;KIRCHNER
+English poet of Ode to a Nightingale|KEATS|KIPLING;KYD;KINGSLEY
+British author who created Mowgli|KIPLING|KEATS;KINGSLEY;KEN FOLLETT
+American master of horror, author of It|KING|KOONTZ;KESEY;KEROUAC
+Pioneer of abstract art born in Moscow|KANDINSKY|KLEE;KUPKA;KOKOSCHKA
+Leonardo's mural of Jesus and the apostles at table|LAST SUPPER|LAST JUDGMENT;LAMENTATION;LEDA AND THE SWAN
+Shakespeare's king with three daughters|LEAR|LEONTES;LAERTES;LYSANDER
+Nabokov's controversial novel of 1955|LOLITA|LUCKY JIM;LORD OF THE FLIES;LIGHT IN AUGUST
+American author of White Fang|LONDON|LEWIS;LONGFELLOW;LOVECRAFT
+Hugo's novel of Jean Valjean|LES MISERABLES|LE PERE GORIOT;L'ASSOMMOIR;LA BETE HUMAINE
+Leonardo's smiling portrait|MONA LISA|MADONNA LITTA;MEDUSA;MARILYN DIPTYCH
+Painter of the Sistine Chapel ceiling|MICHELANGELO|MASACCIO;MANTEGNA;MODIGLIANI
+Impressionist painter of water lilies|MONET|MANET;MORISOT;MATISSE
+Melville's novel of the white whale|MOBY DICK|MARDI;MIDDLEMARCH;MAIN STREET
+Shakespeare's Scottish tragedy|MACBETH|MERCHANT OF VENICE;MUCH ADO;MERRY WIVES
+Colombian author of One Hundred Years of Solitude|MARQUEZ|MUTIS;MISTRAL;MACHADO
+Norwegian painter of The Scream|MUNCH|MONDRIAN;MAGRITTE;MATISSE
+Chilean poet who won the Nobel Prize in 1971|NERUDA|NICANOR PARRA;NERVO;NAIPAUL
+Russian-born author of Lolita|NABOKOV|NEKRASOV;NIN;NORMAN MAILER
+C. S. Lewis's land beyond the wardrobe|NARNIA|NEVERLAND;NUMENOR;NUTWOOD
+Jules Verne's captain of the Nautilus|NEMO|NED LAND;NAB;NOSTROMO
+German philosopher of Thus Spoke Zarathustra|NIETZSCHE|NOVALIS;NOZICK;NEURATH
+Homer's epic of a long voyage home|ODYSSEY|ORESTEIA;OEDIPUS REX;ODES
+Author of Animal Farm|ORWELL|OSBORNE;O'CASEY;OATES
+Shakespeare's jealous Moor of Venice|OTHELLO|OBERON;ORSINO;ORLANDO
+Dickens orphan who asks for more|OLIVER TWIST|OLD FEZZIWIG;OSRIC;OBADIAH SLOPE
+Greek king who unknowingly marries his mother|OEDIPUS|ORESTES;ODYSSEUS;ORPHEUS
+Roman poet of the Metamorphoses|OVID|OPPIAN;ORIGEN;OROSIUS
+Painter of Guernica|PICASSO|PISSARRO;POLLOCK;POUSSIN
+Author of The Raven|POE|POUND;PLATH;PYNCHON
+French author of In Search of Lost Time|PROUST|PEREC;PASCAL;PREVOST
+Russian poet of Eugene Onegin|PUSHKIN|PASTERNAK;PLATONOV;PELEVIN
+J. M. Barrie's boy who never grows up|PETER PAN|PINOCCHIO;PIP;PADDINGTON
+Art style of Warhol's soup cans|POP ART|POINTILLISM;PURISM;PRECISIONISM
+American painter of dripped canvases|POLLOCK|PICABIA;PAUL KLEE;PHILIP GUSTON
+Cervantes's knight who tilts at windmills|QUIXOTE|QUASIMODO;QUEEQUEG;QUINCE
+Hugo's bell-ringer of Notre-Dame|QUASIMODO|QUIXOTE;QUEEQUEG;QUILP
+Tattooed harpooner of the Pequod|QUEEQUEG|QUIXOTE;QUASIMODO;QUILP
+Stanza of four lines|QUATRAIN|QUINTAIN;QUARTO;QUINTET
+Dutch painter of The Night Watch|REMBRANDT|RUBENS;RUISDAEL;RAPHAEL
+Shakespeare's young lover of Verona|ROMEO|RODERIGO;RICHARD III;ROSENCRANTZ
+Sculptor of The Thinker|RODIN|RENOIR;RUBENS;ROSSO
+Painter of The School of Athens|RAPHAEL|RUBENS;REMBRANDT;RENI
+Author of the Harry Potter books|ROWLING|RIORDAN;ROALD DAHL;ROTH
+Defoe's castaway|ROBINSON CRUSOE|ROB ROY;RODERICK RANDOM;RIP VAN WINKLE
+Painter of Dance at Le Moulin de la Galette|RENOIR|ROUSSEAU;REDON;RODIN
+Author of Romeo and Juliet|SHAKESPEARE|SHAW;SHERIDAN;SPENSER
+Vatican chapel painted by Michelangelo|SISTINE|SCROVEGNI;SAINTE-CHAPELLE;SANTA CROCE
+Art movement of dreams led by André Breton|SURREALISM|SYMBOLISM;SUPREMATISM;SITUATIONISM
+Poem of fourteen lines|SONNET|SESTINA;STANZA;SAPPHIC ODE
+Author of The Grapes of Wrath|STEINBECK|SALINGER;SINCLAIR;SAROYAN
+Conan Doyle's detective|SHERLOCK HOLMES|SAM SPADE;SIMON TEMPLAR;SEXTON BLAKE
+Van Gogh's swirling sky over Saint-Rémy|STARRY NIGHT|SUNFLOWERS;SOWER;SORROWING OLD MAN
+Author of War and Peace|TOLSTOY|TURGENEV;TSVETAEVA;TYUTCHEV
+Author of The Lord of the Rings|TOLKIEN|TERRY PRATCHETT;T. H. WHITE;TERRY BROOKS
+Creator of Tom Sawyer|TWAIN|THOREAU;THURBER;TARKINGTON
+English painter of The Fighting Temeraire|TURNER|TISSOT;THOMAS LAWRENCE;TIEPOLO
+Venetian painter of the Venus of Urbino|TITIAN|TINTORETTO;TIEPOLO;TURA
+Rodin's seated bronze figure|THINKER|THREE SHADES;TORSO OF ADELE;TEMPEST
+Joyce's novel set on a single day in Dublin|ULYSSES|UNDER MILK WOOD;UTOPIA;UNDER THE VOLCANO
+Thomas More's ideal island|UTOPIA|ULTIMA THULE;UQBAR;UTGARD
+Title character of Stowe's anti-slavery novel|UNCLE TOM|UNCLE REMUS;UNCLE VANYA;UNCLE SILAS
+Florence gallery of Renaissance art|UFFIZI|URBINO PALACE;UNTERLINDEN;ULSTER MUSEUM
+Painter of Sunflowers|VAN GOGH|VERMEER;VAN EYCK;VUILLARD
+Author of Twenty Thousand Leagues Under the Sea|VERNE|VOLTAIRE;VIGNY;VIAN
+Roman poet of the Aeneid|VIRGIL|VARRO;VITRUVIUS;VALERIUS FLACCUS
+Dutch painter of Girl with a Pearl Earring|VERMEER|VAN EYCK;VAN DYCK;VAN RUISDAEL
+Spanish painter of Las Meninas|VELAZQUEZ|VALDES LEAL;VERONESE;VASARI
+French author of Candide|VOLTAIRE|VERLAINE;VALERY;VILLON
+Armless ancient statue in the Louvre|VENUS DE MILO|VENUS OF ARLES;VENUS OF URBINO;VESTAL VIRGIN
+Author of The Picture of Dorian Gray|WILDE|WAUGH;WELLS;WODEHOUSE
+Author of Mrs Dalloway|WOOLF|WHARTON;WELTY;WEST
+Pop artist of the Campbell's soup cans|WARHOL|WESSELMANN;WYETH;WHISTLER
+American poet of Leaves of Grass|WHITMAN|WHITTIER;WILLIAMS;WALLACE STEVENS
+Tolstoy's epic of Napoleon's invasion of Russia|WAR AND PEACE|WHITE GUARD;WE;WHAT IS TO BE DONE
+English Romantic poet of the Lake District|WORDSWORTH|WILLIAM BLAKE;WALTER SCOTT;WILFRED OWEN
+Kubla Khan's pleasure-dome city in Coleridge's poem|XANADU|XIANYANG;XANTHUS;XOCHIMILCO
+Greek soldier and author of the Anabasis|XENOPHON|XENOPHANES;XENOCRATES;XANTHIPPE
 |XANTHIPPE
 |XAVIER
-Irish poet of The Second Coming|YEATS
-Jester whose skull Hamlet holds|YORICK
-Bombardier hero of Catch-22|YOSSARIAN
-Brutish humans in Gulliver's Travels|YAHOOS
-French author of Germinal|ZOLA
-Exuberant Greek of the Kazantzakis novel|ZORBA
-Pasternak's doctor and poet|ZHIVAGO
-Prophet who "spoke" in Nietzsche's book|ZARATHUSTRA
-Austrian author of Chess Story|ZWEIG`,
-fi:`James Cameron's film set on Pandora|AVATAR
-Ridley Scott's space horror of 1979|ALIEN
-Disney film with a genie in a lamp|ALADDIN
-French film of 2001 about a shy Paris waitress|AMELIE
-Marvel team of Iron Man, Thor and Hulk|AVENGERS
-Caped crusader of Gotham City|BATMAN
-Series about chemistry teacher Walter White|BREAKING BAD
-Surname of Agent 007|BOND
-Sci-fi film of 1982 about hunting replicants|BLADE RUNNER
-Mel Gibson's film about William Wallace|BRAVEHEART
-Time-travel trilogy with a DeLorean|BACK TO THE FUTURE
-Classic of 1942 set in wartime Morocco|CASABLANCA
-Silent star known as the Little Tramp|CHAPLIN
-Orson Welles's masterpiece of 1941|CITIZEN KANE
-French film festival on the Riviera|CANNES
-Pixar film set on the Day of the Dead|COCO
-Director of Titanic and Avatar|CAMERON
-Star of Titanic, Inception and The Revenant|DICAPRIO
-Sith lord in black armour|DARTH VADER
-British series about a time-travelling alien|DOCTOR WHO
-Disney's flying elephant|DUMBO
-Sci-fi saga of the desert planet Arrakis|DUNE
-Period drama about the Crawley family|DOWNTON ABBEY
-Spielberg's friendly alien|E.T.
-Award for excellence in American television|EMMY
-Star of The Good, the Bad and the Ugly|EASTWOOD
-Horror film of 1973 about a possessed girl|EXORCIST
-Snow queen of Arendelle|ELSA
-Disney film about the sisters of Arendelle|FROZEN
-Sitcom about six pals in New York|FRIENDS
-Tom Hanks film about a runner from Alabama|FORREST GUMP
-Film of 1999 whose first rule is not to talk about it|FIGHT CLUB
-Pixar film about a lost clownfish|FINDING NEMO
-Italian director of La Dolce Vita|FELLINI
-Mafia saga of the Corleone family|GODFATHER
-Series about the fight for the Iron Throne|GAME OF THRONES
-Ridley Scott epic starring Maximus|GLADIATOR
-Japanese monster that stomps through Tokyo|GODZILLA
-Musical of 1978 with Danny and Sandy|GREASE
-Film and television awards held every January|GOLDEN GLOBES
-Director of Psycho and Vertigo|HITCHCOCK
-Boy wizard of an eight-film series|HARRY POTTER
-Comedy about Kevin, left behind at Christmas|HOME ALONE
-Star of Cast Away and Philadelphia|HANKS
-First name of the cannibal Dr Lecter|HANNIBAL
-Political drama with Frank Underwood|HOUSE OF CARDS
-Nolan's dream-heist film|INCEPTION
-Archaeologist with a whip and a fedora|INDIANA JONES
-Tony Stark's armoured alter ego|IRON MAN
-Pixar film starring Joy and Sadness|INSIDE OUT
-Nolan's space epic of 2014|INTERSTELLAR
-Spielberg's film about a dinosaur island resort|JURASSIC PARK
-Spielberg's shark thriller of 1975|JAWS
-Batman's clown nemesis|JOKER
-Order of knights with lightsabers|JEDI
-Adventure about a magical board game|JUMANJI
-Star of Maleficent and Tomb Raider|JOLIE
-Director of 2001: A Space Odyssey|KUBRICK
-Giant ape atop the Empire State Building|KING KONG
-Tarantino's revenge film with the Bride|KILL BILL
-Japanese director of Seven Samurai|KUROSAWA
-DreamWorks film about Po, the Dragon Warrior|KUNG FU PANDA
-Australian star of Moulin Rouge!|KIDMAN
-Disney film about Simba|LION KING
-Series about plane-crash survivors on an island|LOST
-Creator of Star Wars|LUCAS
-Musical of 2016 with Emma Stone and Ryan Gosling|LA LA LAND
-Peter Jackson's Tolkien trilogy|LORD OF THE RINGS
-Kung fu legend of Enter the Dragon|LEE
-Film where Neo takes the red pill|MATRIX
-Japanese animator of Spirited Away|MIYAZAKI
-Star of Some Like It Hot|MONROE
-Disney film about a Polynesian voyager|MOANA
-Series about 1960s advertising executives|MAD MEN
-Star Wars series with Grogu|MANDALORIAN
-Director of The Dark Knight|NOLAN
-The Chosen One, played by Keanu Reeves|NEO
-Streaming giant behind Stranger Things|NETFLIX
-Star of The Shining|NICHOLSON
-Clownfish searched for by his father|NEMO
-Silent vampire film of 1922|NOSFERATU
-Statuette of the Academy Awards|OSCAR
-Nolan's film about the father of the atomic bomb|OPPENHEIMER
-Jedi master who trains Luke and Anakin|OBI-WAN
-Heist film with George Clooney in Las Vegas|OCEAN'S ELEVEN
-Hitchcock's thriller with the shower scene|PSYCHO
-Tarantino's film of 1994 with Jules and Vincent|PULP FICTION
-Studio behind Toy Story|PIXAR
-Star of Fight Club and Moneyball|PITT
-Bong Joon-ho's Best Picture winner|PARASITE
-Gangster series with Tommy Shelby|PEAKY BLINDERS
-Bond's gadget supplier|Q
-Chess drama series with Beth Harmon|QUEEN'S GAMBIT
-Shark hunter captain in Jaws|QUINT
-Daniel Craig's second Bond film|QUANTUM OF SOLACE
-Robert Redford's 1994 film about a rigged TV contest|QUIZ SHOW
-Stallone's boxer from Philadelphia|ROCKY
-Stallone's Vietnam veteran|RAMBO
-Pixar film about a rat who cooks|RATATOUILLE
-Star of Pretty Woman and Erin Brockovich|ROBERTS
-Hitchcock thriller seen from a wheelchair|REAR WINDOW
-Beeping droid companion of C-3PO|R2-D2
-Space saga of the Skywalker family|STAR WARS
-Director of Jaws and E.T.|SPIELBERG
-Animated family from Springfield|SIMPSONS
-Ogre of a DreamWorks swamp|SHREK
-Korean series of deadly childhood contests|SQUID GAME
-Mob boss series set in New Jersey|SOPRANOS
-Director of Taxi Driver and Goodfellas|SCORSESE
-Epic of 1997 about a doomed ocean liner|TITANIC
-Director of Reservoir Dogs|TARANTINO
-Pixar film with Woody and Buzz|TOY STORY
-Schwarzenegger's cyborg assassin|TERMINATOR
-Fighter pilot film with Maverick|TOP GUN
-David Lynch series about Laura Palmer|TWIN PEAKS
-Pixar film with a house lifted by balloons|UP
-Clint Eastwood's Oscar-winning western of 1992|UNFORGIVEN
-Film of 1987 with Kevin Costner as Eliot Ness|UNTOUCHABLES
-Studio with a spinning globe logo|UNIVERSAL
-Star of Kill Bill|UMA THURMAN
-Hitchcock film about a fear of heights|VERTIGO
-Italian film festival of the Golden Lion|VENICE
-Dystopian film with a Guy Fawkes mask|V FOR VENDETTA
-Series about the Norse raider Ragnar|VIKINGS
-Belgian action star Jean-Claude|VAN DAMME
-Pixar film about a lonely trash robot|WALL-E
-Director and star of Citizen Kane|WELLES
-Zombie series with Rick Grimes|WALKING DEAD
-Series set in a robot theme park|WESTWORLD
-Star of Training Day and Malcolm X|WASHINGTON
-Musical of 1939 with Dorothy and Toto|WIZARD OF OZ
-Mutant team led by Professor Charles Xavier|X-MEN
-Series with agents Mulder and Scully|X-FILES
-Warrior princess of 1990s television|XENA
-Roller-disco musical of 1980 with Olivia Newton-John|XANADU
-Small green Jedi master|YODA
-Ranch drama series with Kevin Costner|YELLOWSTONE
-Prequel to The Big Bang Theory|YOUNG SHELDON
-Animated Beatles film of 1968|YELLOW SUBMARINE
-Barbra Streisand's film of 1983|YENTL
-Disney film with a rabbit police officer|ZOOTOPIA
-Masked swordsman of old California|ZORRO
-Ben Stiller's clueless male model|ZOOLANDER
-Road comedy of 2009 about surviving the undead|ZOMBIELAND
-Composer of the scores for Inception and Gladiator|ZIMMER`,
-mu:`Swedish group of Dancing Queen|ABBA
-Singer of Rolling in the Deep|ADELE
-Rock band of Highway to Hell|AC/DC
-Squeezebox with keys and bellows|ACCORDION
-Jazz trumpeter nicknamed Satchmo|ARMSTRONG
-Song for a solo voice in an opera|ARIA
-The Fab Four from Liverpool|BEATLES
-Composer who wrote his Ninth Symphony while deaf|BEETHOVEN
-Baroque composer of the Brandenburg Concertos|BACH
-Singer of Single Ladies and Halo|BEYONCE
-Style born in the Mississippi Delta|BLUES
-Reggae legend of No Woman, No Cry|BOB MARLEY
-Korean group of seven behind Dynamite|BTS
-Polish composer of piano nocturnes|CHOPIN
-British band of Viva la Vida|COLDPLAY
-Large string instrument played sitting down|CELLO
-Frontman of Nirvana|COBAIN
-Group of singers|CHOIR
-Country star known as the Man in Black|CASH
-Singer-songwriter of Blowin' in the Wind|DYLAN
-Singer of Space Oddity and Heroes|DAVID BOWIE
-French duo in robot helmets|DAFT PUNK
-Canadian rapper of Hotline Bling|DRAKE
-French composer of Clair de lune|DEBUSSY
-Percussion kit played with sticks|DRUMS
-First name of the King of Rock and Roll|ELVIS
-Rapper of Lose Yourself|EMINEM
-Singer of Rocket Man|ELTON JOHN
-Singer of Shape of You|ED SHEERAN
-American band of Hotel California|EAGLES
-Song contest won by ABBA in 1974|EUROVISION
-Lead singer of Queen|FREDDIE MERCURY
-Woodwind held sideways|FLUTE
-Andalusian art of guitar, song and dance|FLAMENCO
-Dave Grohl's band|FOO FIGHTERS
-Crooner called Ol' Blue Eyes|FRANK SINATRA
-Band behind the album Rumours|FLEETWOOD MAC
-Instrument with six strings and frets|GUITAR
-Award shaped like a gramophone|GRAMMY
-Axl Rose's band|GUNS N' ROSES
-Seattle rock style of the early 1990s|GRUNGE
-Church music rooted in Black American worship|GOSPEL
-Composer of Rhapsody in Blue|GERSHWIN
-Guitarist of Purple Haze|HENDRIX
-Composer of the Messiah|HANDEL
-Tall instrument with dozens of plucked strings|HARP
-Stage musical about a US founding father|HAMILTON
-Culture of rapping, DJing and breakdancing|HIP HOP
-Austrian called the father of the symphony|HAYDN
-Heavy metal band with a mascot called Eddie|IRON MAIDEN
-John Lennon's peace anthem of 1971|IMAGINE
-Las Vegas band of Radioactive|IMAGINE DRAGONS
-Punk pioneer who fronted the Stooges|IGGY POP
-Making music up on the spot|IMPROVISATION
-Surname of the King of Pop|JACKSON
-Style of Miles Davis and John Coltrane|JAZZ
-Rapper married to Beyoncé|JAY-Z
-Singer of Piece of My Heart who died at 27|JANIS JOPLIN
-Canadian singer of Baby|JUSTIN BIEBER
-Manchester band of Love Will Tear Us Apart|JOY DIVISION
-Korean pop music, for short|K-POP
-Face-painted rock band with Gene Simmons|KISS
-Rapper who won a Pulitzer Prize for DAMN.|KENDRICK LAMAR
-Las Vegas band of Mr. Brightside|KILLERS
-Singer of Roar and Firework|KATY PERRY
-Beatle who wrote Imagine|LENNON
-Band of Stairway to Heaven|LED ZEPPELIN
-Singer of Bad Romance|LADY GAGA
-Hungarian virtuoso pianist and composer|LISZT
-Band of In the End and Numb|LINKIN PARK
-Text of an opera|LIBRETTO
-Composer of The Magic Flute|MOZART
-The Queen of Pop|MADONNA
-Metal band of Enter Sandman|METALLICA
-Detroit record label of the Supremes|MOTOWN
-Beatle who wrote Yesterday|MCCARTNEY
-Frontman of the Rolling Stones|MICK JAGGER
-Band of Smells Like Teen Spirit|NIRVANA
-Written symbol for a single musical sound|NOTE
-Country music capital in Tennessee|NASHVILLE
-Dreamy night piece for piano|NOCTURNE
-Singer of Feeling Good, the High Priestess of Soul|NINA SIMONE
-Drama set entirely to music|OPERA
-Manchester band of Wonderwall|OASIS
-Large ensemble led by a conductor|ORCHESTRA
-Double-reed woodwind that tunes the ensemble|OBOE
-Interval of eight notes|OCTAVE
-Keyboard instrument with pipes|ORGAN
-Band of The Dark Side of the Moon|PINK FLOYD
-Instrument with 88 keys|PIANO
-Minneapolis star of Purple Rain|PRINCE
-Italian tenor famed for Nessun dorma|PAVAROTTI
-Composer of La Bohème|PUCCINI
-Rebellious genre of the Sex Pistols|PUNK
-Band of Bohemian Rhapsody|QUEEN
-Group of four musicians|QUARTET
-Producer of Michael Jackson's Thriller|QUINCY JONES
-British name for an eighth note|QUAVER
-Jamaican music of Bob Marley|REGGAE
-Band of Keith Richards and Charlie Watts|ROLLING STONES
-Singer of Umbrella, born in Barbados|RIHANNA
-English band of OK Computer|RADIOHEAD
-Punk band of Blitzkrieg Bop|RAMONES
-Rhythmic spoken vocals over a beat|RAP
-Colombian singer of Hips Don't Lie|SHAKIRA
-Instrument invented by Adolphe Sax|SAXOPHONE
-Viennese composer of the Unfinished Symphony|SCHUBERT
-Highest female voice|SOPRANO
-New Jersey rocker known as the Boss|SPRINGSTEEN
-Russian composer of The Rite of Spring|STRAVINSKY
-Streaming service with a green logo|SPOTIFY
-Composer of Swan Lake|TCHAIKOVSKY
-Singer behind the Eras Tour|TAYLOR SWIFT
-Brass instrument with three valves|TRUMPET
-Speed of a piece of music|TEMPO
-Singer of What's Love Got to Do with It|TINA TURNER
-Best-selling album of all time, released in 1982|THRILLER
-Irish band fronted by Bono|U2
-Small four-string instrument from Hawaii|UKULELE
-R&B singer of Yeah!|USHER
-Duet by Queen and David Bowie from 1981|UNDER PRESSURE
-MTV series of acoustic concerts|UNPLUGGED
-Smallest, highest string instrument of the orchestra|VIOLIN
-Composer of The Four Seasons|VIVALDI
-Italian composer of Aida|VERDI
-Record format that spins at 33 rpm|VINYL
-String instrument between the violin and the cello|VIOLA
-Rock band of Jump, named after two brothers|VAN HALEN
-Composer of the Ring cycle|WAGNER
-Dance in three-four time|WALTZ
-Festival of peace and music in 1969|WOODSTOCK
-Singer of I Will Always Love You|WHITNEY HOUSTON
-Canadian singer of Blinding Lights|WEEKND
-Singer of Back to Black|WINEHOUSE
-Percussion instrument with wooden bars|XYLOPHONE
-Hit of 1980 by Olivia Newton-John and ELO|XANADU
-Posthumous Michael Jackson album of 2014|XSCAPE
-English band of Making Plans for Nigel|XTC
-Beatles ballad that came to Paul in a dream|YESTERDAY
-Disco anthem of the Village People|YMCA
-Coldplay's breakthrough single of 2000|YELLOW
-Alpine singing that flips between registers|YODEL
-Prog band of Owner of a Lonely Heart|YES
-Texas blues-rock trio with long beards|ZZ TOP
-Experimental rocker Frank|ZAPPA
-Flat stringed instrument of The Third Man theme|ZITHER
-Former One Direction member Malik|ZAYN
-Bowie's alien rock alter ego|ZIGGY STARDUST`,
-sp:`Boxer who called himself The Greatest|ALI
-Sport of bows and targets|ARCHERY
-London club nicknamed the Gunners|ARSENAL
-First Black man to win Wimbledon|ASHE
-Track and field as a whole|ATHLETICS
-Tennis grand slam in Melbourne|AUSTRALIAN OPEN
-Sport invented by James Naismith|BASKETBALL
-Sport of pitchers and home runs|BASEBALL
-Catalan club of the Camp Nou|BARCELONA
-Sport of gloves and rounds|BOXING
-English number 7 famed for his free kicks|BECKHAM
-Racket sport with a shuttlecock|BADMINTON
-Sport of wickets and overs|CRICKET
-Portuguese forward known as CR7|CRISTIANO RONALDO
-Sport of sliding stones on ice|CURLING
-Romanian gymnast with the first Olympic perfect 10|COMANECI
-Europe's top club football competition|CHAMPIONS LEAGUE
-NBA team of Michael Jordan's six titles|CHICAGO BULLS
-Board game of kings and queens|CHESS
-Serbian with a record number of grand slams|DJOKOVIC
-Athletics contest of ten events|DECATHLON
-Sport of plunging from a board into a pool|DIVING
-Pub game with a bullseye|DARTS
-Use of banned performance-enhancing drugs|DOPING
-Running with the ball past defenders|DRIBBLE
-Liverpool's blue city rivals|EVERTON
-Olympic sports on horseback|EQUESTRIAN
-Heaviest thrusting sword in fencing|EPEE
-Golf score of two under par on a hole|EAGLE
-Winner of the 1966 World Cup|ENGLAND
-Competitive video gaming|ESPORTS
-Swiss tennis great with 20 grand slams|FEDERER
-Premier series of motor racing|FORMULA ONE
-World football's governing body|FIFA
-Sport of foil and sabre|FENCING
-Italian racing team in red|FERRARI
-Winter sport of jumps and spins|FIGURE SKATING
-Sport of birdies and bogeys|GOLF
-Sport of beam, vault and floor|GYMNASTICS
-Ice hockey's "Great One"|GRETZKY
-Top title in chess|GRANDMASTER
-Player who guards the net|GOALKEEPER
-The four biggest tennis tournaments|GRAND SLAM
-British seven-time F1 world champion|HAMILTON
-Sport of sticks and a puck|HOCKEY
-Team sport of throwing a ball into a goal|HANDBALL
-Three goals by one player in a match|HAT-TRICK
-Track race over barriers|HURDLES
-Norwegian striker of Manchester City|HAALAND
-Body that runs the Olympic Games|IOC
-Triathlon that ends with a full marathon|IRONMAN
-American oval race of 500 miles|INDY 500
-Goalkeeper who captained Spain to the 2010 World Cup|IKER CASILLAS
-Scorer of the winning goal in the 2010 World Cup final|INIESTA
-Basketball icon who wore number 23 in Chicago|JORDAN
-Japanese martial art of throws|JUDO
-Turin club in black and white stripes|JUVENTUS
-Spear-throwing event|JAVELIN
-Rider of a racehorse|JOCKEY
-Martial art from Okinawa meaning "empty hand"|KARATE
-First name of French forward Mbappé|KYLIAN
-Lakers legend nicknamed the Black Mamba|KOBE BRYANT
-US horse race at Churchill Downs|KENTUCKY DERBY
-Paddle sport in a closed boat|KAYAKING
-Russian chess champion Garry|KASPAROV
-All-time top scorer of the NBA|LEBRON JAMES
-Los Angeles NBA team in purple and gold|LAKERS
-English club that plays at Anfield|LIVERPOOL
-French car race that lasts 24 hours|LE MANS
-Sled sport raced lying on your back|LUGE
-Polish striker Robert|LEWANDOWSKI
-Argentine with eight Ballon d'Or awards|MESSI
-Race of 42.195 km|MARATHON
-Argentine of the "Hand of God" goal|MARADONA
-Club that plays at Old Trafford|MANCHESTER UNITED
-Top class of motorcycle racing|MOTOGP
-Principality with a famous street grand prix|MONACO
-Spaniard known as the King of Clay|NADAL
-North American basketball league|NBA
-American football league|NFL
-Brazilian forward who joined PSG for a record fee|NEYMAR
-Tennis great with nine Wimbledon singles titles|NAVRATILOVA
-German star of the Dallas Mavericks|NOWITZKI
-Games held every four years|OLYMPICS
-Rule about being behind the last defender|OFFSIDE
-Stadium of Manchester United|OLD TRAFFORD
-Sprinter who won four golds in Berlin in 1936|OWENS
-Dominant Lakers centre Shaquille|O'NEAL
-Scoring against your own team|OWN GOAL
-Brazilian who won three World Cups|PELE
-Spot kick from 11 metres|PENALTY
-Swimmer with 23 Olympic gold medals|PHELPS
-Sport on horseback with mallets|POLO
-Informal name for table tennis|PING-PONG
-French club of the Parc des Princes|PSG
-Games for athletes with disabilities|PARALYMPICS
-Play caller of American football|QUARTERBACK
-Host of the 2022 World Cup|QATAR
-Round of the last eight|QUARTERFINAL
-Marquess whose rules govern boxing|QUEENSBERRY
-Spanish club with the most European Cups|REAL MADRID
-Sport of scrums and line-outs|RUGBY
-Brazilian striker nicknamed O Fenômeno|RONALDO
-Official who enforces the rules|REFEREE
-Home of the French Open|ROLAND GARROS
-Team race with a baton|RELAY
-Boat racing with oars|ROWING
-American with 23 grand slam singles titles|SERENA WILLIAMS
-German seven-time F1 world champion|SCHUMACHER
-Japanese wrestling in a ring of straw|SUMO
-Championship game of the NFL|SUPER BOWL
-Cue game of reds and colours|SNOOKER
-Riding waves on a board|SURFING
-Golden State's three-point master|STEPHEN CURRY
-Golfer with 15 majors|TIGER WOODS
-Cycling's most famous race|TOUR DE FRANCE
-Korean martial art of kicks|TAEKWONDO
-Racket sport of aces and deuce|TENNIS
-Event of swimming, cycling and running|TRIATHLON
-Rugby score worth five points|TRY
-Heavyweight boxer known as Iron Mike|TYSON
-Fastest man in history|USAIN BOLT
-Mixed martial arts body with the Octagon|UFC
-Official of baseball and cricket|UMPIRE
-First World Cup hosts and winners, in 1930|URUGUAY
-European football's governing body|UEFA
-Tennis grand slam in New York|US OPEN
-Sport of spikes and sets over a net|VOLLEYBALL
-Video assistant referee|VAR
-Dutch F1 champion Max|VERSTAPPEN
-Spain's grand cycling tour|VUELTA
-Gymnastics apparatus you sprint toward|VAULT
-Arena for track cycling|VELODROME
-Tennis tournament played on grass in London|WIMBLEDON
-Football's biggest tournament|WORLD CUP
-Sport of pins and holds|WRESTLING
-Pool sport with seven players a side|WATER POLO
-Sport of the snatch and the clean and jerk|WEIGHTLIFTING
-London stadium with a giant arch|WEMBLEY
-Barcelona midfield maestro, World Cup winner in 2010|XAVI
-Extreme sports event of skateboarding and BMX|X GAMES
-Spring American football league relaunched in 2020|XFL
-Basque midfielder of Liverpool and Real Madrid|XABI ALONSO
-New York baseball team in pinstripes|YANKEES
-Chinese giant of the Houston Rockets|YAO MING
-Booking shown before a red|YELLOW CARD
-Leader's shirt at the Tour de France|YELLOW JERSEY
-Soviet goalkeeper called the Black Spider|YASHIN
-Sport of racing sailing boats|YACHTING
-French star sent off in the 2006 World Cup final|ZIDANE
-Machine that resurfaces ice rinks|ZAMBONI
-First name of Swedish striker Ibrahimović|ZLATAN
-Brazilian number 10 called the White Pelé|ZICO
-Italian keeper who won the World Cup at 40|ZOFF`,
-pc:`Mobile game of catapults and green pigs|ANGRY BIRDS
-Ubisoft series of hooded killers through history|ASSASSIN'S CREED
-Japanese animation|ANIME
-Party game of crewmates and impostors|AMONG US
-Nintendo life sim on a peaceful island|ANIMAL CROSSING
-Console pioneer behind Pong|ATARI
-Manga about humanity behind giant walls|ATTACK ON TITAN
-Dark Knight of DC Comics|BATMAN
-Studio behind World of Warcraft|BLIZZARD
-Mattel fashion doll|BARBIE
-Mario's spiky turtle nemesis|BOWSER
-Online journal, short for weblog|BLOG
-Superhero king of Wakanda|BLACK PANTHER
-Shooter series with Modern Warfare|CALL OF DUTY
-Mobile puzzle game of matching sweets|CANDY CRUSH
-Dressing up as a fictional character|COSPLAY
-Sid Meier's strategy series|CIVILIZATION
-Valve's tactical shooter of bombs and defusals|COUNTER-STRIKE
-Board game of murder with Colonel Mustard|CLUEDO
-Ape who throws barrels at Mario|DONKEY KONG
-Shooter of 1993 full of demons|DOOM
-Goku's anime series|DRAGON BALL
-Blizzard's action RPG set in Sanctuary|DIABLO
-Comics publisher of Superman|DC
-Chat app popular with gamers|DISCORD
-Tabletop RPG played with a twenty-sided die|DUNGEONS & DRAGONS
-Small picture used in messages|EMOJI
-Bethesda fantasy series that includes Skyrim|ELDER SCROLLS
-FromSoftware's open-world hit of 2022|ELDEN RING
-Studio behind Fortnite|EPIC GAMES
-Hidden surprise in a game or film|EASTER EGG
-Fox-like Pokémon with many evolutions|EEVEE
-Battle royale with a Battle Bus|FORTNITE
-Square Enix RPG series with chocobos|FINAL FANTASY
-EA's football series until 2023|FIFA
-Post-apocalyptic RPG series with Vaults|FALLOUT
-Stories written by fans about existing characters|FAN FICTION
-Fear of missing out|FOMO
-Rockstar's open-world crime series|GRAND THEFT AUTO
-Nintendo's handheld of 1989|GAME BOY
-Short looping image format|GIF
-Series of the Spartan warrior Kratos|GOD OF WAR
-Saiyan hero of Dragon Ball|GOKU
-Racing series on PlayStation since 1997|GRAN TURISMO
-Xbox shooter starring Master Chief|HALO
-The symbol # used to tag posts|HASHTAG
-Valve shooter starring Gordon Freeman|HALF-LIFE
-Sanrio's white character with a red bow|HELLO KITTY
-Green giant of the Avengers|HULK
-Blizzard's digital card game|HEARTHSTONE
-Person paid to promote products to followers|INFLUENCER
-Marvel's armoured Avenger|IRON MAN
-Photo app with Stories and Reels|INSTAGRAM
-Games made by small independent studios|INDIE
-Anime genre of heroes sent to another world|ISEKAI
-Clown-faced enemy of Batman|JOKER
-Pink Pokémon that sings foes to sleep|JIGGLYPUFF
-Detachable controller of the Nintendo Switch|JOY-CON
-Game of pulling blocks from a tower|JENGA
-Role-playing games from Japan, for short|JRPG
-DC's superhero team|JUSTICE LEAGUE
-Nintendo's pink puffball|KIRBY
-Crossover series of Disney and Final Fantasy|KINGDOM HEARTS
-Creator of Metal Gear|KOJIMA
-Spartan hero of God of War|KRATOS
-Japanese word for cute culture|KAWAII
-Superman's home planet|KRYPTON
-Riot's arena game of champions and lanes|LEAGUE OF LEGENDS
-Hero of Hyrule in a green tunic|LINK
-Mario's taller brother|LUIGI
-Heroine of Tomb Raider|LARA CROFT
-Brick toy with its own films and games|LEGO
-Naughty Dog's game of Joel and Ellie|LAST OF US
-Nintendo's plumber mascot|MARIO
-Blocky sandbox game with Creepers|MINECRAFT
-Japanese comics|MANGA
-Viral image with a caption|MEME
-Comics home of Spider-Man|MARVEL
-Board game of Boardwalk and Park Place|MONOPOLY
-Fighting game famous for its fatalities|MORTAL KOMBAT
-Japanese maker of the Switch|NINTENDO
-Ninja with a nine-tailed fox inside him|NARUTO
-Mocking name for a beginner|NOOB
-Game character not controlled by a player|NPC
-Rainbow-trailing feline meme with a pastry body|NYAN CAT
-Streaming home of Stranger Things|NETFLIX
-Blizzard's hero shooter with Tracer|OVERWATCH
-Pirate manga with Monkey D. Luffy|ONE PIECE
-Devoted fan of anime and manga|OTAKU
-Anime hero who wins with a single hit|ONE PUNCH MAN
-VR headset brand bought by Facebook in 2014|OCULUS
-Franchise of pocket monsters|POKEMON
-Sony's console brand|PLAYSTATION
-Yellow dot-eater chased by ghosts|PAC-MAN
-Atari's table tennis game of 1972|PONG
-Electric mouse and franchise mascot|PIKACHU
-Valve puzzle game with a promised cake|PORTAL
-Audio show you subscribe to|PODCAST
-id Software's shooter of 1996|QUAKE
-Arcade hopper on a pyramid of cubes|Q*BERT
-Broomstick sport of the wizarding world|QUIDDITCH
-Task given to a hero in an RPG|QUEST
-Platform of user-made games paid for in Robux|ROBLOX
-Capcom's zombie horror series|RESIDENT EVIL
-Studio behind Grand Theft Auto|ROCKSTAR
-Football played with jet-powered cars|ROCKET LEAGUE
-Forum site made of communities called subs|REDDIT
-Prank link to a Rick Astley video|RICKROLL
-Sega's blue hedgehog|SONIC
-Life simulation series spoken in Simlish|SIMS
-Web-slinger from Queens|SPIDER-MAN
-Capcom's brawler with Ryu and Ken|STREET FIGHTER
-The Man of Steel|SUPERMAN
-Valve's PC game store|STEAM
-Bethesda's dragon-filled RPG of 2011|SKYRIM
-Photo you take of yourself|SELFIE
-Falling-block puzzle from the Soviet Union|TETRIS
-Live-streaming site for gamers|TWITCH
-Short-video app of viral dances|TIKTOK
-Lara Croft's series|TOMB RAIDER
-What a popular topic is said to be doing online|TRENDING
-Someone who posts just to provoke|TROLL
-Digital pet in an egg-shaped keychain|TAMAGOTCHI
-PlayStation series with Nathan Drake|UNCHARTED
-Card game of matching colours and Wild cards|UNO
-Indie RPG where no one has to die|UNDERTALE
-Opening a new product on camera|UNBOXING
-French publisher of Assassin's Creed|UBISOFT
-Riot's tactical shooter with agents|VALORANT
-Company behind Steam and Half-Life|VALVE
-Online video diary|VLOG
-Spreading rapidly online|VIRAL
-Streamer who uses an animated avatar|VTUBER
-Marvel's symbiote antihero|VENOM
-Blizzard's online realm of Azeroth|WORLD OF WARCRAFT
-Nintendo's motion-control console of 2006|WII
-Fantasy series of the monster hunter Geralt|WITCHER
-Mario's greedy rival in yellow|WARIO
-Daily five-letter guessing game|WORDLE
-Marvel's clawed mutant|WOLVERINE
-Amazon warrior of DC|WONDER WOMAN
-Microsoft's console|XBOX
-Marvel's mutant team|X-MEN
-Turn-based strategy series about an alien invasion|XCOM
-Monolith Soft RPG series on Nintendo consoles|XENOBLADE
-Mario's green dinosaur|YOSHI
-Video site of vloggers and let's plays|YOUTUBE
-Card-duelling anime and game|YU-GI-OH
-You only live once|YOLO
-Sega crime series later renamed Like a Dragon|YAKUZA
-Princess of Hyrule|ZELDA
-Insect-like swarm race of StarCraft|ZERG
-Three-sword swordsman of One Piece|ZORO
-Video-call app that turned into a pandemic meme|ZOOM
-Undead enemy of countless games|ZOMBIE`,
-fd:`Fruit that is mashed into guacamole|AVOCADO
-Fruit pressed for cider|APPLE
-Nut ground into marzipan|ALMOND
-Pasta cooked firm "to the tooth"|AL DENTE
-Italian starter course|ANTIPASTO
-Thistle-like vegetable with a heart|ARTICHOKE
-Long French loaf|BAGUETTE
-Mexican wrap of a flour tortilla|BURRITO
-Layered filo pastry with nuts and syrup|BAKLAVA
-Beetroot soup of Eastern Europe|BORSCHT
-Green vegetable shaped like little trees|BROCCOLI
-Spiced rice dish of South Asia|BIRYANI
-Late-morning meal|BRUNCH
-French crescent pastry|CROISSANT
-Spice from tree bark|CINNAMON
-Italian coffee with foamed milk|CAPPUCCINO
-Sparkling wine from a French region|CHAMPAGNE
-Spiced sauce dish of India|CURRY
-Delicacy of salted fish eggs|CAVIAR
-Peruvian fish cured in citrus juice|CEVICHE
-Chinese small bites served in steamers|DIM SUM
-Turkish meat sliced from a vertical spit|DONER
-Ring of fried dough|DOUGHNUT
-Sweet course at the end of a meal|DESSERT
-Spiky, smelly fruit of Southeast Asia|DURIAN
-Stuffed vine leaves|DOLMA
-Indian lentil stew|DAL
-Small, strong Italian coffee|ESPRESSO
-Choux pastry topped with chocolate|ECLAIR
-Latin American stuffed turnover|EMPANADA
-Soybeans served in the pod|EDAMAME
-Dutch cheese in red wax|EDAM
-Snails as a French dish|ESCARGOT
-Purple vegetable also called aubergine|EGGPLANT
-Swiss pot of melted cheese|FONDUE
-Fried chickpea balls of the Middle East|FALAFEL
-Greek brined white cheese|FETA
-Italian flatbread with olive oil|FOCACCIA
-Mexican grilled strips served in tortillas|FAJITAS
-Delicacy of fattened liver|FOIE GRAS
-Avocado dip|GUACAMOLE
-Italian ice cream|GELATO
-Italian potato dumplings|GNOCCHI
-Hungarian paprika stew|GOULASH
-Cold Spanish tomato soup|GAZPACHO
-Pungent bulb divided into cloves|GARLIC
-Chickpea and sesame dip|HUMMUS
-Sweet food made by bees|HONEY
-Scottish dish cooked in a sheep's stomach|HAGGIS
-Grilling cheese from Cyprus|HALLOUMI
-Beef patty in a bun|HAMBURGER
-North African chili paste|HARISSA
-Frozen dairy dessert|ICE CREAM
-Sugary coating on a cake|ICING
-South Indian steamed rice cake|IDLI
-Ethiopian spongy flatbread|INJERA
-Hoppy beer style, India pale ale for short|IPA
-Hot green Mexican chili|JALAPENO
-Creole rice dish from Louisiana|JAMBALAYA
-Fragrant Thai rice variety|JASMINE
-Spanish cured ham|JAMON
-Strips of dried meat|JERKY
-Korean fermented cabbage|KIMCHI
-Grilled meat on a skewer|KEBAB
-Tomato sauce for fries|KETCHUP
-Fuzzy fruit with green flesh|KIWI
-Fermented milk drink from the Caucasus|KEFIR
-Curly leafy cabbage hailed as a superfood|KALE
-Turkish meatballs|KOFTE
-Layered pasta bake|LASAGNA
-Sour yellow citrus|LEMON
-Turkish delight, in Turkish|LOKUM
-Indian yogurt drink|LASSI
-Pricey shellfish with big claws|LOBSTER
-Small pulses used in dal|LENTILS
-Cheese on a Margherita|MOZZARELLA
-Japanese soybean paste for soup|MISO
-Tropical stone fruit prized in India|MANGO
-Greek bake of aubergine and minced meat|MOUSSAKA
-French almond sandwich biscuit in pastel colours|MACARON
-Japanese powdered green tea|MATCHA
-Cocktail of tequila and lime|MARGARITA
-Indian flatbread baked in a tandoor|NAAN
-Tortilla chips with melted cheese|NACHOS
-Hazelnut cocoa spread|NUTELLA
-Seaweed sheet wrapped around sushi|NORI
-Long strands of wheat or rice dough in Asian soups|NOODLES
-Spice grated over eggnog|NUTMEG
-Small fruit pressed for Mediterranean oil|OLIVE
-Folded egg dish|OMELETTE
-Herb sprinkled on pizza|OREGANO
-Shellfish that can make pearls|OYSTER
-Greek anise spirit|OUZO
-Japanese savoury pancake|OKONOMIYAKI
-Flat pie from Naples|PIZZA
-Spanish rice dish from Valencia|PAELLA
-Italian staple that includes penne and fusilli|PASTA
-Sauce of basil and pine nuts|PESTO
-Vietnamese noodle soup|PHO
-Italian hard cheese for grating|PARMESAN
-Boat-shaped Turkish flatbread|PIDE
-French savoury egg tart|QUICHE
-Andean seed cooked like a grain|QUINOA
-Tortilla folded over melted cheese|QUESADILLA
-Hard yellow fruit made into jelly|QUINCE
-Japanese noodle soup|RAMEN
-Creamy Italian rice dish|RISOTTO
-Vegetable stew from Provence|RATATOUILLE
-Italian stuffed pasta squares|RAVIOLI
-Caribbean spirit made from sugarcane|RUM
-Anise spirit of Turkey|RAKI
-French blue cheese of sheep's milk|ROQUEFORT
-Japanese dish of vinegared rice|SUSHI
-World's costliest spice|SAFFRON
-Raw fish sliced and served without rice|SASHIMI
-Japanese rice wine|SAKE
-Long, thin pasta|SPAGHETTI
-Fried triangular pastry of India|SAMOSA
-German fermented cabbage|SAUERKRAUT
-Light baked dish of whipped egg whites|SOUFFLE
-Coffee-soaked Italian dessert|TIRAMISU
-Folded Mexican tortilla|TACO
-Soybean curd|TOFU
-Spanish small plates|TAPAS
-Agave spirit of Mexico|TEQUILA
-Sesame paste|TAHINI
-Japanese battered frying|TEMPURA
-Yellow spice of curry powder|TURMERIC
-Thick Japanese wheat noodles|UDON
-The savoury fifth taste|UMAMI
-East African maize porridge|UGALI
-Japanese freshwater eel|UNAGI
-Flavour from an orchid pod|VANILLA
-Clear spirit of Russia and Poland|VODKA
-Sour liquid for pickling|VINEGAR
-Salad dressing of oil and something sour|VINAIGRETTE
-Person who eats no animal products|VEGAN
-Meat of a calf|VEAL
-Green Japanese horseradish paste|WASABI
-Batter cake with a grid pattern|WAFFLE
-Spirit that may be Scotch or bourbon|WHISKY
-Chinese round-bottomed pan|WOK
-Chinese dumpling served in soup|WONTON
-Nut that looks like a brain|WALNUT
-Drink of fermented grapes|WINE
-Shanghai soup dumplings|XIAOLONGBAO
-Gum used to thicken sauces|XANTHAN
-Aztec word behind "chocolate"|XOCOLATL
-Sugar substitute in chewing gum|XYLITOL
-Fermented milk food|YOGURT
-Japanese grilled chicken skewers|YAKITORI
-Fragrant Japanese citrus|YUZU
-Starchy tuber of West Africa|YAM
-South American caffeinated infusion|YERBA MATE
-Green summer squash also called courgette|ZUCCHINI
-Grated citrus peel|ZEST
-Middle Eastern blend of thyme and sesame|ZA'ATAR
-Tube pasta often baked|ZITI
-Italian custard with Marsala|ZABAGLIONE`,
-my:`Greek goddess of love|APHRODITE
-Greek god of music and the Sun|APOLLO
-Greek goddess of wisdom|ATHENA
-Hero with a weak heel|ACHILLES
-Norse realm of the gods|ASGARD
-Jackal-headed god of Egypt|ANUBIS
-Grey she-wolf of Turkic legend|ASENA
-Founder of Buddhism|BUDDHA
-Hindu creator god|BRAHMA
-Norse god of light killed by mistletoe|BALDR
-Roman god of wine|BACCHUS
-Tower of the confusion of languages|BABEL
-Cat goddess of Egypt|BASTET
-Holy book of Christianity|BIBLE
-Three-headed dog of Hades|CERBERUS
-Half man, half horse|CENTAUR
-One-eyed giant|CYCLOPS
-Roman god of love with a bow|CUPID
-Ferryman of the dead|CHARON
-Titan father of Zeus|CRONUS
-Roman goddess of grain|CERES
-Greek god of wine|DIONYSUS
-Roman goddess of the hunt|DIANA
-Site of Apollo's famous oracle|DELPHI
-Greek goddess of the harvest|DEMETER
-Hindu festival of lights|DIWALI
-Craftsman who built the Labyrinth|DAEDALUS
-Cosmic law and duty in Indian religions|DHARMA
-Garden of Adam and Eve|EDEN
-Greek god of desire|EROS
-Paradise of the Greek heroes|ELYSIUM
-Lord of the underworld in Turkic myth|ERLIK
-Christian feast of the Resurrection|EASTER
-Muslim festival at the end of Ramadan|EID
-Norse goddess of love and beauty|FREYA
-Monstrous wolf of Norse myth|FENRIR
-Wife of Odin|FRIGG
-Roman goddess of flowers|FLORA
-Greek goddesses of vengeance|FURIES
-Roman goddess of luck|FORTUNA
-Elephant-headed Hindu god|GANESHA
-Sumerian king who sought immortality|GILGAMESH
-Earth goddess of the Greeks|GAIA
-Snake-haired monster such as Medusa|GORGON
-Biblical giant slain by David|GOLIATH
-Half lion, half eagle|GRIFFIN
-Holy cup sought by Arthur's knights|GRAIL
-Hero of the twelve labours|HERCULES
-Greek god of the underworld|HADES
-Messenger god with winged sandals|HERMES
-Queen of the Greek gods|HERA
-Falcon-headed god of Egypt|HORUS
-Many-headed serpent of Lerna|HYDRA
-Queen whose abduction started the Trojan War|HELEN
-Egyptian goddess, wife of Osiris|ISIS
-Boy who flew too close to the Sun|ICARUS
-Mesopotamian goddess of love and war|ISHTAR
-Religion whose holy book is the Quran|ISLAM
-Hindu god of thunder|INDRA
-Greek goddess of the rainbow|IRIS
-King of the Roman gods|JUPITER
-Queen of the Roman gods|JUNO
-Two-faced Roman god of beginnings|JANUS
-Leader of the Argonauts|JASON
-City holy to Jews, Christians and Muslims|JERUSALEM
-Prophet swallowed by a great fish|JONAH
-Flute-playing Hindu god of the Bhagavad Gita|KRISHNA
-Fierce Hindu goddess of time and destruction|KALI
-Law of moral cause and effect|KARMA
-Cube-shaped shrine in Mecca|KAABA
-Giant sea monster of Scandinavian legend|KRAKEN
-Food that follows Jewish dietary law|KOSHER
-Norse trickster god|LOKI
-Hindu goddess of wealth|LAKSHMI
-Maze of the Minotaur|LABYRINTH
-River of forgetfulness in the Greek underworld|LETHE
-Biblical sea monster|LEVIATHAN
-Forty days of fasting before Easter|LENT
-Gorgon whose gaze turned people to stone|MEDUSA
-Bull-headed monster of Crete|MINOTAUR
-Roman god of war|MARS
-Hammer of Thor|MJOLNIR
-King with the golden touch|MIDAS
-Holiest city of Islam|MECCA
-Prophet who received the Ten Commandments|MOSES
-Roman god of the sea|NEPTUNE
-Greek goddess of victory|NIKE
-Youth who fell in love with his reflection|NARCISSUS
-State of liberation in Buddhism|NIRVANA
-Builder of the Ark|NOAH
-Greek goddess of retribution|NEMESIS
-One-eyed chief of the Norse gods|ODIN
-Mountain home of the Greek gods|OLYMPUS
-Egyptian god of the afterlife|OSIRIS
-Musician who went to the underworld for Eurydice|ORPHEUS
-Hero of the long voyage home to Ithaca|ODYSSEUS
-Priestess of prophecy at Delphi|ORACLE
-Greek god of the sea|POSEIDON
-Titan who stole fire for humans|PROMETHEUS
-First woman of Greek myth, opener of the jar|PANDORA
-Winged horse|PEGASUS
-Slayer of Medusa|PERSEUS
-Bird reborn from its ashes|PHOENIX
-Queen of the underworld, daughter of Demeter|PERSEPHONE
-Feathered serpent god of the Aztecs|QUETZALCOATL
-Holy book of Islam|QURAN
-Hooved, scaly creature of Chinese legend|QILIN
-Early Roman god identified with Romulus|QUIRINUS
-Egyptian sun god|RA
-Norse end of the world|RAGNAROK
-Twin founder of Rome|ROMULUS
-Hindu epic of a prince and his wife Sita|RAMAYANA
-Islamic month of fasting|RAMADAN
-Titaness mother of Zeus|RHEA
-Hindu god of destruction|SHIVA
-King forever pushing a boulder uphill|SISYPHUS
-Riddle-asking monster of Thebes|SPHINX
-River of the Greek underworld that oaths were sworn on|STYX
-Singers who lured sailors to their doom|SIRENS
-Egyptian god of chaos who killed Osiris|SET
-Jewish day of rest|SABBATH
-Norse god of thunder|THOR
-Sky god of the ancient Turks|TENGRI
-Race of giants before the Olympians|TITANS
-Scroll of Jewish scripture|TORAH
-Ibis-headed Egyptian god of writing|THOTH
-Hero who slew the Minotaur|THESEUS
-Deepest pit of the Greek underworld|TARTARUS
-Greek sky god, father of the Titans|URANUS
-Roman name of Odysseus|ULYSSES
-Turkic goddess of fertility and children|UMAY
-Horned horse of legend|UNICORN
-Creator god of Altai Turkic belief|ULGEN
-Ancient philosophical texts of Hinduism|UPANISHADS
-Roman goddess of love|VENUS
-Hall of slain Norse warriors|VALHALLA
-Hindu preserver god|VISHNU
-Roman god of fire and the forge|VULCAN
-Maidens who choose the slain|VALKYRIES
-Oldest Hindu scriptures|VEDAS
-Roman goddess of the hearth|VESTA
-Anglo-Saxon name of Odin|WODEN
-Person who becomes a beast at the full moon|WEREWOLF
-The Monkey King of Journey to the West|WUKONG
-Modern pagan religion of witchcraft|WICCA
-Two-legged winged dragon|WYVERN
-Underworld of the Maya|XIBALBA
-Dog-headed Aztec god, twin of Quetzalcoatl|XOLOTL
-Immortal horse of Achilles|XANTHUS
-Sacred Greek duty of hospitality|XENIA
-World tree of Norse myth|YGGDRASIL
-Jewish Day of Atonement|YOM KIPPUR
-Hindu god of death|YAMA
-Abominable snowman of the Himalayas|YETI
-Dark, passive half of a Chinese duality|YIN
-First giant of Norse creation|YMIR
-King of the Greek gods|ZEUS
-Ancient Persian prophet|ZOROASTER
-Greek god of the west wind|ZEPHYRUS
-Japanese school of meditative Buddhism|ZEN
-Biblical name for the hill of Jerusalem|ZION`};
+Irish poet of The Second Coming|YEATS|YEVTUSHENKO;YOUNG;YESENIN
+Jester whose skull Hamlet holds|YORICK|YORK;YOUNG SIWARD;YOUNG CLIFFORD
+Bombardier hero of Catch-22|YOSSARIAN|YURI ZHIVAGO;YOUNG WERTHER;YEOBRIGHT
+Brutish humans in Gulliver's Travels|YAHOOS|YETIS;YEOMEN;YOKELS
+French author of Germinal|ZOLA|ZWEIG;ZAMYATIN;ZUSAK
+Exuberant Greek of the Kazantzakis novel|ZORBA|ZENO;ZHIVAGO;ZADIG
+Pasternak's doctor and poet|ZHIVAGO|ZOSIMA;ZORBA;ZADIG
+Prophet who "spoke" in Nietzsche's book|ZARATHUSTRA|ZENO;ZEUS;ZOSIMA
+Austrian author of Chess Story|ZWEIG|ZOLA;ZUCKMAYER;ZAMYATIN`,
+fi:`James Cameron's film set on Pandora|AVATAR|ALIENS;ABYSS;ALITA
+Ridley Scott's space horror of 1979|ALIEN|ALTERED STATES;APOCALYPSE NOW;ALPHAVILLE
+Disney film with a genie in a lamp|ALADDIN|ARISTOCATS;ATLANTIS;ANASTASIA
+French film of 2001 about a shy Paris waitress|AMELIE|AMOUR;ANGEL-A;ASTERIX
+Marvel team of Iron Man, Thor and Hulk|AVENGERS|ALPHA FLIGHT;A-FORCE;AGENTS OF SHIELD
+Caped crusader of Gotham City|BATMAN|BLADE;BLACK PANTHER;BANE
+Series about chemistry teacher Walter White|BREAKING BAD|BETTER CALL SAUL;BOARDWALK EMPIRE;BIG LOVE
+Surname of Agent 007|BOND|BOURNE;BAUER;BRISTOW
+Sci-fi film of 1982 about hunting replicants|BLADE RUNNER|BRAZIL;BRAINSTORM;BUCK ROGERS
+Mel Gibson's film about William Wallace|BRAVEHEART|BEN-HUR;BARRY LYNDON;BECKET
+Time-travel trilogy with a DeLorean|BACK TO THE FUTURE|BILL AND TED;BLADE RUNNER;BUTTERFLY EFFECT
+Classic of 1942 set in wartime Morocco|CASABLANCA|CITIZEN KANE;CLEOPATRA;CHARADE
+Silent star known as the Little Tramp|CHAPLIN|CHANEY;CAGNEY;CHEVALIER
+Orson Welles's masterpiece of 1941|CITIZEN KANE|CASABLANCA;CAT PEOPLE;CHIMES AT MIDNIGHT
+French film festival on the Riviera|CANNES|CABOURG;COGNAC;CLERMONT-FERRAND
+Pixar film set on the Day of the Dead|COCO|CARS;CINDERELLA;CORALINE
+Director of Titanic and Avatar|CAMERON|COPPOLA;CARPENTER;CUARON
+Star of Titanic, Inception and The Revenant|DICAPRIO|DEPP;DAMON;DE NIRO
+Sith lord in black armour|DARTH VADER|DARTH MAUL;DOOKU;DARTH SIDIOUS
+British series about a time-travelling alien|DOCTOR WHO|DAD'S ARMY;DOWNTON ABBEY;DOC MARTIN
+Disney's flying elephant|DUMBO|DONALD DUCK;DOPEY;DORY
+Sci-fi saga of the desert planet Arrakis|DUNE|DARK CITY;DISTRICT 9;DEEP IMPACT
+Period drama about the Crawley family|DOWNTON ABBEY|DALLAS;DYNASTY;DOCTOR THORNE
+Spielberg's friendly alien|E.T.|ELLIOTT;EWOK;EVE
+Award for excellence in American television|EMMY|EDGAR;ESPY;EISNER
+Star of The Good, the Bad and the Ugly|EASTWOOD|ESTEVEZ;ELLIOTT;ECKHART
+Horror film of 1973 about a possessed girl|EXORCIST|ERASERHEAD;EVIL DEAD;ENTITY
+Snow queen of Arendelle|ELSA|ESMERALDA;EILONWY;ELASTIGIRL
+Disney film about the sisters of Arendelle|FROZEN|FANTASIA;FERDINAND;FOX AND THE HOUND
+Sitcom about six pals in New York|FRIENDS|FRASIER;FULL HOUSE;FAMILY TIES
+Tom Hanks film about a runner from Alabama|FORREST GUMP|FIELD OF DREAMS;FARGO;FOOTLOOSE
+Film of 1999 whose first rule is not to talk about it|FIGHT CLUB|FARGO;FACE/OFF;FALLING DOWN
+Pixar film about a lost clownfish|FINDING NEMO|FINDING DORY;FLUSHED AWAY;FREE WILLY
+Italian director of La Dolce Vita|FELLINI|FRANCESCO ROSI;FULCI;FERRERI
+Mafia saga of the Corleone family|GODFATHER|GOODFELLAS;GOMORRAH;GANGS OF NEW YORK
+Series about the fight for the Iron Throne|GAME OF THRONES|GOTHAM;GRIMM;GOOD OMENS
+Ridley Scott epic starring Maximus|GLADIATOR|G.I. JANE;GANDHI;GODS AND GENERALS
+Japanese monster that stomps through Tokyo|GODZILLA|GORGO;GREMLIN;GOLLUM
+Musical of 1978 with Danny and Sandy|GREASE|GODSPELL;GIGI;GUYS AND DOLLS
+Film and television awards held every January|GOLDEN GLOBES|GRAMMYS;GOTHAM AWARDS;GOLDEN BEARS
+Director of Psycho and Vertigo|HITCHCOCK|HAWKS;HUSTON;HERZOG
+Boy wizard of an eight-film series|HARRY POTTER|HUGO CABRET;HICCUP;HERCULES
+Comedy about Kevin, left behind at Christmas|HOME ALONE|HOLIDAY INN;HOOK;HOCUS POCUS
+Star of Cast Away and Philadelphia|HANKS|HOFFMAN;HACKMAN;HARRELSON
+First name of the cannibal Dr Lecter|HANNIBAL|HAROLD;HECTOR;HORATIO
+Political drama with Frank Underwood|HOUSE OF CARDS|HOMELAND;HOUSE;HEROES
+Nolan's dream-heist film|INCEPTION|INSOMNIA;INTERSTELLAR;INSIDE MAN
+Archaeologist with a whip and a fedora|INDIANA JONES|INSPECTOR CLOUSEAU;ICHABOD CRANE;INIGO MONTOYA
+Tony Stark's armoured alter ego|IRON MAN|ICEMAN;INVISIBLE WOMAN;IRON FIST
+Pixar film starring Joy and Sadness|INSIDE OUT|INCREDIBLES;ICE AGE;IRON GIANT
+Nolan's space epic of 2014|INTERSTELLAR|INCEPTION;INSOMNIA;INDEPENDENCE DAY
+Spielberg's film about a dinosaur island resort|JURASSIC PARK|JAWS;JUMANJI;JUNGLE CRUISE
+Spielberg's shark thriller of 1975|JAWS|JURASSIC PARK;JUGGERNAUT;JEREMIAH JOHNSON
+Batman's clown nemesis|JOKER|JIGSAW;JAFAR;JABBA
+Order of knights with lightsabers|JEDI|JAWAS;JANISSARIES;JUSTICE LEAGUE
+Adventure about a magical board game|JUMANJI|JUNGLE BOOK;JACK;JUNIOR
+Star of Maleficent and Tomb Raider|JOLIE|JOHANSSON;JOVOVICH;JUDD
+Director of 2001: A Space Odyssey|KUBRICK|KAZAN;KASDAN;KRAMER
+Giant ape atop the Empire State Building|KING KONG|KONGA;KRAKEN;KING GHIDORAH
+Tarantino's revenge film with the Bride|KILL BILL|KICK-ASS;KUNG FU HUSTLE;KISS OF DEATH
+Japanese director of Seven Samurai|KUROSAWA|KITANO;KOBAYASHI;KORE-EDA
+DreamWorks film about Po, the Dragon Warrior|KUNG FU PANDA|KUBO;KARATE KID;KUNG FU HUSTLE
+Australian star of Moulin Rouge!|KIDMAN|KNIGHTLEY;KENDRICK;KUNIS
+Disney film about Simba|LION KING|LADY AND THE TRAMP;LILO AND STITCH;LITTLE MERMAID
+Series about plane-crash survivors on an island|LOST|LEFTOVERS;LUTHER;LIE TO ME
+Creator of Star Wars|LUCAS|LYNCH;LUMET;LEONE
+Musical of 2016 with Emma Stone and Ryan Gosling|LA LA LAND|LES MISERABLES;LADY BIRD;LOVE ACTUALLY
+Peter Jackson's Tolkien trilogy|LORD OF THE RINGS|LOVELY BONES;LEGEND;LABYRINTH
+Kung fu legend of Enter the Dragon|LEE|LI;LAU;LUNDGREN
+Film where Neo takes the red pill|MATRIX|MINORITY REPORT;MEMENTO;MAD MAX
+Japanese animator of Spirited Away|MIYAZAKI|MAKOTO SHINKAI;MAMORU HOSODA;MIIKE
+Star of Some Like It Hot|MONROE|MANSFIELD;MACLAINE;MINNELLI
+Disney film about a Polynesian voyager|MOANA|MULAN;MEET THE ROBINSONS;MARY POPPINS
+Series about 1960s advertising executives|MAD MEN|MODERN FAMILY;MASH;MIAMI VICE
+Star Wars series with Grogu|MANDALORIAN|MOON KNIGHT;MERLIN;MONK
+Director of The Dark Knight|NOLAN|NICHOLS;NEWELL;NOE
+The Chosen One, played by Keanu Reeves|NEO|NIOBE;NICK FURY;NAPOLEON DYNAMITE
+Streaming giant behind Stranger Things|NETFLIX|NBC;NICKELODEON;NOW TV
+Star of The Shining|NICHOLSON|NEWMAN;NEESON;NOLTE
+Clownfish searched for by his father|NEMO|NIGEL;NALA;NICK WILDE
+Silent vampire film of 1922|NOSFERATU|NAPOLEON;NIBELUNGEN;NINOTCHKA
+Statuette of the Academy Awards|OSCAR|OLIVIER;OBIE;OPHIR
+Nolan's film about the father of the atomic bomb|OPPENHEIMER|OUTBREAK;OBLIVION;OCTOBER SKY
+Jedi master who trains Luke and Anakin|OBI-WAN|OWEN LARS;ORSON KRENNIC;OOLA
+Heist film with George Clooney in Las Vegas|OCEAN'S ELEVEN|OUT OF SIGHT;ONE FINE DAY;OCTOPUSSY
+Hitchcock's thriller with the shower scene|PSYCHO|PEEPING TOM;PARADINE CASE;PLEASURE GARDEN
+Tarantino's film of 1994 with Jules and Vincent|PULP FICTION|PAYBACK;POINT BREAK;PLANET TERROR
+Studio behind Toy Story|PIXAR|PARAMOUNT;PATHE;PDI
+Star of Fight Club and Moneyball|PITT|PACINO;PENN;PHOENIX
+Bong Joon-ho's Best Picture winner|PARASITE|PIETA;POETRY;PAST LIVES
+Gangster series with Tommy Shelby|PEAKY BLINDERS|PENNY DREADFUL;POLDARK;PRISON BREAK
+Bond's gadget supplier|Q|QUARREL;QUINT;QUASIMODO
+Chess drama series with Beth Harmon|QUEEN'S GAMBIT|QUANTICO;QUEER EYE;QUANTUM LEAP
+Shark hunter captain in Jaws|QUINT|QUIGLEY;QUAID;QUARREL
+Daniel Craig's second Bond film|QUANTUM OF SOLACE|QUEEN'S GAMBIT;QUIZ SHOW;QUICK AND THE DEAD
+Robert Redford's 1994 film about a rigged TV contest|QUIZ SHOW|QUICK AND THE DEAD;QUILLS;QUIGLEY DOWN UNDER
+Stallone's boxer from Philadelphia|ROCKY|RAMBO;RAGING BULL;ROBOCOP
+Stallone's Vietnam veteran|RAMBO|ROCKY;ROBOCOP;RIGGS
+Pixar film about a rat who cooks|RATATOUILLE|RANGO;RIO;ROBOTS
+Star of Pretty Woman and Erin Brockovich|ROBERTS|RYAN;RYDER;RUSSO
+Hitchcock thriller seen from a wheelchair|REAR WINDOW|REBECCA;ROPE;RICH AND STRANGE
+Beeping droid companion of C-3PO|R2-D2|ROBBY THE ROBOT;RX-24;R5-D4
+Space saga of the Skywalker family|STAR WARS|STAR TREK;STARGATE;SERENITY
+Director of Jaws and E.T.|SPIELBERG|SCORSESE;SCOTT;SODERBERGH
+Animated family from Springfield|SIMPSONS|SMURFS;SOUTH PARK;SPONGEBOB
+Ogre of a DreamWorks swamp|SHREK|SID;SULLEY;STITCH
+Korean series of deadly childhood contests|SQUID GAME|SWEET HOME;SIGNAL;SKY CASTLE
+Mob boss series set in New Jersey|SOPRANOS|SUCCESSION;SHIELD;SONS OF ANARCHY
+Director of Taxi Driver and Goodfellas|SCORSESE|SPIELBERG;SCHRADER;STONE
+Epic of 1997 about a doomed ocean liner|TITANIC|TOWERING INFERNO;TWISTER;TROY
+Director of Reservoir Dogs|TARANTINO|TONY SCOTT;TERRY GILLIAM;TODD PHILLIPS
+Pixar film with Woody and Buzz|TOY STORY|TANGLED;TARZAN;TREASURE PLANET
+Schwarzenegger's cyborg assassin|TERMINATOR|TOTAL RECALL;TRUE LIES;TWINS
+Fighter pilot film with Maverick|TOP GUN|TOP SECRET;TORA TORA TORA;TUSKEGEE AIRMEN
+David Lynch series about Laura Palmer|TWIN PEAKS|TRUE DETECTIVE;TWILIGHT ZONE;TREME
+Pixar film with a house lifted by balloons|UP|UGLYDOLLS;UNDERDOG;UNCLE BUCK
+Clint Eastwood's Oscar-winning western of 1992|UNFORGIVEN|UNBREAKABLE;UNTOUCHABLES;URBAN COWBOY
+Film of 1987 with Kevin Costner as Eliot Ness|UNTOUCHABLES|UNFORGIVEN;USUAL SUSPECTS;UNDER SIEGE
+Studio with a spinning globe logo|UNIVERSAL|UNITED ARTISTS;UFA;UPA
+Star of Kill Bill|UMA THURMAN|URSULA ANDRESS;UZO ADUBA;UNA MERKEL
+Hitchcock film about a fear of heights|VERTIGO|VIDEODROME;VALKYRIE;VANILLA SKY
+Italian film festival of the Golden Lion|VENICE|VERONA;VIAREGGIO;VITERBO
+Dystopian film with a Guy Fawkes mask|V FOR VENDETTA|VALKYRIE;VIDEODROME;VANILLA SKY
+Series about the Norse raider Ragnar|VIKINGS|VERA;VEEP;VICTORIA
+Belgian action star Jean-Claude|VAN DAMME|VIN DIESEL;VAL KILMER;VENTURA
+Pixar film about a lonely trash robot|WALL-E|WRECK-IT RALPH;WALLACE AND GROMIT;WISH
+Director and star of Citizen Kane|WELLES|WILDER;WYLER;WISE
+Zombie series with Rick Grimes|WALKING DEAD|WAYWARD PINES;WITCHER;WEDNESDAY
+Series set in a robot theme park|WESTWORLD|WANDAVISION;WATCHMEN;WAYWARD PINES
+Star of Training Day and Malcolm X|WASHINGTON|WHITAKER;WAHLBERG;WILLIS
+Musical of 1939 with Dorothy and Toto|WIZARD OF OZ|WEST SIDE STORY;WHITE CHRISTMAS;WONKA
+Mutant team led by Professor Charles Xavier|X-MEN|X-FORCE;X-FACTOR;X-STATIX
+Series with agents Mulder and Scully|X-FILES|XENA;X FACTOR;XIII
+Warrior princess of 1990s television|XENA|X-23;XEV;XIALING
+Roller-disco musical of 1980 with Olivia Newton-John|XANADU|X-MEN;XXX;XIU XIU
+Small green Jedi master|YODA|YOGI BEAR;YOSHI;YZMA
+Ranch drama series with Kevin Costner|YELLOWSTONE|YELLOWJACKETS;YOUNGER;YOU
+Prequel to The Big Bang Theory|YOUNG SHELDON|YOUNG ROCK;YOUNGER;YOUNG POPE
+Animated Beatles film of 1968|YELLOW SUBMARINE|YESTERDAY;YOJIMBO;YOGI BEAR
+Barbra Streisand's film of 1983|YENTL|YESTERDAY;YOUNG GUNS;YOUNG FRANKENSTEIN
+Disney film with a rabbit police officer|ZOOTOPIA|ZARAFA;ZAMBEZIA;ZATHURA
+Masked swordsman of old California|ZORRO|ZATOICHI;ZOD;ZARDOZ
+Ben Stiller's clueless male model|ZOOLANDER|ZELIG;ZOMBIELAND;ZAPPED
+Road comedy of 2009 about surviving the undead|ZOMBIELAND|ZOOLANDER;ZODIAC;ZACK AND MIRI
+Composer of the scores for Inception and Gladiator|ZIMMER|ZIGMAN;ZAPPA;ZEMECKIS`,
+mu:`Swedish group of Dancing Queen|ABBA|ACE OF BASE;A-HA;ALCAZAR
+Singer of Rolling in the Deep|ADELE|ALICIA KEYS;AMY WINEHOUSE;ARIANA GRANDE
+Rock band of Highway to Hell|AC/DC|AEROSMITH;ANTHRAX;ALICE COOPER
+Squeezebox with keys and bellows|ACCORDION|AUTOHARP;ALPHORN;ALTO SAX
+Jazz trumpeter nicknamed Satchmo|ARMSTRONG|ADDERLEY;ALPERT;ARTIE SHAW
+Song for a solo voice in an opera|ARIA|ARPEGGIO;ADAGIO;A CAPPELLA
+The Fab Four from Liverpool|BEATLES|BYRDS;BEE GEES;BEACH BOYS
+Composer who wrote his Ninth Symphony while deaf|BEETHOVEN|BRAHMS;BRUCKNER;BERLIOZ
+Baroque composer of the Brandenburg Concertos|BACH|BUXTEHUDE;BOCCHERINI;BARTOK
+Singer of Single Ladies and Halo|BEYONCE|BRANDY;BILLIE EILISH;BRITNEY SPEARS
+Style born in the Mississippi Delta|BLUES|BLUEGRASS;BEBOP;BOSSA NOVA
+Reggae legend of No Woman, No Cry|BOB MARLEY|BURNING SPEAR;BUJU BANTON;BERES HAMMOND
+Korean group of seven behind Dynamite|BTS|BLACKPINK;BIGBANG;B1A4
+Polish composer of piano nocturnes|CHOPIN|CZERNY;CLEMENTI;COPLAND
+British band of Viva la Vida|COLDPLAY|CURE;CLASH;CRANBERRIES
+Large string instrument played sitting down|CELLO|CLARINET;CORNET;CLAVICHORD
+Frontman of Nirvana|COBAIN|CORNELL;CORGAN;CANTRELL
+Group of singers|CHOIR|CHORD;CODA;CADENZA
+Country star known as the Man in Black|CASH|CLINE;CAMPBELL;CHESNEY
+Singer-songwriter of Blowin' in the Wind|DYLAN|DONOVAN;DENVER;DIAMOND
+Singer of Space Oddity and Heroes|DAVID BOWIE|DAVID BYRNE;DON MCLEAN;DAVID GILMOUR
+French duo in robot helmets|DAFT PUNK|DEADMAU5;DAVID GUETTA;DISCLOSURE
+Canadian rapper of Hotline Bling|DRAKE|DR. DRE;DMX;DADDY YANKEE
+French composer of Clair de lune|DEBUSSY|DELIBES;DUKAS;DVORAK
+Percussion kit played with sticks|DRUMS|DIDGERIDOO;DULCIMER;DOUBLE BASS
+First name of the King of Rock and Roll|ELVIS|EDDIE;ERIC;ELTON
+Rapper of Lose Yourself|EMINEM|EAZY-E;E-40;EVE
+Singer of Rocket Man|ELTON JOHN|ERIC CLAPTON;ELVIS COSTELLO;ED SHEERAN
+Singer of Shape of You|ED SHEERAN|ELTON JOHN;ENRIQUE IGLESIAS;ELLIE GOULDING
+American band of Hotel California|EAGLES|EVERLY BROTHERS;ELO;EUROPE
+Song contest won by ABBA in 1974|EUROVISION|EUROSONIC;EISTEDDFOD;EXIT FESTIVAL
+Lead singer of Queen|FREDDIE MERCURY|FRANK ZAPPA;FISH;FRANKIE VALLI
+Woodwind held sideways|FLUTE|FLAGEOLET;FRENCH HORN;FLUGELHORN
+Andalusian art of guitar, song and dance|FLAMENCO|FADO;FOXTROT;FORRO
+Dave Grohl's band|FOO FIGHTERS|FALL OUT BOY;FRANZ FERDINAND;FAITH NO MORE
+Crooner called Ol' Blue Eyes|FRANK SINATRA|FRANKIE LAINE;FATS DOMINO;FRED ASTAIRE
+Band behind the album Rumours|FLEETWOOD MAC|FOREIGNER;FACES;FREE
+Instrument with six strings and frets|GUITAR|GUZHENG;GLOCKENSPIEL;GONG
+Award shaped like a gramophone|GRAMMY|GOLDEN GLOBE;GOLD DISC;GOLDEN REEL
+Axl Rose's band|GUNS N' ROSES|GREEN DAY;GENESIS;GRATEFUL DEAD
+Seattle rock style of the early 1990s|GRUNGE|GARAGE ROCK;GLAM ROCK;GOTH ROCK
+Church music rooted in Black American worship|GOSPEL|GREGORIAN CHANT;GAMELAN;GO-GO
+Composer of Rhapsody in Blue|GERSHWIN|GLASS;GROFE;GOTTSCHALK
+Guitarist of Purple Haze|HENDRIX|HARRISON;HOWE;HAMMETT
+Composer of the Messiah|HANDEL|HAYDN;HOLST;HUMMEL
+Tall instrument with dozens of plucked strings|HARP|HARPSICHORD;HURDY-GURDY;HARMONIUM
+Stage musical about a US founding father|HAMILTON|HAIR;HAIRSPRAY;HADESTOWN
+Culture of rapping, DJing and breakdancing|HIP HOP|HOUSE;HARDCORE;HIGHLIFE
+Austrian called the father of the symphony|HAYDN|HANDEL;HUMMEL;HINDEMITH
+Heavy metal band with a mascot called Eddie|IRON MAIDEN|INCUBUS;INXS;ICED EARTH
+John Lennon's peace anthem of 1971|IMAGINE|INSTANT KARMA;ISOLATION;IN MY LIFE
+Las Vegas band of Radioactive|IMAGINE DRAGONS|INCUBUS;INTERPOL;INXS
+Punk pioneer who fronted the Stooges|IGGY POP|IAN DURY;IAN CURTIS;ICE-T
+Making music up on the spot|IMPROVISATION|INTONATION;INTERLUDE;INSTRUMENTATION
+Surname of the King of Pop|JACKSON|JONES;JOEL;JOHN
+Style of Miles Davis and John Coltrane|JAZZ|JUNGLE;JIVE;J-POP
+Rapper married to Beyoncé|JAY-Z|JA RULE;J. COLE;JADAKISS
+Singer of Piece of My Heart who died at 27|JANIS JOPLIN|JONI MITCHELL;JOAN BAEZ;JIM MORRISON
+Canadian singer of Baby|JUSTIN BIEBER|JUSTIN TIMBERLAKE;JONAS BROTHERS;JASON DERULO
+Manchester band of Love Will Tear Us Apart|JOY DIVISION|JAMES;JAM;JESUS JONES
+Korean pop music, for short|K-POP|KRAUTROCK;KLEZMER;KWAITO
+Face-painted rock band with Gene Simmons|KISS|KORN;KANSAS;KINKS
+Rapper who won a Pulitzer Prize for DAMN.|KENDRICK LAMAR|KANYE WEST;KID CUDI;KRS-ONE
+Las Vegas band of Mr. Brightside|KILLERS|KOOKS;KINGS OF LEON;KASABIAN
+Singer of Roar and Firework|KATY PERRY|KESHA;KELLY CLARKSON;KYLIE MINOGUE
+Beatle who wrote Imagine|LENNON|LYNNE;LENNOX;LITTLE RICHARD
+Band of Stairway to Heaven|LED ZEPPELIN|LYNYRD SKYNYRD;LITTLE FEAT;LOVE
+Singer of Bad Romance|LADY GAGA|LANA DEL REY;LORDE;LIZZO
+Hungarian virtuoso pianist and composer|LISZT|LEHAR;LIGETI;LULLY
+Band of In the End and Numb|LINKIN PARK|LIMP BIZKIT;LIT;LIFEHOUSE
+Text of an opera|LIBRETTO|LEITMOTIF;LEGATO;LIED
+Composer of The Magic Flute|MOZART|MAHLER;MENDELSSOHN;MONTEVERDI
+The Queen of Pop|MADONNA|MARIAH CAREY;MILEY CYRUS;MISSY ELLIOTT
+Metal band of Enter Sandman|METALLICA|MEGADETH;MOTORHEAD;MOTLEY CRUE
+Detroit record label of the Supremes|MOTOWN|MERCURY;MCA;MUSCLE SHOALS
+Beatle who wrote Yesterday|MCCARTNEY|MARTIN;MARR;MAY
+Frontman of the Rolling Stones|MICK JAGGER|MICK FLEETWOOD;MORRISSEY;MEAT LOAF
+Band of Smells Like Teen Spirit|NIRVANA|NICKELBACK;NINE INCH NAILS;NO DOUBT
+Written symbol for a single musical sound|NOTE|NUT;NONET;NOCTURNE
+Country music capital in Tennessee|NASHVILLE|NEW ORLEANS;NORFOLK;NEWARK
+Dreamy night piece for piano|NOCTURNE|NOVELETTE;NONET;NATIONAL ANTHEM
+Singer of Feeling Good, the High Priestess of Soul|NINA SIMONE|NORAH JONES;NATALIE COLE;NANCY WILSON
+Drama set entirely to music|OPERA|ORATORIO;OVERTURE;OPERETTA
+Manchester band of Wonderwall|OASIS|OCEAN COLOUR SCENE;OMD;OUTKAST
+Large ensemble led by a conductor|ORCHESTRA|OCTET;OVERTURE;OPUS
+Double-reed woodwind that tunes the ensemble|OBOE|OCARINA;ORGAN;OPHICLEIDE
+Interval of eight notes|OCTAVE|OVERTONE;OSTINATO;OPUS
+Keyboard instrument with pipes|ORGAN|OBOE;OCARINA;OUD
+Band of The Dark Side of the Moon|PINK FLOYD|PROCOL HARUM;POLICE;PEARL JAM
+Instrument with 88 keys|PIANO|PICCOLO;PIPE ORGAN;PANPIPES
+Minneapolis star of Purple Rain|PRINCE|PHARRELL;PITBULL;PHIL COLLINS
+Italian tenor famed for Nessun dorma|PAVAROTTI|PLACIDO DOMINGO;PEARS;PINZA
+Composer of La Bohème|PUCCINI|PAGANINI;PROKOFIEV;PURCELL
+Rebellious genre of the Sex Pistols|PUNK|POST-ROCK;PROG;POWER POP
+Band of Bohemian Rhapsody|QUEEN|QUIET RIOT;QUEENSRYCHE;QUARRYMEN
+Group of four musicians|QUARTET|QUINTET;QUODLIBET;QUAVER
+Producer of Michael Jackson's Thriller|QUINCY JONES|QUESTLOVE;Q-TIP;QUEEN LATIFAH
+British name for an eighth note|QUAVER|QUARTET;QUINTUPLET;QUARTER NOTE
+Jamaican music of Bob Marley|REGGAE|RUMBA;RAGTIME;RAGA
+Band of Keith Richards and Charlie Watts|ROLLING STONES|RAMONES;RUSH;ROXY MUSIC
+Singer of Umbrella, born in Barbados|RIHANNA|RITA ORA;ROSALIA;ROBYN
+English band of OK Computer|RADIOHEAD|RIDE;RAZORLIGHT;ROXY MUSIC
+Punk band of Blitzkrieg Bop|RAMONES|RANCID;REPLACEMENTS;RUNAWAYS
+Rhythmic spoken vocals over a beat|RAP|RIFF;REFRAIN;RECITATIVE
+Colombian singer of Hips Don't Lie|SHAKIRA|SELENA;SHANIA TWAIN;SIA
+Instrument invented by Adolphe Sax|SAXOPHONE|SOUSAPHONE;SARRUSOPHONE;SITAR
+Viennese composer of the Unfinished Symphony|SCHUBERT|SCHUMANN;STRAUSS;SALIERI
+Highest female voice|SOPRANO|SOLFEGE;STACCATO;SFORZANDO
+New Jersey rocker known as the Boss|SPRINGSTEEN|SEGER;STEVE EARLE;SOUTHSIDE JOHNNY
+Russian composer of The Rite of Spring|STRAVINSKY|SHOSTAKOVICH;SCRIABIN;SMETANA
+Streaming service with a green logo|SPOTIFY|SOUNDCLOUD;SHAZAM;SIRIUSXM
+Composer of Swan Lake|TCHAIKOVSKY|TELEMANN;TALLIS;TARTINI
+Singer behind the Eras Tour|TAYLOR SWIFT|TORI AMOS;TATE MCRAE;TRACY CHAPMAN
+Brass instrument with three valves|TRUMPET|TROMBONE;TIMPANI;TIN WHISTLE
+Speed of a piece of music|TEMPO|TIMBRE;TREMOLO;TONIC
+Singer of What's Love Got to Do with It|TINA TURNER|TONI BRAXTON;TINA ARENA;TIFFANY
+Best-selling album of all time, released in 1982|THRILLER|TAPESTRY;TUSK;TEN
+Irish band fronted by Bono|U2|UB40;ULTRAVOX;UNDERTONES
+Small four-string instrument from Hawaii|UKULELE|UPRIGHT BASS;UILLEANN PIPES;UDU
+R&B singer of Yeah!|USHER|UGK;UNCLE KRACKER;URBAN
+Duet by Queen and David Bowie from 1981|UNDER PRESSURE|UPTOWN GIRL;UP WHERE WE BELONG;UNCHAINED MELODY
+MTV series of acoustic concerts|UNPLUGGED|UNFILTERED;UNCENSORED;UNDERGROUND
+Smallest, highest string instrument of the orchestra|VIOLIN|VIOLA;VIOL;VIBRAPHONE
+Composer of The Four Seasons|VIVALDI|VERDI;VILLA-LOBOS;VAUGHAN WILLIAMS
+Italian composer of Aida|VERDI|VIVALDI;VIOTTI;VITALI
+Record format that spins at 33 rpm|VINYL|VHS;VIDEODISC;VCD
+String instrument between the violin and the cello|VIOLA|VIOL;VIHUELA;VINA
+Rock band of Jump, named after two brothers|VAN HALEN|VELVET UNDERGROUND;VILLAGE PEOPLE;VAMPIRE WEEKEND
+Composer of the Ring cycle|WAGNER|WEBER;WOLF;WEBERN
+Dance in three-four time|WALTZ|WATUSI;WEST COAST SWING;WOBBLE
+Festival of peace and music in 1969|WOODSTOCK|WACKEN;WOMAD;WATTSTAX
+Singer of I Will Always Love You|WHITNEY HOUSTON|WYNONNA JUDD;WANDA JACKSON;WILLIE NELSON
+Canadian singer of Blinding Lights|WEEKND|WIZKID;WILL.I.AM;WYCLEF JEAN
+Singer of Back to Black|WINEHOUSE|WELCH;WARWICK;WONDER
+Percussion instrument with wooden bars|XYLOPHONE|XYLORIMBA;XIAO;XALAM
+Hit of 1980 by Olivia Newton-John and ELO|XANADU|X OFFENDER;XSCAPE;XO
+Posthumous Michael Jackson album of 2014|XSCAPE|XANADU;XO;XX
+English band of Making Plans for Nigel|XTC|XX;X-RAY SPEX;X JAPAN
+Beatles ballad that came to Paul in a dream|YESTERDAY|YELLOW SUBMARINE;YES IT IS;YOU WON'T SEE ME
+Disco anthem of the Village People|YMCA|YOUNG AMERICANS;YOU SEXY THING;YAKETY YAK
+Coldplay's breakthrough single of 2000|YELLOW|YOUNG FOLKS;YOUTH;YOU ONLY LIVE ONCE
+Alpine singing that flips between registers|YODEL|YOIK;YARAVI;YELL
+Prog band of Owner of a Lonely Heart|YES|YARDBIRDS;YELLO;YOUNG RASCALS
+Texas blues-rock trio with long beards|ZZ TOP|ZOMBIES;ZAPP;ZAC BROWN BAND
+Experimental rocker Frank|ZAPPA|ZEVON;ZAWINUL;ZIMMER
+Flat stringed instrument of The Third Man theme|ZITHER|ZURNA;ZAMPOGNA;ZILS
+Former One Direction member Malik|ZAYN|ZEDD;ZAC EFRON;ZUCCHERO
+Bowie's alien rock alter ego|ZIGGY STARDUST|ZIGGY MARLEY;ZOLTAR;ZAPHOD BEEBLEBROX`,
+sp:`Boxer who called himself The Greatest|ALI|ARGUELLO;ARMSTRONG;ALVAREZ
+Sport of bows and targets|ARCHERY|ATHLETICS;AIKIDO;AIR RIFLE
+London club nicknamed the Gunners|ARSENAL|ASTON VILLA;AFC WIMBLEDON;ACCRINGTON
+First Black man to win Wimbledon|ASHE|AGASSI;ALCARAZ;AMRITRAJ
+Track and field as a whole|ATHLETICS|AEROBICS;ACROBATICS;AQUATICS
+Tennis grand slam in Melbourne|AUSTRALIAN OPEN|ATP FINALS;ADELAIDE OPEN;AUCKLAND OPEN
+Sport invented by James Naismith|BASKETBALL|BASEBALL;BADMINTON;BOWLING
+Sport of pitchers and home runs|BASEBALL|BASKETBALL;BOWLS;BANDY
+Catalan club of the Camp Nou|BARCELONA|BETIS;BILBAO;BADALONA
+Sport of gloves and rounds|BOXING|BADMINTON;BIATHLON;BOBSLEIGH
+English number 7 famed for his free kicks|BECKHAM|BEARDSLEY;BARNES;BUTT
+Racket sport with a shuttlecock|BADMINTON|BILLIARDS;BASQUE PELOTA;BEACH TENNIS
+Sport of wickets and overs|CRICKET|CROQUET;CURLING;CANOEING
+Portuguese forward known as CR7|CRISTIANO RONALDO|CARLOS TEVEZ;CESC FABREGAS;CLAUDIO BRAVO
+Sport of sliding stones on ice|CURLING|CROQUET;CANOE SLALOM;CROSS-COUNTRY
+Romanian gymnast with the first Olympic perfect 10|COMANECI|CASLAVSKA;CHUSOVITINA;CARLY PATTERSON
+Europe's top club football competition|CHAMPIONS LEAGUE|COPA LIBERTADORES;CONFERENCE LEAGUE;COPA DEL REY
+NBA team of Michael Jordan's six titles|CHICAGO BULLS|CHICAGO CUBS;CHICAGO BEARS;CHARLOTTE HORNETS
+Board game of kings and queens|CHESS|CHECKERS;CARROM;CROKINOLE
+Serbian with a record number of grand slams|DJOKOVIC|DIMITROV;DEL POTRO;DAVYDENKO
+Athletics contest of ten events|DECATHLON|DUATHLON;DISCUS;DRESSAGE
+Sport of plunging from a board into a pool|DIVING|DRESSAGE;DINGHY SAILING;DRAGON BOAT
+Pub game with a bullseye|DARTS|DOMINOES;DICE;DRAUGHTS
+Use of banned performance-enhancing drugs|DOPING|DRAFTING;DISQUALIFICATION;DEAD HEAT
+Running with the ball past defenders|DRIBBLE|DUMMY;DROP KICK;DEFLECTION
+Liverpool's blue city rivals|EVERTON|EXETER CITY;EIBAR;ESPANYOL
+Olympic sports on horseback|EQUESTRIAN|ENDURO;ESPORTS;ETON FIVES
+Heaviest thrusting sword in fencing|EPEE|EN GARDE;ESTOC;ENVELOPMENT
+Golf score of two under par on a hole|EAGLE|EVEN PAR;EXPLOSION SHOT;EXTRA HOLE
+Winner of the 1966 World Cup|ENGLAND|ECUADOR;EGYPT;EAST GERMANY
+Competitive video gaming|ESPORTS|EXERGAMING;ESCAPE ROOMS;ENDURO
+Swiss tennis great with 20 grand slams|FEDERER|FERRER;FERRERO;FRITZ
+Premier series of motor racing|FORMULA ONE|FORMULA E;FORMULA THREE;FORMULA FORD
+World football's governing body|FIFA|FIBA;FIA;FINA
+Sport of foil and sabre|FENCING|FALCONRY;FISTBALL;FLOORBALL
+Italian racing team in red|FERRARI|FORCE INDIA;FORD;FITTIPALDI
+Winter sport of jumps and spins|FIGURE SKATING|FREESTYLE SKIING;FREE DIVING;FENCING
+Sport of birdies and bogeys|GOLF|GAELIC FOOTBALL;GOALBALL;GLIDING
+Sport of beam, vault and floor|GYMNASTICS|GOLF;GLIDING;GRECO-ROMAN
+Ice hockey's "Great One"|GRETZKY|GORDIE HOWE;GARTNER;GILMOUR
+Top title in chess|GRANDMASTER|GRAND CHAMPION;GAMBIT;GRAND PRIX
+Player who guards the net|GOALKEEPER|GOAL JUDGE;GUARD;GROUNDSMAN
+The four biggest tennis tournaments|GRAND SLAM|GRAND PRIX;GOLDEN SET;GRAND TOUR
+British seven-time F1 world champion|HAMILTON|HILL;HUNT;HAWTHORN
+Sport of sticks and a puck|HOCKEY|HURLING;HANDBALL;HORSESHOES
+Team sport of throwing a ball into a goal|HANDBALL|HURLING;HOCKEY;HORSEBALL
+Three goals by one player in a match|HAT-TRICK|HEADER;HANDBALL;HALF-VOLLEY
+Track race over barriers|HURDLES|HEPTATHLON;HAMMER THROW;HIGH JUMP
+Norwegian striker of Manchester City|HAALAND|HAZARD;HENRY;HIGUAIN
+Body that runs the Olympic Games|IOC|ITF;IAAF;ICC
+Triathlon that ends with a full marathon|IRONMAN|IDITAROD;INDY 500;ISLE OF MAN TT
+American oval race of 500 miles|INDY 500|IRONMAN;IDITAROD;ISLE OF MAN TT
+Goalkeeper who captained Spain to the 2010 World Cup|IKER CASILLAS|IKER MUNIAIN;IVAN RAKITIC;ISCO
+Scorer of the winning goal in the 2010 World Cup final|INIESTA|ISCO;IBRAHIMOVIC;INZAGHI
+Basketball icon who wore number 23 in Chicago|JORDAN|JOHNSON;JAMES;JOKIC
+Japanese martial art of throws|JUDO|JAI ALAI;JOUSTING;JEET KUNE DO
+Turin club in black and white stripes|JUVENTUS|JUBILO IWATA;JAGIELLONIA;JEONBUK
+Spear-throwing event|JAVELIN|JAI ALAI;JOUSTING;JUMP BALL
+Rider of a racehorse|JOCKEY|JOUSTER;JUDGE;JAVELIN THROWER
+Martial art from Okinawa meaning "empty hand"|KARATE|KENDO;KUNG FU;KRAV MAGA
+First name of French forward Mbappé|KYLIAN|KARIM;KINGSLEY;KEVIN
+Lakers legend nicknamed the Black Mamba|KOBE BRYANT|KARL MALONE;KEVIN DURANT;KYRIE IRVING
+US horse race at Churchill Downs|KENTUCKY DERBY|KEENELAND CUP;KING GEORGE STAKES;KERRY NATIONAL
+Paddle sport in a closed boat|KAYAKING|KITESURFING;KNEEBOARDING;KORFBALL
+Russian chess champion Garry|KASPAROV|KARPOV;KRAMNIK;KORCHNOI
+All-time top scorer of the NBA|LEBRON JAMES|LARRY BIRD;LUKA DONCIC;LAMAR ODOM
+Los Angeles NBA team in purple and gold|LAKERS|LIONS;LIGHTNING;LIBERTY
+English club that plays at Anfield|LIVERPOOL|LEEDS UNITED;LEICESTER CITY;LUTON TOWN
+French car race that lasts 24 hours|LE MANS|LE CASTELLET;LEDENON;LOHEAC
+Sled sport raced lying on your back|LUGE|LACROSSE;LONG TRACK;LAWN BOWLS
+Polish striker Robert|LEWANDOWSKI|LUKAKU;LAUTARO;LACAZETTE
+Argentine with eight Ballon d'Or awards|MESSI|MARADONA;MODRIC;MBAPPE
+Race of 42.195 km|MARATHON|MILE;MODERN PENTATHLON;MEDLEY RELAY
+Argentine of the "Hand of God" goal|MARADONA|MESSI;MASCHERANO;MARIO KEMPES
+Club that plays at Old Trafford|MANCHESTER UNITED|MANCHESTER CITY;MIDDLESBROUGH;MILLWALL
+Top class of motorcycle racing|MOTOGP|MOTO2;MOTOCROSS;MONSTER JAM
+Principality with a famous street grand prix|MONACO|MONZA;MONTREAL;MACAU
+Spaniard known as the King of Clay|NADAL|NALBANDIAN;NISHIKORI;NORRIE
+North American basketball league|NBA|NHL;NFL;NCAA
+American football league|NFL|NBA;NHL;NASCAR
+Brazilian forward who joined PSG for a record fee|NEYMAR|NANI;NUNEZ;NKUNKU
+Tennis great with nine Wimbledon singles titles|NAVRATILOVA|NOVOTNA;NA LI;NAOMI OSAKA
+German star of the Dallas Mavericks|NOWITZKI|NASH;NANCE;NURKIC
+Games held every four years|OLYMPICS|OPEN CHAMPIONSHIP;OCEANIA CUP;OKTOBERFEST
+Rule about being behind the last defender|OFFSIDE|OBSTRUCTION;OVERTIME;OVERLAP
+Stadium of Manchester United|OLD TRAFFORD|OAKWELL;OLYMPIASTADION;ORIEL PARK
+Sprinter who won four golds in Berlin in 1936|OWENS|OTTEY;O'BRIEN;OERTER
+Dominant Lakers centre Shaquille|O'NEAL|OLAJUWON;ODOM;OKAFOR
+Scoring against your own team|OWN GOAL|OFFSIDE;OPEN GOAL;OVERHEAD KICK
+Brazilian who won three World Cups|PELE|PUSKAS;PLATINI;PIRLO
+Spot kick from 11 metres|PENALTY|PUNT;PLAY-OFF;POWER PLAY
+Swimmer with 23 Olympic gold medals|PHELPS|PEATY;POPOV;PELLEGRINI
+Sport on horseback with mallets|POLO|PATO;PELOTA;PETANQUE
+Informal name for table tennis|PING-PONG|PADEL;PICKLEBALL;PELOTA
+French club of the Parc des Princes|PSG|PORTO;PSV;PALERMO
+Games for athletes with disabilities|PARALYMPICS|PAN AMERICAN GAMES;PYTHIAN GAMES;PACIFIC GAMES
+Play caller of American football|QUARTERBACK|QUARTERMASTER;QUARTER-MILER;QUIDDITCH SEEKER
+Host of the 2022 World Cup|QATAR|QUEBEC;QUEENSLAND;QINGDAO
+Round of the last eight|QUARTERFINAL|QUALIFIER;QUARTER-MILE;QUADRANGULAR
+Marquess whose rules govern boxing|QUEENSBERRY|QUEENSFERRY;QUEENBOROUGH;QUINCY
+Spanish club with the most European Cups|REAL MADRID|REAL SOCIEDAD;REAL BETIS;RAYO VALLECANO
+Sport of scrums and line-outs|RUGBY|ROUNDERS;RACQUETBALL;ROLLER DERBY
+Brazilian striker nicknamed O Fenômeno|RONALDO|ROMARIO;RIVALDO;RONALDINHO
+Official who enforces the rules|REFEREE|RUNNER;RESERVE;ROOKIE
+Home of the French Open|ROLAND GARROS|ROD LAVER ARENA;ROTHENBAUM;ROYAL ALBERT HALL
+Team race with a baton|RELAY|RACEWALK;ROAD RACE;REGATTA
+Boat racing with oars|ROWING|RAFTING;RACEWALKING;RALLYING
+American with 23 grand slam singles titles|SERENA WILLIAMS|STEFFI GRAF;SLOANE STEPHENS;SIMONA HALEP
+German seven-time F1 world champion|SCHUMACHER|SENNA;STEWART;SEBASTIAN VETTEL
+Japanese wrestling in a ring of straw|SUMO|SAMBO;SAVATE;SEPAK TAKRAW
+Championship game of the NFL|SUPER BOWL|STANLEY CUP;SUGAR BOWL;SENIOR BOWL
+Cue game of reds and colours|SNOOKER|SKITTLES;SQUASH;SHUFFLEBOARD
+Riding waves on a board|SURFING|SNORKELLING;SAILING;SLALOM
+Golden State's three-point master|STEPHEN CURRY|SCOTTIE PIPPEN;SHAQUILLE O'NEAL;STEVE NASH
+Golfer with 15 majors|TIGER WOODS|TOM WATSON;TONY JACKLIN;TOMMY FLEETWOOD
+Cycling's most famous race|TOUR DE FRANCE|TOUR DE SUISSE;TOUR OF FLANDERS;TIRRENO-ADRIATICO
+Korean martial art of kicks|TAEKWONDO|TAI CHI;THAI BOXING;TRAMPOLINING
+Racket sport of aces and deuce|TENNIS|TEQBALL;TCHOUKBALL;TEN-PIN BOWLING
+Event of swimming, cycling and running|TRIATHLON|TETRATHLON;TUG OF WAR;TRACK CYCLING
+Rugby score worth five points|TRY|TACKLE;TOUCHDOWN;TEE
+Heavyweight boxer known as Iron Mike|TYSON|TUNNEY;TUA;TONEY
+Fastest man in history|USAIN BOLT|UWE HOHN;USMAN NURMAGOMEDOV;UGO HUMBERT
+Mixed martial arts body with the Octagon|UFC|UEFA;UCI;USADA
+Official of baseball and cricket|UMPIRE|USHER;UTILITY PLAYER;UNDERSTUDY
+First World Cup hosts and winners, in 1930|URUGUAY|USA;USSR;UKRAINE
+European football's governing body|UEFA|UCI;UFC;USOPC
+Tennis grand slam in New York|US OPEN|UNITED CUP;UMAG OPEN;US CLAY COURT
+Sport of spikes and sets over a net|VOLLEYBALL|VAULTING;VIGORO;VOVINAM
+Video assistant referee|VAR|VOLLEY;VUVUZELA;VETO
+Dutch F1 champion Max|VERSTAPPEN|VETTEL;VILLENEUVE;VAN DER GARDE
+Spain's grand cycling tour|VUELTA|VOLTA;VALENCIANA;VELOTHON
+Gymnastics apparatus you sprint toward|VAULT|VERTICAL BAR;VELVET ROPE;VIBRATION PLATE
+Arena for track cycling|VELODROME|VAULT;VERT RAMP;VILLA PARK
+Tennis tournament played on grass in London|WIMBLEDON|WUHAN OPEN;WASHINGTON OPEN;WINSTON-SALEM OPEN
+Football's biggest tournament|WORLD CUP|WORLD SERIES;WINTER CLASSIC;WALKER CUP
+Sport of pins and holds|WRESTLING|WEIGHTLIFTING;WUSHU;WATER POLO
+Pool sport with seven players a side|WATER POLO|WATER SKIING;WAKEBOARDING;WINDSURFING
+Sport of the snatch and the clean and jerk|WEIGHTLIFTING|WRESTLING;WUSHU;WOODCHOPPING
+London stadium with a giant arch|WEMBLEY|WHITE HART LANE;WELFORD ROAD;WIMBLEDON
+Barcelona midfield maestro, World Cup winner in 2010|XAVI|XABI ALONSO;XHAKA;XHERDAN SHAQIRI
+Extreme sports event of skateboarding and BMX|X GAMES|XFL;XTERRA;X-LEAGUE
+Spring American football league relaunched in 2020|XFL|X GAMES;XTERRA;X-LEAGUE
+Basque midfielder of Liverpool and Real Madrid|XABI ALONSO|XAVI;XHAKA;XHERDAN SHAQIRI
+New York baseball team in pinstripes|YANKEES|YOMIURI GIANTS;YAKULT SWALLOWS;YORK REVOLUTION
+Chinese giant of the Houston Rockets|YAO MING|YI JIANLIAN;YUTA WATANABE;YANNICK NOAH
+Booking shown before a red|YELLOW CARD|YELLOW FLAG;YELLOW JERSEY;YIPS
+Leader's shirt at the Tour de France|YELLOW JERSEY|YELLOW CARD;YELLOW FLAG;YELLOW BIB
+Soviet goalkeeper called the Black Spider|YASHIN|YAKIN;YARMOLENKO;YEBOAH
+Sport of racing sailing boats|YACHTING|YOGA;YUKIGASSEN;YOYOING
+French star sent off in the 2006 World Cup final|ZIDANE|ZAMBROTTA;ZIEGE;ZOLA
+Machine that resurfaces ice rinks|ZAMBONI|ZORB;ZIPLINE;ZEPPELIN
+First name of Swedish striker Ibrahimović|ZLATAN|ZINEDINE;ZDENEK;ZVONIMIR
+Brazilian number 10 called the White Pelé|ZICO|ZIZINHO;ZAGALLO;ZE ROBERTO
+Italian keeper who won the World Cup at 40|ZOFF|ZENGA;ZUBIZARRETA;ZAMORA`,
+pc:`Mobile game of catapults and green pigs|ANGRY BIRDS|ALTO'S ADVENTURE;ASPHALT;AGAR.IO
+Ubisoft series of hooded killers through history|ASSASSIN'S CREED|ANNO;ALAN WAKE;AGE OF EMPIRES
+Japanese animation|ANIME|ANIMATRONICS;ANAGLYPH;AVATAR
+Party game of crewmates and impostors|AMONG US|APEX LEGENDS;ARK;ASTRONEER
+Nintendo life sim on a peaceful island|ANIMAL CROSSING|ARMS;ADVANCE WARS;ASTRAL CHAIN
+Console pioneer behind Pong|ATARI|AMIGA;AMSTRAD;ACORN
+Manga about humanity behind giant walls|ATTACK ON TITAN|AJIN;AKIRA;ASTRO BOY
+Dark Knight of DC Comics|BATMAN|BLUE BEETLE;BOOSTER GOLD;BLACK ADAM
+Studio behind World of Warcraft|BLIZZARD|BUNGIE;BETHESDA;BIOWARE
+Mattel fashion doll|BARBIE|BRATZ;BLYTHE;BABY BORN
+Mario's spiky turtle nemesis|BOWSER|BIRDO;BOO;BOB-OMB
+Online journal, short for weblog|BLOG|BOARD;BOT;BOOKMARK
+Superhero king of Wakanda|BLACK PANTHER|BLACK BOLT;BLACK WIDOW;BLADE
+Shooter series with Modern Warfare|CALL OF DUTY|COUNTER-STRIKE;CRYSIS;COMMAND & CONQUER
+Mobile puzzle game of matching sweets|CANDY CRUSH|CUT THE ROPE;CLASH ROYALE;CROSSY ROAD
+Dressing up as a fictional character|COSPLAY|CANON;CAMEO;CROSSOVER
+Sid Meier's strategy series|CIVILIZATION|COMMAND & CONQUER;CRUSADER KINGS;COMPANY OF HEROES
+Valve's tactical shooter of bombs and defusals|COUNTER-STRIKE|CALL OF DUTY;CRYSIS;CROSSFIRE
+Board game of murder with Colonel Mustard|CLUEDO|CATAN;CARCASSONNE;CONNECT FOUR
+Ape who throws barrels at Mario|DONKEY KONG|DIDDY KONG;DIXIE KONG;DRY BONES
+Shooter of 1993 full of demons|DOOM|DUKE NUKEM 3D;DESCENT;DARK FORCES
+Goku's anime series|DRAGON BALL|DEATH NOTE;DEMON SLAYER;DIGIMON
+Blizzard's action RPG set in Sanctuary|DIABLO|DESTINY;DARKSIDERS;DARK SOULS
+Comics publisher of Superman|DC|DARK HORSE;DYNAMITE;DELL
+Chat app popular with gamers|DISCORD|DIGG;DEEZER;DAILYMOTION
+Tabletop RPG played with a twenty-sided die|DUNGEONS & DRAGONS|DESCENT;DIPLOMACY;DIXIT
+Small picture used in messages|EMOJI|EMBED;E-CARD;EMAIL SIGNATURE
+Bethesda fantasy series that includes Skyrim|ELDER SCROLLS|EVERQUEST;ETRIAN ODYSSEY;ELDEN RING
+FromSoftware's open-world hit of 2022|ELDEN RING|ELDER SCROLLS;EVIL WITHIN;ENSHROUDED
+Studio behind Fortnite|EPIC GAMES|EA SPORTS;EIDOS;ENIX
+Hidden surprise in a game or film|EASTER EGG|END CREDITS;ENDGAME;EXPANSION PACK
+Fox-like Pokémon with many evolutions|EEVEE|EKANS;ELECTABUZZ;EMOLGA
+Battle royale with a Battle Bus|FORTNITE|FREE FIRE;FALL GUYS;FAR CRY
+Square Enix RPG series with chocobos|FINAL FANTASY|FIRE EMBLEM;FABLE;FRONT MISSION
+EA's football series until 2023|FIFA|FOOTBALL MANAGER;FIGHT NIGHT;F1
+Post-apocalyptic RPG series with Vaults|FALLOUT|FAR CRY;FABLE;FROSTPUNK
+Stories written by fans about existing characters|FAN FICTION|FAN ART;FANDOM;FANZINE
+Fear of missing out|FOMO|FAQ;FYI;FTW
+Rockstar's open-world crime series|GRAND THEFT AUTO|GETAWAY;GANGSTAR VEGAS;GHOST RECON
+Nintendo's handheld of 1989|GAME BOY|GAME GEAR;GAMECUBE;GAME & WATCH
+Short looping image format|GIF|GLITCH;GRADIENT;GLYPH
+Series of the Spartan warrior Kratos|GOD OF WAR|GEARS OF WAR;GHOST OF TSUSHIMA;GOLDEN AXE
+Saiyan hero of Dragon Ball|GOKU|GAARA;GON;GINTOKI
+Racing series on PlayStation since 1997|GRAN TURISMO|GRID;GOTHAM RACING;GRAND PRIX LEGENDS
+Xbox shooter starring Master Chief|HALO|HALF-LIFE;HITMAN;HOMEFRONT
+The symbol # used to tag posts|HASHTAG|HYPERLINK;HANDLE;HEADER
+Valve shooter starring Gordon Freeman|HALF-LIFE|HALO;HEXEN;HERETIC
+Sanrio's white character with a red bow|HELLO KITTY|HAMTARO;HATSUNE MIKU;HANGYODON
+Green giant of the Avengers|HULK|HAWKEYE;HERCULES;HAVOK
+Blizzard's digital card game|HEARTHSTONE|HADES;HEX;HEROES OF NEWERTH
+Person paid to promote products to followers|INFLUENCER|INSIDER;IMPERSONATOR;INTERN
+Marvel's armoured Avenger|IRON MAN|IRON FIST;ICEMAN;INVISIBLE WOMAN
+Photo app with Stories and Reels|INSTAGRAM|IMGUR;IMESSAGE;ICQ
+Games made by small independent studios|INDIE|IDLE;IMMERSIVE SIM;ISOMETRIC
+Anime genre of heroes sent to another world|ISEKAI|IYASHIKEI;IDOL;IKEBANA
+Clown-faced enemy of Batman|JOKER|JUGGERNAUT;JIGSAW;JACKAL
+Pink Pokémon that sings foes to sleep|JIGGLYPUFF|JYNX;JOLTEON;JIRACHI
+Detachable controller of the Nintendo Switch|JOY-CON|JOYSTICK;JOYPAD;JOG DIAL
+Game of pulling blocks from a tower|JENGA|JUMANJI;JACKS;JIGSAW PUZZLE
+Role-playing games from Japan, for short|JRPG|JPEG;JPOP;JDM
+DC's superhero team|JUSTICE LEAGUE|JUDGE DREDD;JETSONS;JOHNNY QUEST
+Nintendo's pink puffball|KIRBY|KOOPA;KING DEDEDE;KLONOA
+Crossover series of Disney and Final Fantasy|KINGDOM HEARTS|KID ICARUS;KINGDOM COME;KILLZONE
+Creator of Metal Gear|KOJIMA|KAMIYA;KITASE;KOIZUMI
+Spartan hero of God of War|KRATOS|KAIN;KLONOA;KANE
+Japanese word for cute culture|KAWAII|KARAOKE;KAIJU;KABUKI
+Superman's home planet|KRYPTON|KRYPTONITE;KANDOR;KLENDATHU
+Riot's arena game of champions and lanes|LEAGUE OF LEGENDS|LINEAGE;LOST ARK;LEFT 4 DEAD
+Hero of Hyrule in a green tunic|LINK|LUIGI;LUCAS;LITTLE MAC
+Mario's taller brother|LUIGI|LINK;LAKITU;LUDWIG
+Heroine of Tomb Raider|LARA CROFT|LIGHTNING;LUCINA;LADY DIMITRESCU
+Brick toy with its own films and games|LEGO|LINCOLN LOGS;LITE-BRITE;LEAPFROG
+Naughty Dog's game of Joel and Ellie|LAST OF US|LIFE IS STRANGE;LEFT 4 DEAD;LIMBO
+Nintendo's plumber mascot|MARIO|MEGA MAN;MASTER CHIEF;MARTH
+Blocky sandbox game with Creepers|MINECRAFT|MONUMENT VALLEY;MAPLESTORY;MINESWEEPER
+Japanese comics|MANGA|MANHWA;MANHUA;MECHA
+Viral image with a caption|MEME|MOD;MASHUP;MONTAGE
+Comics home of Spider-Man|MARVEL|MIRAGE;MALIBU;MAD
+Board game of Boardwalk and Park Place|MONOPOLY|MOUSE TRAP;MASTERMIND;MAHJONG
+Fighting game famous for its fatalities|MORTAL KOMBAT|MARVEL VS. CAPCOM;METAL SLUG;MAX PAYNE
+Japanese maker of the Switch|NINTENDO|NAMCO;NEC;NEO GEO
+Ninja with a nine-tailed fox inside him|NARUTO|NEJI;NATSU;NEZUKO
+Mocking name for a beginner|NOOB|NERF;NERD;NINJA
+Game character not controlled by a player|NPC|NDA;NFT;NES
+Rainbow-trailing feline meme with a pastry body|NYAN CAT|NUMA NUMA;NINJA CAT;NOOT NOOT
+Streaming home of Stranger Things|NETFLIX|NICKELODEON;NBC;NIANTIC
+Blizzard's hero shooter with Tracer|OVERWATCH|OUTRIDERS;OVERCOOKED;OCTOPATH
+Pirate manga with Monkey D. Luffy|ONE PIECE|ONE PUNCH MAN;OURAN HOST CLUB;OUTLAW STAR
+Devoted fan of anime and manga|OTAKU|OPPA;ONI;OMAKASE
+Anime hero who wins with a single hit|ONE PUNCH MAN|ONE PIECE;OVERLORD;ORANGE
+VR headset brand bought by Facebook in 2014|OCULUS|OUYA;ONLIVE;OSVR
+Franchise of pocket monsters|POKEMON|PALWORLD;PIKMIN;PUYO PUYO
+Sony's console brand|PLAYSTATION|PC ENGINE;PIPPIN;PLAYDATE
+Yellow dot-eater chased by ghosts|PAC-MAN|PONG;PAPERBOY;PITFALL HARRY
+Atari's table tennis game of 1972|PONG|PAC-MAN;PITFALL;PAPERBOY
+Electric mouse and franchise mascot|PIKACHU|PSYDUCK;PIPLUP;PONYTA
+Valve puzzle game with a promised cake|PORTAL|PREY;PAYDAY;PUZZLE BOBBLE
+Audio show you subscribe to|PODCAST|PLAYLIST;PLUGIN;PRESET
+id Software's shooter of 1996|QUAKE|QUANTUM BREAK;QUBE;Q*BERT
+Arcade hopper on a pyramid of cubes|Q*BERT|QIX;QUAKE;QUARTH
+Broomstick sport of the wizarding world|QUIDDITCH|QUAFFLE;QUIBBLER;QUIRRELL
+Task given to a hero in an RPG|QUEST|QUICKSAVE;QUICK TIME EVENT;QUEUE
+Platform of user-made games paid for in Robux|ROBLOX|RUNESCAPE;RUST;RAFT
+Capcom's zombie horror series|RESIDENT EVIL|RAGE;RED FACTION;RESISTANCE
+Studio behind Grand Theft Auto|ROCKSTAR|REMEDY;RARE;RESPAWN
+Football played with jet-powered cars|ROCKET LEAGUE|ROLLCAGE;RIDGE RACER;ROAD RASH
+Forum site made of communities called subs|REDDIT|RUMBLE;RAVELRY;RENREN
+Prank link to a Rick Astley video|RICKROLL|RAGEBAIT;RAGE COMIC;RETWEET
+Sega's blue hedgehog|SONIC|SHADOW;SILVER;SPYRO
+Life simulation series spoken in Simlish|SIMS|SPORE;SECOND LIFE;STARDEW VALLEY
+Web-slinger from Queens|SPIDER-MAN|SILVER SURFER;STAR-LORD;SHE-HULK
+Capcom's brawler with Ryu and Ken|STREET FIGHTER|SOULCALIBUR;SAMURAI SHODOWN;STREETS OF RAGE
+The Man of Steel|SUPERMAN|SHAZAM;SUPERBOY;SWAMP THING
+Valve's PC game store|STEAM|STADIA;SOURCE;SHADOW
+Bethesda's dragon-filled RPG of 2011|SKYRIM|STARFIELD;SHIVERING ISLES;SPELLFORCE
+Photo you take of yourself|SELFIE|SCREENSHOT;SNAPSHOT;STICKER
+Falling-block puzzle from the Soviet Union|TETRIS|TEKKEN;TRON;TEMPEST
+Live-streaming site for gamers|TWITCH|TWITTER;TUMBLR;TEAMSPEAK
+Short-video app of viral dances|TIKTOK|TINDER;TUMBLR;TELEGRAM
+Lara Croft's series|TOMB RAIDER|TIME CRISIS;TEKKEN;TWISTED METAL
+What a popular topic is said to be doing online|TRENDING|TROLLING;TAGGING;THREADING
+Someone who posts just to provoke|TROLL|TWEEP;TESTER;TAGGER
+Digital pet in an egg-shaped keychain|TAMAGOTCHI|TICKLE ME ELMO;TEDDY RUXPIN;TRANSFORMERS
+PlayStation series with Nathan Drake|UNCHARTED|UNTIL DAWN;UNREAL;ULTIMA
+Card game of matching colours and Wild cards|UNO|UNSTABLE UNICORNS;UP AND DOWN;UBONGO
+Indie RPG where no one has to die|UNDERTALE|UNPACKING;UNRAVEL;ULTRAKILL
+Opening a new product on camera|UNBOXING|UPLOADING;UNFOLLOWING;UPVOTING
+French publisher of Assassin's Creed|UBISOFT|UNITY;U.S. GOLD;UFO INTERACTIVE
+Riot's tactical shooter with agents|VALORANT|VAINGLORY;VANGUARD;VERDUN
+Company behind Steam and Half-Life|VALVE|VIVENDI;VIRGIN INTERACTIVE;VISCERAL
+Online video diary|VLOG|VOD;VINE;VOICEMAIL
+Spreading rapidly online|VIRAL|VERIFIED;VANILLA;VAPORWAVE
+Streamer who uses an animated avatar|VTUBER|VLOGGER;VOICE ACTOR;VJ
+Marvel's symbiote antihero|VENOM|VISION;VULTURE;VALKYRIE
+Blizzard's online realm of Azeroth|WORLD OF WARCRAFT|WARHAMMER ONLINE;WILDSTAR;WARFRAME
+Nintendo's motion-control console of 2006|WII|WII U;WONDERSWAN;WALKMAN
+Fantasy series of the monster hunter Geralt|WITCHER|WARCRAFT;WHEEL OF TIME;WOLFENSTEIN
+Mario's greedy rival in yellow|WARIO|WALUIGI;WART;WIGGLER
+Daily five-letter guessing game|WORDLE|WORDS WITH FRIENDS;WORDSCAPES;WHEEL OF FORTUNE
+Marvel's clawed mutant|WOLVERINE|WAR MACHINE;WASP;WARPATH
+Amazon warrior of DC|WONDER WOMAN|WASP;WITCHBLADE;WINTER SOLDIER
+Microsoft's console|XBOX|XPERIA PLAY;X68000;XAVIXPORT
+Marvel's mutant team|X-MEN|X-O MANOWAR;XIII;XENA
+Turn-based strategy series about an alien invasion|XCOM|X-WING;XENOGEARS;XEVIOUS
+Monolith Soft RPG series on Nintendo consoles|XENOBLADE|XENOGEARS;XENOSAGA;XEVIOUS
+Mario's green dinosaur|YOSHI|YOOKA;YAMCHA;YUGI
+Video site of vloggers and let's plays|YOUTUBE|YOUKU;YAHOO;YELP
+Card-duelling anime and game|YU-GI-OH|YO-KAI WATCH;YUYU HAKUSHO;YURI ON ICE
+You only live once|YOLO|YMMV;YSK;YEET
+Sega crime series later renamed Like a Dragon|YAKUZA|YS;YOOKA-LAYLEE;YAIBA
+Princess of Hyrule|ZELDA|ZAGREUS;ZARYA;ZERO SUIT SAMUS
+Insect-like swarm race of StarCraft|ZERG|ZEALOT;ZORA;ZABRAK
+Three-sword swordsman of One Piece|ZORO|ZENITSU;ZABUZA;ZEREF
+Video-call app that turned into a pandemic meme|ZOOM|ZELLO;ZALO;ZOHO
+Undead enemy of countless games|ZOMBIE|ZEALOT;ZERGLING;ZUBAT`,
+fd:`Fruit that is mashed into guacamole|AVOCADO|APRICOT;ACKEE;ACAI
+Fruit pressed for cider|APPLE|APRICOT;ACEROLA;AVOCADO
+Nut ground into marzipan|ALMOND|ACORN;ARECA NUT;ARGAN NUT
+Pasta cooked firm "to the tooth"|AL DENTE|AL FORNO;AL FRESCO;ALLA VODKA
+Italian starter course|ANTIPASTO|AMUSE-BOUCHE;APERITIVO;AFFOGATO
+Thistle-like vegetable with a heart|ARTICHOKE|ASPARAGUS;ARUGULA;AUBERGINE
+Long French loaf|BAGUETTE|BRIOCHE;BOULE;BAGEL
+Mexican wrap of a flour tortilla|BURRITO|BARBACOA;BIRRIA;BUNUELO
+Layered filo pastry with nuts and syrup|BAKLAVA|BOREK;BASBOUSA;BRIOUAT
+Beetroot soup of Eastern Europe|BORSCHT|BOUILLABAISSE;BISQUE;BIGOS
+Green vegetable shaped like little trees|BROCCOLI|BOK CHOY;BRUSSELS SPROUTS;BEETROOT
+Spiced rice dish of South Asia|BIRYANI|BHAJI;BUTTER CHICKEN;BHUNA
+Late-morning meal|BRUNCH|BREAKFAST;BUFFET;BANQUET
+French crescent pastry|CROISSANT|CANELE;CLAFOUTIS;CHOUQUETTE
+Spice from tree bark|CINNAMON|CARDAMOM;CUMIN;CLOVES
+Italian coffee with foamed milk|CAPPUCCINO|CORTADO;CAFFE CORRETTO;CHAI LATTE
+Sparkling wine from a French region|CHAMPAGNE|CAVA;CHABLIS;CHARDONNAY
+Spiced sauce dish of India|CURRY|CHUTNEY;CHAPATI;CHAAT
+Delicacy of salted fish eggs|CAVIAR|CEVICHE;CARPACCIO;CALAMARI
+Peruvian fish cured in citrus juice|CEVICHE|CAUSA;CHICHARRON;CARPACCIO
+Chinese small bites served in steamers|DIM SUM|DAN DAN NOODLES;DONBURI;DRUNKEN CHICKEN
+Turkish meat sliced from a vertical spit|DONER|DOLMA;DURUM;DONDURMA
+Ring of fried dough|DOUGHNUT|DANISH;DUMPLING;DROP SCONE
+Sweet course at the end of a meal|DESSERT|DIGESTIF;DEGUSTATION;DINNER
+Spiky, smelly fruit of Southeast Asia|DURIAN|DRAGON FRUIT;DATE;DAMSON
+Stuffed vine leaves|DOLMA|DONER;DURUM;DONDURMA
+Indian lentil stew|DAL|DOSA;DHOKLA;DUM ALOO
+Small, strong Italian coffee|ESPRESSO|EGG COFFEE;EINSPANNER;EARL GREY
+Choux pastry topped with chocolate|ECLAIR|ECCLES CAKE;EGG TART;ENSAIMADA
+Latin American stuffed turnover|EMPANADA|ENCHILADA;ELOTE;ENFRIJOLADA
+Soybeans served in the pod|EDAMAME|ENOKI;EDDOE;ENDIVE
+Dutch cheese in red wax|EDAM|EMMENTAL;ESROM;EPOISSES
+Snails as a French dish|ESCARGOT|ECREVISSE;ENTRECOTE;ECLAIR
+Purple vegetable also called aubergine|EGGPLANT|ENDIVE;ESCAROLE;EDDOE
+Swiss pot of melted cheese|FONDUE|FRICASSEE;FRITTATA;FLAMMKUCHEN
+Fried chickpea balls of the Middle East|FALAFEL|FATTOUSH;FUL MEDAMES;FREEKEH
+Greek brined white cheese|FETA|FONTINA;FROMAGE FRAIS;FIORE SARDO
+Italian flatbread with olive oil|FOCACCIA|FARINATA;FRITTATA;FETTUCCINE
+Mexican grilled strips served in tortillas|FAJITAS|FLAUTAS;FRIJOLES;FLAN
+Delicacy of fattened liver|FOIE GRAS|FILET MIGNON;FRICASSEE;FLAMBE
+Avocado dip|GUACAMOLE|GAZPACHO;GHEE;GREMOLATA
+Italian ice cream|GELATO|GRANITA;GIANDUJA;GRAPPA
+Italian potato dumplings|GNOCCHI|GARGANELLI;GEMELLI;GRISSINI
+Hungarian paprika stew|GOULASH|GUMBO;GRATIN;GALANTINE
+Cold Spanish tomato soup|GAZPACHO|GUMBO;GARBURE;GOULASH
+Pungent bulb divided into cloves|GARLIC|GINGER;GALANGAL;GHERKIN
+Chickpea and sesame dip|HUMMUS|HARISSA;HALVA;HOLLANDAISE
+Sweet food made by bees|HONEY|HALVA;HAZELNUT SPREAD;HORCHATA
+Scottish dish cooked in a sheep's stomach|HAGGIS|HOTPOT;HASH;HEAD CHEESE
+Grilling cheese from Cyprus|HALLOUMI|HAVARTI;HERVE;HARZER
+Beef patty in a bun|HAMBURGER|HOT DOG;HOAGIE;HASH BROWN
+North African chili paste|HARISSA|HOISIN;HORSERADISH;HUMMUS
+Frozen dairy dessert|ICE CREAM|ICED TEA;ICE LOLLY;ILE FLOTTANTE
+Sugary coating on a cake|ICING|ISINGLASS;INFUSION;ICE CREAM
+South Indian steamed rice cake|IDLI|IMARTI;ILISH CURRY;ISHTU
+Ethiopian spongy flatbread|INJERA|IDLI;IRIO;ISOMBE
+Hoppy beer style, India pale ale for short|IPA|ICE BEER;IRISH STOUT;IMPERIAL PORTER
+Hot green Mexican chili|JALAPENO|JOLOKIA;JICAMA;JUNIPER
+Creole rice dish from Louisiana|JAMBALAYA|JOLLOF;JAPCHAE;JERK CHICKEN
+Fragrant Thai rice variety|JASMINE|JAPONICA;JOHA;JUNIPER
+Spanish cured ham|JAMON|JALAPENO;JUDIAS;JEREZ
+Strips of dried meat|JERKY|JAMON;JOWL;JELLIED EEL
+Korean fermented cabbage|KIMCHI|KIMBAP;KATSU;KOMBUCHA
+Grilled meat on a skewer|KEBAB|KORMA;KATSU;KEDGEREE
+Tomato sauce for fries|KETCHUP|KECAP MANIS;KATSU SAUCE;KIRSCH
+Fuzzy fruit with green flesh|KIWI|KUMQUAT;KAKI;KEY LIME
+Fermented milk drink from the Caucasus|KEFIR|KUMIS;KOMBUCHA;KVASS
+Curly leafy cabbage hailed as a superfood|KALE|KOHLRABI;KOMATSUNA;KELP
+Turkish meatballs|KOFTE|KUMPIR;KOKOREC;KUNEFE
+Layered pasta bake|LASAGNA|LINGUINE;LUMACHE;LAKSA
+Sour yellow citrus|LEMON|LIME;LYCHEE;LOQUAT
+Turkish delight, in Turkish|LOKUM|LAHMACUN;LOKMA;LEVREK
+Indian yogurt drink|LASSI|LAPSANG;LIMCA;LATTE
+Pricey shellfish with big claws|LOBSTER|LANGOUSTINE;LIMPET;LINGCOD
+Small pulses used in dal|LENTILS|LIMA BEANS;LUPINS;LINSEED
+Cheese on a Margherita|MOZZARELLA|MASCARPONE;MANCHEGO;MUNSTER
+Japanese soybean paste for soup|MISO|MIRIN;MOCHI;MENTSUYU
+Tropical stone fruit prized in India|MANGO|MANGOSTEEN;MEDLAR;MELON
+Greek bake of aubergine and minced meat|MOUSSAKA|MEZE;MELITZANOSALATA;MANTI
+French almond sandwich biscuit in pastel colours|MACARON|MADELEINE;MILLE-FEUILLE;MERINGUE
+Japanese powdered green tea|MATCHA|MUGICHA;MASALA CHAI;MATE
+Cocktail of tequila and lime|MARGARITA|MOJITO;MAI TAI;MARTINI
+Indian flatbread baked in a tandoor|NAAN|NIHARI;NAMKEEN;NANKHATAI
+Tortilla chips with melted cheese|NACHOS|NOPALES;NATILLAS;NIXTAMAL
+Hazelnut cocoa spread|NUTELLA|NOUGAT;NESQUIK;NUTTER BUTTER
+Seaweed sheet wrapped around sushi|NORI|NATTO;NIGIRI;NEGI
+Long strands of wheat or rice dough in Asian soups|NOODLES|NIGIRI;NAAN;NATTO
+Spice grated over eggnog|NUTMEG|NIGELLA;NORI;NASTURTIUM
+Small fruit pressed for Mediterranean oil|OLIVE|OKRA;ORANGE;OPUNTIA
+Folded egg dish|OMELETTE|OEUFS EN COCOTTE;OKONOMIYAKI;OSSO BUCO
+Herb sprinkled on pizza|OREGANO|ORACHE;ORRIS ROOT;OXALIS
+Shellfish that can make pearls|OYSTER|OCTOPUS;ORMER;OSETRA
+Greek anise spirit|OUZO|ORUJO;ORANGINA;OLOROSO
+Japanese savoury pancake|OKONOMIYAKI|ONIGIRI;ODEN;OYAKODON
+Flat pie from Naples|PIZZA|PANZEROTTO;PIADINA;PANINI
+Spanish rice dish from Valencia|PAELLA|PINTXOS;PATATAS BRAVAS;PISTO
+Italian staple that includes penne and fusilli|PASTA|POLENTA;PANCETTA;PROSCIUTTO
+Sauce of basil and pine nuts|PESTO|PASSATA;PUTTANESCA;PICADA
+Vietnamese noodle soup|PHO|PAD THAI;PANCIT;PIROGI
+Italian hard cheese for grating|PARMESAN|PROVOLONE;PANEER;PONT-L'EVEQUE
+Boat-shaped Turkish flatbread|PIDE|PISMANIYE;PILAV;PASTIRMA
+French savoury egg tart|QUICHE|QUENELLE;QUESO;QUARK
+Andean seed cooked like a grain|QUINOA|QUINCE;QUORN;QUANDONG
+Tortilla folded over melted cheese|QUESADILLA|QUESO FRESCO;QUICHE;QUENELLE
+Hard yellow fruit made into jelly|QUINCE|QUINOA;QUANDONG;QUENEPA
+Japanese noodle soup|RAMEN|RISOTTO;RENDANG;RASAM
+Creamy Italian rice dish|RISOTTO|RAGU;RIBOLLITA;RIGATONI
+Vegetable stew from Provence|RATATOUILLE|RILLETTES;ROUILLE;RACLETTE
+Italian stuffed pasta squares|RAVIOLI|RIGATONI;ROTINI;RADIATORI
+Caribbean spirit made from sugarcane|RUM|RYE WHISKEY;RETSINA;RAKIA
+Anise spirit of Turkey|RAKI|RUM;RETSINA;RYE
+French blue cheese of sheep's milk|ROQUEFORT|REBLOCHON;RACLETTE;RICOTTA
+Japanese dish of vinegared rice|SUSHI|SUKIYAKI;SOBA;SHABU-SHABU
+World's costliest spice|SAFFRON|SUMAC;STAR ANISE;SESAME
+Raw fish sliced and served without rice|SASHIMI|SUSHI;SUKIYAKI;SHUMAI
+Japanese rice wine|SAKE|SHOCHU;SOJU;SENCHA
+Long, thin pasta|SPAGHETTI|STROZZAPRETI;STELLINE;SPATZLE
+Fried triangular pastry of India|SAMOSA|SPRING ROLL;SEEKH KEBAB;SHAHI PANEER
+German fermented cabbage|SAUERKRAUT|SPATZLE;SCHNITZEL;STOLLEN
+Light baked dish of whipped egg whites|SOUFFLE|SABAYON;SORBET;STRUDEL
+Coffee-soaked Italian dessert|TIRAMISU|TARTUFO;TORRONE;TORTA CAPRESE
+Folded Mexican tortilla|TACO|TAMALE;TOSTADA;TORTA
+Soybean curd|TOFU|TAHINI;TEMPEH;TAPIOCA
+Spanish small plates|TAPAS|TORTILLA;TURRON;TORRIJAS
+Agave spirit of Mexico|TEQUILA|TEPACHE;TRIPLE SEC;TEJUINO
+Sesame paste|TAHINI|TZATZIKI;TAPENADE;TARAMASALATA
+Japanese battered frying|TEMPURA|TEPPANYAKI;TERIYAKI;TONKATSU
+Yellow spice of curry powder|TURMERIC|TAMARIND;TARRAGON;THYME
+Thick Japanese wheat noodles|UDON|UMEBOSHI;UNAGI;URAMAKI
+The savoury fifth taste|UMAMI|UMEBOSHI;UDON;UZURA
+East African maize porridge|UGALI|UTTAPAM;UPMA;UKHA
+Japanese freshwater eel|UNAGI|UNI;UMEBOSHI;UDON
+Flavour from an orchid pod|VANILLA|VERBENA;VIOLET;VETIVER
+Clear spirit of Russia and Poland|VODKA|VERMOUTH;VIN SANTO;VIOGNIER
+Sour liquid for pickling|VINEGAR|VERMOUTH;VEGETABLE OIL;VANILLA EXTRACT
+Salad dressing of oil and something sour|VINAIGRETTE|VELOUTE;VICHYSSOISE;VINDALOO
+Person who eats no animal products|VEGAN|VEGETARIAN;VINTNER;VICTUALLER
+Meat of a calf|VEAL|VENISON;VINDALOO;VOL-AU-VENT
+Green Japanese horseradish paste|WASABI|WAKAME;WARABIMOCHI;WATERCRESS
+Batter cake with a grid pattern|WAFFLE|WAFER;WELSH RAREBIT;WHOOPIE PIE
+Spirit that may be Scotch or bourbon|WHISKY|WHITE RUM;WINE;WEISSBIER
+Chinese round-bottomed pan|WOK|WHISK;WAFFLE IRON;WATER BATH
+Chinese dumpling served in soup|WONTON|WATER CHESTNUT;WINTER MELON SOUP;WHITE CUT CHICKEN
+Nut that looks like a brain|WALNUT|WATER CHESTNUT;WATTLESEED;WHEAT BERRY
+Drink of fermented grapes|WINE|WHISKY;WORT;WHEAT BEER
+Shanghai soup dumplings|XIAOLONGBAO|XACUTI;XNIPEC;XOI
+Gum used to thicken sauces|XANTHAN|XYLITOL;XYLOSE;XEREZ
+Aztec word behind "chocolate"|XOCOLATL|XANTHAN;XACUTI;XNIPEC
+Sugar substitute in chewing gum|XYLITOL|XANTHAN;XYLOSE;XEREZ
+Fermented milk food|YOGURT|YEAST;YUBA;YORKSHIRE PUDDING
+Japanese grilled chicken skewers|YAKITORI|YAKISOBA;YAKINIKU;YUDOFU
+Fragrant Japanese citrus|YUZU|YUBA;YAM;YANGMEI
+Starchy tuber of West Africa|YAM|YAUTIA;YACON;YUZU
+South American caffeinated infusion|YERBA MATE|YAUPON TEA;YUZU TEA;YERBA BUENA
+Green summer squash also called courgette|ZUCCHINI|ZUCCOTTO;ZEPPOLE;ZAMPONE
+Grated citrus peel|ZEST|ZABAGLIONE;ZWIEBACK;ZITI
+Middle Eastern blend of thyme and sesame|ZA'ATAR|ZHOUG;ZERESHK;ZAALOUK
+Tube pasta often baked|ZITI|ZUCCOTTO;ZEPPOLE;ZAMPONE
+Italian custard with Marsala|ZABAGLIONE|ZUPPA INGLESE;ZEPPOLE;ZUCCOTTO`,
+my:`Greek goddess of love|APHRODITE|ARTEMIS;ATHENA;ASTERIA
+Greek god of music and the Sun|APOLLO|ARES;ASCLEPIUS;AEOLUS
+Greek goddess of wisdom|ATHENA|ARTEMIS;APHRODITE;ASTRAEA
+Hero with a weak heel|ACHILLES|AJAX;AGAMEMNON;AENEAS
+Norse realm of the gods|ASGARD|ALFHEIM;AVALON;AARU
+Jackal-headed god of Egypt|ANUBIS|AMUN;ATUM;APIS
+Grey she-wolf of Turkic legend|ASENA|AK ANA;ALPAMYSH;ALKARISI
+Founder of Buddhism|BUDDHA|BODHIDHARMA;BRAHMA;BAHAULLAH
+Hindu creator god|BRAHMA|BRIHASPATI;BALARAMA;BHAIRAVA
+Norse god of light killed by mistletoe|BALDR|BRAGI;BORR;BURI
+Roman god of wine|BACCHUS|BELLONA;BONA DEA;BOREAS
+Tower of the confusion of languages|BABEL|BETHEL;BEERSHEBA;BETHANY
+Cat goddess of Egypt|BASTET|BES;BAT;BABI
+Holy book of Christianity|BIBLE|BHAGAVAD GITA;BOOK OF THE DEAD;BARDO THODOL
+Three-headed dog of Hades|CERBERUS|CHIMERA;CHARYBDIS;CACUS
+Half man, half horse|CENTAUR|CHIMERA;CYCLOPS;CYNOCEPHALUS
+One-eyed giant|CYCLOPS|CENTAUR;CHIMERA;CACUS
+Roman god of love with a bow|CUPID|CONSUS;CASTOR;CAELUS
+Ferryman of the dead|CHARON|CERBERUS;CADMUS;CHIRON
+Titan father of Zeus|CRONUS|COEUS;CRIUS;CHAOS
+Roman goddess of grain|CERES|CYBELE;CONCORDIA;CARMENTA
+Greek god of wine|DIONYSUS|DEIMOS;DIONE;DORIS
+Roman goddess of the hunt|DIANA|DISCORDIA;DEA DIA;DEVERRA
+Site of Apollo's famous oracle|DELPHI|DODONA;DELOS;DION
+Greek goddess of the harvest|DEMETER|DIONE;DORIS;DAPHNE
+Hindu festival of lights|DIWALI|DUSSEHRA;DURGA PUJA;DOL JATRA
+Craftsman who built the Labyrinth|DAEDALUS|DEUCALION;DIOMEDES;DANAUS
+Cosmic law and duty in Indian religions|DHARMA|DHYANA;DUKKHA;DARSHAN
+Garden of Adam and Eve|EDEN|EL DORADO;ELYSIUM;EMMAUS
+Greek god of desire|EROS|EREBUS;EOS;EURUS
+Paradise of the Greek heroes|ELYSIUM|EREBUS;EDEN;EL DORADO
+Lord of the underworld in Turkic myth|ERLIK|ETUGEN;ERGENEKON;ER TOSHTUK
+Christian feast of the Resurrection|EASTER|EPIPHANY;EMBER DAYS;EUCHARIST
+Muslim festival at the end of Ramadan|EID|EKADASHI;ESBAT;EPIPHANY
+Norse goddess of love and beauty|FREYA|FULLA;FORSETI;FJORGYN
+Monstrous wolf of Norse myth|FENRIR|FAFNIR;FREKI;FENJA
+Wife of Odin|FRIGG|FREYA;FULLA;FJORGYN
+Roman goddess of flowers|FLORA|FAUNA;FERONIA;FORTUNA
+Greek goddesses of vengeance|FURIES|FATES;FAUNS;FRAVASHIS
+Roman goddess of luck|FORTUNA|FLORA;FIDES;FAUNA
+Elephant-headed Hindu god|GANESHA|GARUDA;GANGA;GAURI
+Sumerian king who sought immortality|GILGAMESH|GUDEA;GEB;GARSHASP
+Earth goddess of the Greeks|GAIA|GALATEA;GLAUCE;GERAS
+Snake-haired monster such as Medusa|GORGON|GRIFFIN;GRAEAE;GERYON
+Biblical giant slain by David|GOLIATH|GIDEON;GOG;GEHAZI
+Half lion, half eagle|GRIFFIN|GORGON;GARGOYLE;GOLEM
+Holy cup sought by Arthur's knights|GRAIL|GOLDEN FLEECE;GJALLARHORN;GAE BULG
+Hero of the twelve labours|HERCULES|HECTOR;HIPPOLYTUS;HYLAS
+Greek god of the underworld|HADES|HEPHAESTUS;HELIOS;HYPNOS
+Messenger god with winged sandals|HERMES|HELIOS;HEPHAESTUS;HYMEN
+Queen of the Greek gods|HERA|HESTIA;HEBE;HECATE
+Falcon-headed god of Egypt|HORUS|HAPI;HATHOR;HEKA
+Many-headed serpent of Lerna|HYDRA|HARPY;HIPPOCAMPUS;HECATONCHIRES
+Queen whose abduction started the Trojan War|HELEN|HECUBA;HERMIONE;HIPPOLYTA
+Egyptian goddess, wife of Osiris|ISIS|IMENTET;IUSAASET;IABET
+Boy who flew too close to the Sun|ICARUS|IAPETUS;ION;IXION
+Mesopotamian goddess of love and war|ISHTAR|ISHKUR;ISIMUD;ISIS
+Religion whose holy book is the Quran|ISLAM|IFA;I-KUAN TAO;ISE SHINTO
+Hindu god of thunder|INDRA|ISHVARA;ILA;ISHANA
+Greek goddess of the rainbow|IRIS|IO;IRENE;ILITHYIA
+King of the Roman gods|JUPITER|JANUS;JUVENTAS;JUNO
+Queen of the Roman gods|JUNO|JUVENTAS;JUTURNA;JANA
+Two-faced Roman god of beginnings|JANUS|JUPITER;JUVENTAS;JUTURNA
+Leader of the Argonauts|JASON|JAPETUS;JOVE;JANUS
+City holy to Jews, Christians and Muslims|JERUSALEM|JERICHO;JAFFA;JEDDAH
+Prophet swallowed by a great fish|JONAH|JOB;JOEL;JEREMIAH
+Flute-playing Hindu god of the Bhagavad Gita|KRISHNA|KARTIKEYA;KUBERA;KAMA
+Fierce Hindu goddess of time and destruction|KALI|KAMAKHYA;KADRU;KUNTI
+Law of moral cause and effect|KARMA|KAMA;KALPA;KSHANTI
+Cube-shaped shrine in Mecca|KAABA|KARBALA;KHAYBAR;KUFA
+Giant sea monster of Scandinavian legend|KRAKEN|KELPIE;KAPPA;KNUCKER
+Food that follows Jewish dietary law|KOSHER|KIDDUSH;KETUBAH;KIPPAH
+Norse trickster god|LOKI|LODUR;LOFN;LAUFEY
+Hindu goddess of wealth|LAKSHMI|LALITA;LOPAMUDRA;LAKSHMANA
+Maze of the Minotaur|LABYRINTH|LYCEUM;LERNA;LEMNOS
+River of forgetfulness in the Greek underworld|LETHE|LERNA;LADON;LEUCE
+Biblical sea monster|LEVIATHAN|LAMASSU;LILITH;LEGION
+Forty days of fasting before Easter|LENT|LAMMAS;LAETARE;LITANY
+Gorgon whose gaze turned people to stone|MEDUSA|MEGAERA;MAENAD;MINOTAUR
+Bull-headed monster of Crete|MINOTAUR|MANTICORE;MEDUSA;MARSYAS
+Roman god of war|MARS|MERCURY;MITHRAS;MORS
+Hammer of Thor|MJOLNIR|MEGINGJORD;MIMIR;MUSPELHEIM
+King with the golden touch|MIDAS|MINOS;MENELAUS;MYRMIDON
+Holiest city of Islam|MECCA|MEDINA;MUSCAT;MASHHAD
+Prophet who received the Ten Commandments|MOSES|MICAH;MALACHI;MELCHIZEDEK
+Roman god of the sea|NEPTUNE|NEREUS;NOX;NUMA
+Greek goddess of victory|NIKE|NEMESIS;NYX;NIOBE
+Youth who fell in love with his reflection|NARCISSUS|NESTOR;NEREUS;NISUS
+State of liberation in Buddhism|NIRVANA|NIYAMA;NAMASTE;NARAKA
+Builder of the Ark|NOAH|NAHUM;NATHAN;NEHEMIAH
+Greek goddess of retribution|NEMESIS|NIKE;NYX;NIOBE
+One-eyed chief of the Norse gods|ODIN|ODR;OTR;OLLERUS
+Mountain home of the Greek gods|OLYMPUS|OSSA;OTHRYS;OETA
+Egyptian god of the afterlife|OSIRIS|ONURIS;OGDOAD;OPET
+Musician who went to the underworld for Eurydice|ORPHEUS|ORION;ODYSSEUS;OENEUS
+Hero of the long voyage home to Ithaca|ODYSSEUS|ORESTES;ORION;OEDIPUS
+Priestess of prophecy at Delphi|ORACLE|OREAD;OCEANID;OMPHALOS
+Greek god of the sea|POSEIDON|PAN;PLUTUS;PRIAPUS
+Titan who stole fire for humans|PROMETHEUS|PERSES;PALLAS;PHAETHON
+First woman of Greek myth, opener of the jar|PANDORA|PENELOPE;PSYCHE;PYRRHA
+Winged horse|PEGASUS|PHOENIX;PYTHON;PODARGE
+Slayer of Medusa|PERSEUS|PELEUS;PATROCLUS;PARIS
+Bird reborn from its ashes|PHOENIX|PEGASUS;PERYTON;PYTHON
+Queen of the underworld, daughter of Demeter|PERSEPHONE|PENELOPE;PHAEDRA;PASIPHAE
+Feathered serpent god of the Aztecs|QUETZALCOATL|QUIRINUS;QILIN;QUIAHUITL
+Holy book of Islam|QURAN|QIBLA;QADI;QIYAS
+Hooved, scaly creature of Chinese legend|QILIN|QUETZALCOATL;QUIRINUS;QINGLONG
+Early Roman god identified with Romulus|QUIRINUS|QUETZALCOATL;QILIN;QUIES
+Egyptian sun god|RA|RENENUTET;RESHEP;REM
+Norse end of the world|RAGNAROK|RATATOSKR;RUNES;RIGSTHULA
+Twin founder of Rome|ROMULUS|RHADAMANTHUS;RHESUS;REA SILVIA
+Hindu epic of a prince and his wife Sita|RAMAYANA|RIGVEDA;RAJATARANGINI;RITUSAMHARA
+Islamic month of fasting|RAMADAN|RAJAB;RABI AL-AWWAL;ROSH HASHANAH
+Titaness mother of Zeus|RHEA|RHODE;RHODOPE;RHAMNUSIA
+Hindu god of destruction|SHIVA|SURYA;SKANDA;SHANI
+King forever pushing a boulder uphill|SISYPHUS|SALMONEUS;SARPEDON;SINON
+Riddle-asking monster of Thebes|SPHINX|SCYLLA;SIREN;SATYR
+River of the Greek underworld that oaths were sworn on|STYX|SCAMANDER;SIMOIS;SPERCHEIOS
+Singers who lured sailors to their doom|SIRENS|SATYRS;SIBYLS;SYLPHS
+Egyptian god of chaos who killed Osiris|SET|SOBEK;SOKAR;SHU
+Jewish day of rest|SABBATH|SUKKOT;SHAVUOT;SEDER
+Norse god of thunder|THOR|TYR;THJALFI;THRYM
+Sky god of the ancient Turks|TENGRI|TEPEGOZ;TULPAR;TOMRIS
+Race of giants before the Olympians|TITANS|TELCHINES;TRITONS;TROJANS
+Scroll of Jewish scripture|TORAH|TALMUD;TARGUM;TOSEFTA
+Ibis-headed Egyptian god of writing|THOTH|TEFNUT;TAWERET;TATENEN
+Hero who slew the Minotaur|THESEUS|TELAMON;TEUCER;TYDEUS
+Deepest pit of the Greek underworld|TARTARUS|THULE;TAURIS;TIRYNS
+Greek sky god, father of the Titans|URANUS|URANIA;UDAEUS;UCALEGON
+Roman name of Odysseus|ULYSSES|UTHER;URANUS;UCALEGON
+Turkic goddess of fertility and children|UMAY|ULGEN;UTUGEN;UBIR
+Horned horse of legend|UNICORN|URAEUS;UROBOROS;URSA
+Creator god of Altai Turkic belief|ULGEN|UMAY;UTUGEN;UBIR
+Ancient philosophical texts of Hinduism|UPANISHADS|UPAVEDAS;UTTARA KANDA;UDANA
+Roman goddess of love|VENUS|VESTA;VICTORIA;VERITAS
+Hall of slain Norse warriors|VALHALLA|VANAHEIM;VIGRID;VALASKJALF
+Hindu preserver god|VISHNU|VARUNA;VAYU;VISHVAKARMA
+Roman god of fire and the forge|VULCAN|VERTUMNUS;VEIOVIS;VIRBIUS
+Maidens who choose the slain|VALKYRIES|VANIR;VOLVAS;VESTALS
+Oldest Hindu scriptures|VEDAS|VEDANGAS;VINAYA;VACHANAS
+Roman goddess of the hearth|VESTA|VENUS;VICTORIA;VERITAS
+Anglo-Saxon name of Odin|WODEN|WAYLAND;WIGLAF;WIDSITH
+Person who becomes a beast at the full moon|WEREWOLF|WENDIGO;WRAITH;WARG
+The Monkey King of Journey to the West|WUKONG|WUJING;WENCHANG;WU GANG
+Modern pagan religion of witchcraft|WICCA|WOTANISM;WAHHABISM;WHITE LOTUS
+Two-legged winged dragon|WYVERN|WYRM;WARG;WENDIGO
+Underworld of the Maya|XIBALBA|XOCHIMILCO;XANADU;XOLOTL
+Dog-headed Aztec god, twin of Quetzalcoatl|XOLOTL|XIPE TOTEC;XOCHIPILLI;XIUHTECUHTLI
+Immortal horse of Achilles|XANTHUS|XUTHUS;XANTHIPPE;XENOCLEA
+Sacred Greek duty of hospitality|XENIA|XOANON;XYSTUS;XENOPHOBIA
+World tree of Norse myth|YGGDRASIL|YMIR;YULE;YDALIR
+Jewish Day of Atonement|YOM KIPPUR|YOM HASHOAH;YOM HAATZMAUT;YOM TOV
+Hindu god of death|YAMA|YAKSHA;YUDHISHTHIRA;YAMUNA
+Abominable snowman of the Himalayas|YETI|YOWIE;YEREN;YOKAI
+Dark, passive half of a Chinese duality|YIN|YANG;YI;YUAN
+First giant of Norse creation|YMIR|YGGDRASIL;YNGVI;YRSA
+King of the Greek gods|ZEUS|ZELUS;ZEPHYRUS;ZAGREUS
+Ancient Persian prophet|ZOROASTER|ZECHARIAH;ZEPHANIAH;ZAL
+Greek god of the west wind|ZEPHYRUS|ZELUS;ZETES;ZAGREUS
+Japanese school of meditative Buddhism|ZEN|ZHENYAN;ZURVANISM;ZOROASTRIANISM
+Biblical name for the hill of Jerusalem|ZION|ZIKLAG;ZOAR;ZAREPHATH`};
 const LET=[...'ABCDEFGHIJKLMNOPQRSTUVWXYZ'],N=LET.length;
 const MIX=['mix','Mixed','Questions from every category'];
 const QB={};
@@ -2548,7 +2557,7 @@ const SETS={
   ms:{nm:'Time',tip:'How long everyone has to answer each question. Faster answers score more points, whatever the limit.'},
   risk:{nm:'Risk',tip:'Off: a wrong answer costs nothing. −'+RISK+': a wrong answer takes '+RISK+' points, and players get a Pass button. Passing is free.'}};
 function hostCenter(){if(!H||H.ph!=='lobby')return;
-  const html=`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag sets"><b>${esc(catName(H.cat))}</b><br>${lettersN()} letters · ${H.ms/1000} s · Risk ${H.risk?'−'+RISK:'off'}</div>`;
+  const html=`<div class="tag">Game PIN</div><div class="pin" aria-label="Game PIN ${H.pin}">${[...H.pin].map(d=>`<b>${d}</b>`).join('')}</div><div class="tag sets"><b>${esc(catName(H.cat))}</b><br>${lettersN()} letters · ${H.ms/1000} s · Risk ${H.risk?'−'+RISK:'off'}</div>`;
   if(html!==H.cHtml||!center.firstChild){H.cHtml=html;setCenter(html)}}
 /* a setting changed: the summary in the ring follows, and every player is asked to confirm again */
 function hostSet(changed){if(!H||H.ph!=='lobby')return;H.tip=null;
@@ -2606,15 +2615,22 @@ function hostTick(){if(!H)return;
 /* player */
 function joinForm(){initAudio();leaveRoom();state='join';panel('live');ring.classList.remove('spin');liveDots(null);setTint();
   setCenter(`<div class="mid">Join a game</div><div class="tag">Enter the 6-digit PIN from the host,<br>then pick a nickname and an animal</div>`);
-  LP.innerHTML=`<form class="panel" id="jf" style="padding:0" autocomplete="off"><input class="field" id="jPin" inputmode="numeric" maxlength="6" placeholder="Game PIN" aria-label="Game PIN"><input class="field" id="jNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Join</button></form><p class="note" id="jMsg"></p><button class="link" data-act="menu">Menu</button>`;
-  $('#jNm').value=S.nick||'';setAv(pickAv);setHelp(true);try{$('#jPin').focus({preventScroll:true})}catch(e){}
+  LP.innerHTML=`<form class="panel" id="jf" style="padding:0" autocomplete="off"><label class="pinin"><input id="jPin" type="text" inputmode="numeric" pattern="[0-9]*" autocomplete="off" aria-label="Game PIN, 6 digits"><span class="cells" aria-hidden="true">${'<i></i>'.repeat(6)}</span></label><input class="field" id="jNm" maxlength="14" placeholder="Your nickname" aria-label="Nickname">${avPick()}<button class="big-btn" type="submit">Join</button></form><p class="note" id="jMsg"></p><button class="link" data-act="menu">Menu</button>`;
+  $('#jNm').value=S.nick||'';setAv(pickAv);setHelp(true);pinWire();try{$('#jPin').focus({preventScroll:true})}catch(e){}
 }
+/* the six PIN cells mirror the hidden input: digits only, six at most; the cell being typed is outlined */
+function pinDraw(){const i=$('#jPin');if(!i)return;const v=i.value.replace(/\D/g,'').slice(0,6);if(v!==i.value)i.value=v;
+  const on=document.activeElement===i;LP.querySelectorAll('.pinin .cells i').forEach((c,k)=>{c.textContent=v[k]||'';c.classList.toggle('cur',on&&k===Math.min(v.length,5))})}
+function setPin(v){const i=$('#jPin');if(i){i.value=v;pinDraw()}}
+function pinWire(){const i=$('#jPin'),end=()=>{try{i.setSelectionRange(i.value.length,i.value.length)}catch(e){}};
+  i.addEventListener('input',()=>{const was=i.value.replace(/\D/g,'').length;pinDraw();if(was>=6&&!$('#jNm').value.trim())try{$('#jNm').focus({preventScroll:true})}catch(e){}});
+  for(const ev of ['focus','click','keyup'])i.addEventListener(ev,()=>{end();pinDraw()});i.addEventListener('blur',pinDraw);pinDraw()}
 async function joinGame(){const pin=($('#jPin').value||'').replace(/\D/g,''),nm=clean($('#jNm').value),m=$('#jMsg');
   if(pin.length!==6){m.textContent='The PIN has 6 digits.';return}
   if(!nm){m.textContent='Enter a nickname.';return}
   initAudio();S.nick=nm;S.av=pickAv;save();state='player';try{document.activeElement.blur()}catch(e){}
   liveWait('Connecting','Looking for PIN '+pin+'…');
-  let r;try{r=await connect(pin,false)}catch(e){if(state==='player'){const c=e&&e.code;if(c==='noroom'||c==='full'){joinForm();$('#jPin').value=pin;$('#jMsg').textContent=c==='full'?'This game is full.':'No open game with this PIN. Check the PIN.'}else liveFail()}return}
+  let r;try{r=await connect(pin,false)}catch(e){if(state==='player'){const c=e&&e.code;if(c==='noroom'||c==='full'){joinForm();setPin(pin);$('#jMsg').textContent=c==='full'?'This game is full.':'No open game with this PIN. Check the PIN.'}else liveFail()}return}
   if(state!=='player'){r.leave().catch(()=>{});return}
   R=r;PL={pin,nm,av:pickAv,g:null,n:-1,sel:null,rev:-1,qT:0,ms:10000,me:null,h:null,seen:false,q:null,sec:0,nx:0,bT:0,inv:invOf([1,1,1]),pu:null,act:null,hide:[],endG:null,rd:null,sv:0,set:null,cf:null,warn:''};
   setWho({nm,av:PL.av,pts:0});
@@ -2722,7 +2738,7 @@ document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){closeT
 });
 toMenu();layout();
 /* someone who arrives through an invite link goes straight to the join screen */
-{const qp=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'');if(qp.length===6){joinForm();$('#jPin').value=qp;try{$('#jNm').focus({preventScroll:true})}catch(e){}}}
+{const qp=(new URLSearchParams(location.search).get('pin')||'').replace(/\D/g,'');if(qp.length===6){joinForm();setPin(qp);try{$('#jNm').focus({preventScroll:true})}catch(e){}}}
 }
 </script>
 </body>
