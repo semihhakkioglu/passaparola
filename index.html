@@ -60,6 +60,13 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 #whoNm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .who .pts{flex:none;font-weight:600;font-size:15px;background:var(--cream);box-shadow:inset 0 -3px 0 var(--cream-d),var(--sh2);border-radius:99px;padding:2px 14px 3px;white-space:nowrap}
 .who .pts b{font:400 19px/1.3 var(--disp)}
+.who .me{min-width:0}.who .wr{flex:none;display:flex;align-items:center;gap:8px}
+.who .mbtn{flex:none;width:40px;height:40px;border-radius:50%;padding:0 0 2px;background:var(--cream);box-shadow:inset 0 -3px 0 var(--cream-d),var(--sh2);display:grid;place-items:center}
+.who .mbtn:active{transform:translateY(2px)}
+.mbtn svg{width:19px;height:19px;fill:none;stroke:var(--ink);stroke-width:2.3;stroke-linecap:round;stroke-linejoin:round}
+.mbtn svg circle{fill:var(--ink);stroke:none}
+.mbtn .sl{display:none;stroke-width:2.6}.mbtn.off .sl{display:block}.mbtn.off .nt{opacity:.38}
+.tog{display:flex;justify-content:center;align-items:center;gap:6px 20px;flex-wrap:wrap}
 </style>
 <div class="hud" id="hud" hidden>
   <div class="sc"><span>Score</span><b id="score">0</b></div>
@@ -67,7 +74,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
   <div class="tm" id="tm">90</div>
 </div>
 <div class="tbar" id="tbarW" hidden><i id="tbar"></i></div>
-<div class="who" id="who" hidden><div class="me"><span id="whoAv"></span><span id="whoNm"></span></div><div class="pts"><b id="whoPts">0</b> pts</div></div>
+<div class="who" id="who" hidden><div class="me"><span id="whoAv"></span><span id="whoNm"></span></div><div class="wr"><button class="mbtn" type="button" aria-label="Music" aria-pressed="true"><svg viewBox="0 0 24 24" aria-hidden="true"><g class="nt"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.6" cy="17.6" r="2.6"/><circle cx="16.6" cy="15.6" r="2.6"/></g><path class="sl" d="M4 3.5l16 17"/></svg></button><div class="pts"><b id="whoPts">0</b> pts</div></div></div>
 
 <style>
 .stage{flex:1;min-height:0;display:grid;place-items:center;position:relative}
@@ -109,10 +116,12 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .quit{flex:none;min-width:46px;height:46px;padding:0 14px 3px;border-radius:99px;background:var(--cream);color:var(--ink);box-shadow:inset 0 -3px 0 var(--cream-d),var(--sh2);font:400 17px/1 var(--disp);display:grid;place-items:center;transition:background .15s}
 .quit:active{transform:translateY(2px)}
 .quit svg{width:16px;height:16px;stroke:var(--ink);stroke-width:3.4;stroke-linecap:round;fill:none}
+.quit.mbtn svg{width:20px;height:20px;stroke-width:2.3;stroke-linejoin:round}
 .quit.arm{background:var(--no);color:#fff;box-shadow:inset 0 -3px 0 var(--no-d),var(--sh2)}
 </style>
 <div class="stage" id="stage">
   <div class="tb">
+    <button class="quit mbtn" id="musBtn" type="button" aria-label="Music" aria-pressed="true" hidden><svg viewBox="0 0 24 24" aria-hidden="true"><g class="nt"><path d="M9 17.5V6l10-2v11.5"/><circle cx="6.6" cy="17.6" r="2.6"/><circle cx="16.6" cy="15.6" r="2.6"/></g><path class="sl" d="M4 3.5l16 17"/></svg></button>
     <button class="quit" id="helpBtn" type="button" aria-label="How to play" style="font-size:24px">?</button>
     <button class="quit" id="quit" type="button" aria-label="Close game" hidden><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button>
   </div>
@@ -139,6 +148,9 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .seg.cat button{display:flex;align-items:center;justify-content:center;gap:6px;padding:0 12px;min-width:0}
 .seg.cat button span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .seg.cat button svg{flex:none;width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.two>.seg{grid-auto-flow:row;grid-template-columns:auto minmax(0,1fr) minmax(0,1fr)}
+.two>.seg label{padding:0 4px 0 12px}
+.two>.seg.one{grid-template-columns:minmax(0,1fr)}
 .seg label{font-size:14px;font-weight:700;color:var(--mut);padding:0 6px 0 14px;white-space:nowrap}
 .big-btn{min-height:66px;border-radius:99px;background:var(--butter);color:var(--ink);box-shadow:inset 0 -7px 0 var(--butter-d),var(--sh);font:400 28px/1 var(--disp);padding:4px 14px 9px;animation:breathe 1.6s ease-in-out infinite}
 .big-btn:active{transform:translateY(3px);box-shadow:inset 0 -3px 0 var(--butter-d),var(--sh2)}
@@ -159,6 +171,7 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .field::placeholder{font-weight:500;color:#a8977f;font-size:17px}
 .pasbtn{min-height:54px;border-radius:99px;background:var(--pas);color:var(--ink);box-shadow:inset 0 -5px 0 var(--pas-d),var(--sh2);font:400 22px/1 var(--disp);padding-bottom:5px}
 .pasbtn:active{transform:translateY(2px)}
+.pasbtn:disabled{opacity:.4;cursor:default}
 .msg{margin:0;text-align:center;font-size:16px;line-height:1.3}
 .note{font-size:14px;text-align:center;margin:0;font-weight:500;line-height:1.35}
 /* live game */
@@ -277,14 +290,14 @@ button.tile:active{transform:translateY(2px)}
 @media (max-width:380px){.big-btn{font-size:24px}.tile{font-size:17px;gap:8px;padding-left:11px;padding-right:11px}.tile svg{width:22px;height:22px}.opt{font-size:17px}.btn2{font-size:18px}.pu{font-size:15px}.brow{gap:8px;padding:6px 13px 6px 11px}.who .me{font-size:19px}}
 @media (max-width:340px){.big-btn{font-size:21px}.tile{font-size:15.5px;gap:6px;padding-left:9px;padding-right:9px}.tile svg{width:19px;height:19px}.opt{font-size:16px}.btn2{font-size:16.5px}.pu{font-size:13.5px}.gain{font-size:12px;padding:0 7px}.brow .avt{width:22px;height:22px}.seg label{padding:0 2px 0 10px}.pill{padding-left:12px;padding-right:12px}}
 /* very short screens (landscape phones): everything a little lower so the question, the answers and the countdown fit together */
-@media (max-height:430px){.panel{gap:8px}.tile{min-height:44px;padding-top:6px;padding-bottom:9px}.opt{min-height:42px}.pasbtn{min-height:44px}.who{min-height:38px}.who .avt{width:28px;height:28px}.pill.t{font-size:20px;padding:4px 12px}.lrow .pill{padding-top:6px;padding-bottom:6px}#app.tight .chip{display:none}#app.tight .big{font-size:26px;line-height:1}#app.tight .center{padding:6px 14px 9px}}
+@media (max-height:430px){.panel{gap:8px}.tile{min-height:44px;padding-top:6px;padding-bottom:9px}.opt{min-height:42px}.pasbtn{min-height:44px}.who{min-height:38px}.who .avt{width:28px;height:28px}.who .mbtn{width:34px;height:34px}.pill.t{font-size:20px;padding:4px 12px}.lrow .pill{padding-top:6px;padding-bottom:6px}#app.tight .chip{display:none}#app.tight .big{font-size:26px;line-height:1}#app.tight .center{padding:6px 14px 9px}}
 @media (max-height:640px){.big-btn{min-height:56px}.opt{min-height:50px}.tile{min-height:54px}.res b{font-size:22px}.hud{height:46px}.podium{height:112px}}
 </style>
 <div class="panel" id="pMenu">
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
-  <div class="sub"><span id="hint">Create a game, share the link, and everyone plays on their own phone.</span><button class="link" id="snd">Sound on</button></div>
-  <p class="note" style="font-size:13px">Version 18</p>
+  <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 20</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -301,6 +314,7 @@ button.tile:active{transform:translateY(2px)}
   </div>
   <p class="msg" id="msg"></p>
   <button class="big-btn" id="again">Play again</button>
+  <div class="two"><button class="btn2" id="sRev">Review answers</button><button class="btn2 blue" id="sShare">Share result</button></div>
   <div class="sub"><span>Pass on a letter and it comes back at the end of the lap.</span><button class="link" id="menu">Menu</button></div>
 </div>
 
@@ -323,6 +337,19 @@ button.tile:active{transform:translateY(2px)}
 .hbody b{font-weight:700}
 .hbody .pul{list-style:none;padding:0;display:grid;gap:8px}
 .hbody .pul li{display:flex;gap:12px;align-items:center;margin:0;background:#fff;box-shadow:var(--sh2);border-radius:20px;padding:8px 14px 8px 8px}
+.rvs{margin:0 0 10px;font-weight:600;color:var(--mut)}
+.rvl{display:grid;gap:8px;padding-bottom:4px}
+.rv{display:flex;align-items:center;gap:12px;background:#fff;box-shadow:var(--sh2);border-radius:20px;padding:8px 14px 10px 8px}
+.rv>b{flex:none;width:38px;height:38px;border-radius:50%;display:grid;place-items:center;font:400 20px/1 var(--disp);color:var(--ink);background:var(--pas)}
+.rv.r1>b{background:var(--ok)}.rv.r0>b{background:var(--no)}
+.rv>div{flex:1;min-width:0}
+.rv p{margin:0;font-size:14.5px;line-height:1.3;overflow-wrap:anywhere}
+.rv small{display:block;font-size:11.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--mut)}
+.rv .ra{margin-top:3px;display:flex;flex-wrap:wrap;align-items:baseline;gap:2px 10px}
+.rv .ra span,.rv .ra s{font:400 16px/1.2 var(--disp)}
+.rv .ra span{color:#1f7a49}.rv .ra s{color:#b33c3c}
+.rv .ra i{font-style:normal;font-weight:700;font-size:12.5px;line-height:1.6;padding:0 9px;border-radius:99px;background:#ffeccb;color:#96590a}
+.rv em{flex:none;font-style:normal;font-weight:700;font-size:14px;color:var(--mut)}
 .catl{display:grid;gap:8px;padding:2px 0 4px}
 .catb{display:grid;gap:1px;text-align:left;background:#fff;box-shadow:var(--sh2);border-radius:20px;padding:9px 16px 12px;min-height:56px;align-content:center}
 .catb b{font:400 19px/1.15 var(--disp);color:var(--ink)}
@@ -339,12 +366,12 @@ button.tile:active{transform:translateY(2px)}
       <h3>Live game</h3>
       <ol>
         <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the link or the 6-digit PIN. The host plays too.</li>
-        <li>The host picks a <b>category</b>, how many letters to play and the time per question.</li>
+        <li>The host picks a <b>category</b>, how many letters to play, the time per question and whether <b>Risk mode</b> is on.</li>
         <li>Everyone else opens the link, or taps <b>Join with PIN</b>, picks a nickname and an animal, then taps <b>I'm ready</b>.</li>
         <li>The host starts the game once everyone is ready. Each letter brings one clue, and the answer starts with that letter.</li>
         <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass.</li>
         <li>When everyone has answered, the scoreboard opens and counts down from 5 to the next question.</li>
-        <li>After the last letter, the podium shows the top three and the full ranking.</li>
+        <li>After the last letter, the podium shows the top three and the full ranking, with your own result card. <b>Review answers</b> lists every letter with the right answer and what you picked. <b>Share result</b> copies a summary you can send to friends.</li>
       </ol>
       <h3>Categories</h3>
       <p>The host chooses one for the whole game: General Knowledge, History, Geography, Science &amp; Nature, Literature &amp; Art, Film &amp; TV, Music, Sports, Games &amp; Pop Culture, Food &amp; Drink or Mythology &amp; Religion. <b>Mixed</b> draws every letter from a different one.</p>
@@ -354,14 +381,17 @@ button.tile:active{transform:translateY(2px)}
         <li><b>Correct answer:</b> 500 points, plus up to 500 for speed. The speed bonus shrinks steadily as the time runs out.</li>
         <li><b>Streak:</b> every correct answer in a row after the first adds 100 more, up to 500.</li>
         <li><b>Wrong answer or pass:</b> no points, and your streak starts over.</li>
+        <li><b>Risk mode</b> (the host can switch it on): a wrong answer costs 300 points, though a score never drops below zero. A <b>Pass</b> button appears under the answers, and passing costs nothing.</li>
       </ul>
       <h3>Power-ups</h3>
       <p>Everyone starts with one of each. Pick one while the scoreboard is up and it works on the next question, one per question. Each can be used once per game.</p>
       <ul class="pul">
         <li><i>2x Points</i><span>A correct answer on the next question scores double.</span></li>
         <li><i>50:50</i><span>Two of the three wrong answers are removed for you.</span></li>
-        <li><i>Shield</i><span>A wrong answer or a pass will not break your streak.</span></li>
+        <li><i>Shield</i><span>A wrong answer or a pass will not break your streak, and in Risk mode a wrong answer costs nothing.</span></li>
       </ul>
+      <h3>Sound and music</h3>
+      <p>Music and sound effects have separate switches on the home screen. During a game, the note button at the top turns the music on or off.</p>
       <h3>Solo</h3>
       <ul>
         <li>One lap of the alphabet in 90 seconds, four answers per letter, with questions from every category.</li>
@@ -374,6 +404,12 @@ button.tile:active{transform:translateY(2px)}
   </div>
 </div>
 
+<div class="help" id="rev" role="dialog" aria-modal="true" aria-labelledby="revT" hidden>
+  <div class="sheet">
+    <header><h2 id="revT">Your answers</h2><button class="hx" id="revX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
+    <div class="hbody"><p class="rvs" id="revS"></p><div class="rvl" id="revL"></div></div>
+  </div>
+</div>
 <div class="help" id="cats" role="dialog" aria-modal="true" aria-labelledby="catsT" hidden>
   <div class="sheet">
     <header><h2 id="catsT">Category</h2><button class="hx" id="catsX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
@@ -1982,8 +2018,8 @@ const catLetters=id=>LET.filter(L=>id==='mix'?CATS.some(c=>catOK(c[0],L)):catOK(
 const $=s=>document.querySelector(s);
 const app=$('#app'),stage=$('#stage'),ring=$('#ring'),dotsEl=$('#dots'),center=$('#center'),LP=$('#pLive'),tint=$('#tint');
 const KEY='passaparola_v1';
-const S={mute:false,nick:'',av:-1};
-try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');S.mute=!!d.mute;S.nick=typeof d.nick==='string'?d.nick:'';S.av=Number.isInteger(d.av)?d.av:-1}catch(e){}
+const S={mute:false,music:true,nick:'',av:-1};
+try{const d=JSON.parse(localStorage.getItem(KEY)||'{}');S.mute=!!d.mute;S.music=d.music!==false;S.nick=typeof d.nick==='string'?d.nick:'';S.av=Number.isInteger(d.av)?d.av:-1}catch(e){}
 const save=()=>{try{localStorage.setItem(KEY,JSON.stringify(S))}catch(e){}};
 const fmt=n=>(+n||0).toLocaleString('en-US');
 const ord=n=>{n=+n||0;const s=['th','st','nd','rd'],v=n%100;return n+(s[(v-20)%10]||s[v]||s[0])};
@@ -1995,6 +2031,77 @@ const pickQ=(L,cat)=>{const ids=(cat&&cat!=='mix'?[cat]:CATS.map(c=>c[0])).filte
 /* sound & vibration */
 let ac=null;
 function initAudio(){try{ac=ac||new(window.AudioContext||window.webkitAudioContext)();ac.resume()}catch(e){}}
+/* ---------- background music ----------
+   Two original loops, made the same way as the sound effects: oscillators and filtered noise with short envelopes, no audio files.
+   "cloud" (calm) plays in the menu, the lobby, the scoreboard and the podium; "sunny" (bouncy) plays while a question is open.
+   Each loop remembers where it stopped, so over a game you hear all of it and not the first bars again and again. */
+const MVOL=.35; /* music level; the sound effects sit above it */
+const SEMI={C:0,D:2,E:4,F:5,G:7,A:9,B:11};
+const hz=n=>{const m=/^([A-G])([#b]?)(\d)$/.exec(n);return 440*Math.pow(2,(SEMI[m[1]]+(m[2]==='#'?1:m[2]==='b'?-1:0)+(+m[3]+1)*12-69)/12)};
+let noiseBuf=null;
+function makeKit(ctx,out){
+  if(!noiseBuf){noiseBuf=ctx.createBuffer(1,ctx.sampleRate,ctx.sampleRate);const nd=noiseBuf.getChannelData(0);let seed=7;for(let i=0;i<nd.length;i++){seed=(seed*16807)%2147483647;nd[i]=seed/1073741823.5-1}}
+  const env=(g,t,a,peak,dur)=>{g.gain.setValueAtTime(.0001,t);g.gain.linearRampToValueAtTime(peak,t+a);g.gain.exponentialRampToValueAtTime(.0001,t+dur)};
+  function osc(type,f,t,dur,vol,o={}){const s=ctx.createOscillator(),g=ctx.createGain();s.type=type;s.frequency.setValueAtTime(f,t);
+    if(o.to)s.frequency.exponentialRampToValueAtTime(o.to,t+o.glide);
+    env(g,t,o.a||.005,vol,dur);let n=s;
+    if(o.lp){const fl=ctx.createBiquadFilter();fl.type='lowpass';fl.frequency.value=o.lp;s.connect(fl);n=fl}
+    n.connect(g);g.connect(out);s.start(t);s.stop(t+dur+.05)}
+  function noise(t,dur,vol,type,freq,q,a){const s=ctx.createBufferSource(),f=ctx.createBiquadFilter(),g=ctx.createGain();s.buffer=noiseBuf;s.loop=true;
+    f.type=type;f.frequency.value=freq;f.Q.value=q||.7;env(g,t,a||.002,vol,dur);
+    s.connect(f);f.connect(g);g.connect(out);s.start(t,(t*37.7)%.9);s.stop(t+dur+.05)}
+  return{
+    marimba(f,t,v){osc('sine',f,t,.45,v,{a:.003});osc('sine',f*4,t,.08,v*.2,{a:.002})},
+    bell(f,t,v){osc('sine',f,t,1.7,v,{a:.004});osc('sine',f*3,t,.45,v*.07,{a:.003})},
+    pluck(f,t,v,d){osc('triangle',f,t,d||.2,v,{lp:2600,a:.003})},
+    ep(f,t,d,v){osc('sine',f,t,d,v,{a:.012});osc('sine',f*2,t,d*.45,v*.16,{a:.01})},
+    bass(f,t,d,v){osc('triangle',f,t,d,v,{lp:480,a:.008})},
+    kick(t,v){osc('sine',135,t,.2,v,{to:44,glide:.1,a:.002})},
+    clap(t,v){noise(t,.13,v,'bandpass',1700,.9)},
+    rim(t,v){noise(t,.06,v,'bandpass',2600,2.2)},
+    hat(t,v){noise(t,.04,v,'highpass',7500)},
+    shaker(t,v){noise(t,.075,v,'bandpass',5200,1.2,.018)}}}
+/* each bar has 8 eighth-note slots; "-" is a rest */
+const MCH={C:{r:'C3',f:'G2',tri:['C4','E4','G4']},Am:{r:'A2',f:'E3',tri:['C4','E4','A4']},F:{r:'F2',f:'C3',tri:['C4','F4','A4']},G:{r:'G2',f:'D3',tri:['B3','D4','G4']},
+  Fmaj7:{r:'F2',f:'C3',v:['A3','C4','E4','G4']},Dm7:{r:'D3',f:'A2',v:['F3','A3','C4','E4']},Bbmaj7:{r:'Bb2',f:'F3',v:['A3','D4','F4','A4']},C9:{r:'C3',f:'G2',v:['Bb3','D4','E4','G4']}};
+const TRACKS={
+  sunny:{bpm:112,swing:.57,chords:['C','Am','F','G','C','Am','F','G'],
+    mel:['E5 G5 - E5 C5 - D5 E5','C5 - A4 C5 E5 - D5 C5','A4 C5 - F5 E5 - C5 A4','B4 D5 - G5 - D5 B4 -','E5 G5 - C6 G5 - E5 G5','A5 - E5 C5 E5 - A4 C5','F5 E5 - C5 A4 - C5 F5','D5 - B4 D5 G5 - - -'],
+    bar(k,b,at){const c=MCH[this.chords[b]];
+      this.mel[b].split(' ').forEach((n,i)=>{if(n!=='-')k.marimba(hz(n),at(i),.24)});
+      k.bass(hz(c.r),at(0),.34,.3);k.bass(hz(c.r),at(3),.2,.22);k.bass(hz(c.f),at(4),.34,.27);k.bass(hz(c.r),at(6),.26,.24);
+      for(const i of [1,3,5,7])c.tri.forEach((n,j)=>k.pluck(hz(n),at(i)+j*.012,i===3||i===7?.13:.09,.16));
+      k.kick(at(0),.5);k.kick(at(4),.44);if(b%2)k.kick(at(7),.26);
+      k.clap(at(2),.15);k.clap(at(6),.17);
+      for(let i=0;i<8;i++)k.shaker(at(i),i%2?.085:.045)}},
+  cloud:{bpm:84,swing:.58,chords:['Fmaj7','Dm7','Bbmaj7','C9','Fmaj7','Dm7','Bbmaj7','C9'],
+    mel:['A5 - - C6 - - E5 -','F5 - - A5 - - D5 -','D5 - - F5 - A5 - -','G5 - - - E5 - C5 -','C6 - - A5 - - F5 -','A5 - - F5 - D5 - -','F5 - - D5 - Bb4 - -','G5 - - - - - - -'],
+    bar(k,b,at){const c=MCH[this.chords[b]];
+      this.mel[b].split(' ').forEach((n,i)=>{if(n!=='-')k.bell(hz(n),at(i),.13)});
+      c.v.forEach((n,j)=>{k.ep(hz(n),at(0)+j*.018,1.9,.075);k.ep(hz(n),at(3)+j*.014,1.1,.05)});
+      k.bass(hz(c.r),at(0),.8,.3);k.bass(hz(c.f),at(5),.45,.22);if(b%4===3)k.bass(hz(c.r),at(7),.3,.2);
+      k.kick(at(0),.42);k.kick(at(5),.3);
+      k.rim(at(2),.2);k.rim(at(6),.22);
+      for(let i=0;i<8;i++)k.hat(at(i),i%2?.05:.028)}}};
+function playBar(tr,kit,b,t){const beat=60/tr.bpm,S16=beat/4;tr.bar(kit,b,i=>t+i*2*S16+(i%2?(tr.swing-.5)*beat:0))}
+const MUS={key:null,bus:null,out:null,kit:null,next:0,pos:{sunny:0,cloud:0}};
+/* which loop fits what is on screen right now */
+const musWant=()=>!S.music||document.hidden?null:state==='play'||(H&&H.ph==='q')||(PL&&PL.h&&PL.h.ph==='q')?'sunny':'cloud';
+/* runs a few times a second: switches loop when the screen changes and schedules the next bar a little ahead of the clock */
+function musTick(){if(!ac||ac.state!=='running')return;
+  try{const want=musWant(),now=ac.currentTime;
+    if(want!==MUS.key){
+      if(MUS.bus){const b=MUS.bus;MUS.bus=null;b.gain.cancelScheduledValues(now);b.gain.setTargetAtTime(0,now,.07);later(()=>{try{b.disconnect()}catch(e){}},600)}
+      MUS.key=want;app.dataset.m=want||'';
+      if(want){if(!MUS.out){const comp=ac.createDynamicsCompressor(),g=ac.createGain();comp.threshold.value=-16;comp.ratio.value=3;comp.attack.value=.004;comp.release.value=.2;g.gain.value=MVOL;comp.connect(g);g.connect(ac.destination);MUS.out=comp}
+        MUS.bus=ac.createGain();MUS.bus.gain.value=0;MUS.bus.gain.setTargetAtTime(1,now,.12);MUS.bus.connect(MUS.out);MUS.kit=makeKit(ac,MUS.bus);MUS.next=now+.06}}
+    if(!MUS.key)return;const tr=TRACKS[MUS.key];
+    if(MUS.next<now)MUS.next=now+.05;
+    while(MUS.next<now+.5){playBar(tr,MUS.kit,MUS.pos[MUS.key]%8,MUS.next);MUS.pos[MUS.key]++;MUS.next+=240/tr.bpm}
+  }catch(e){}}
+function musUI(){const m=$('#mus');if(m)m.textContent=S.music?'Music on':'Music off';
+  for(const b of document.querySelectorAll('.mbtn')){b.classList.toggle('off',!S.music);b.setAttribute('aria-pressed',S.music)}}
+function toggleMusic(){S.music=!S.music;save();initAudio();musUI();musTick()}
 function snd(f,d=.12,type='sine',v=.14,to){if(!ac||S.mute)return;try{const t=ac.currentTime,o=ac.createOscillator(),g=ac.createGain();o.type=type;o.frequency.setValueAtTime(f,t);if(to)o.frequency.exponentialRampToValueAtTime(to,t+d);g.gain.setValueAtTime(v,t);g.gain.exponentialRampToValueAtTime(.001,t+d);o.connect(g).connect(ac.destination);o.start(t);o.stop(t+d+.02)}catch(e){}}
 const later=(fn,ms)=>setTimeout(fn,ms);
 const buzz=ms=>{try{navigator.vibrate&&navigator.vibrate(ms)}catch(e){}};
@@ -2099,7 +2206,7 @@ let state='menu',G=null,WHO=null;
 const quit=$('#quit'),QX=quit.innerHTML;let qArm=0;
 function disarm(){clearTimeout(qArm);qArm=0;quit.classList.remove('arm');quit.innerHTML=QX;quit.setAttribute('aria-label','Close game')}
 quit.addEventListener('click',()=>{if(qArm){toMenu();return}quit.classList.add('arm');quit.textContent='Quit?';quit.setAttribute('aria-label','Press again to quit');qArm=later(disarm,2500)});
-function panel(k){app.dataset.s=state;for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);setHelp(k==='menu')}
+function panel(k){app.dataset.s=state;$('#musBtn').hidden=k!=='play';musTick();for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);setHelp(k==='menu')}
 const nx=ms=>{const g=G;later(()=>{if(G===g&&state==='play')next()},ms)};
 function fx(t,c){const e=document.createElement('div');e.className='fx '+(c||'');e.textContent=t;stage.appendChild(e);later(()=>e.remove(),1000)}
 function setCenter(html){center.classList.remove('pop');center.innerHTML=html;void center.offsetWidth;center.classList.add('pop');relayout()}
@@ -2124,17 +2231,22 @@ $('#catL').addEventListener('click',e=>{const b=e.target.closest('.catb');if(!b)
   if(H&&H.ph==='lobby'&&id){H.cat=id;snd(620,.06,'triangle',.1);pub();hostRender()}closeCats();const cb=$('[data-act=cat]');try{cb&&cb.focus({preventScroll:true})}catch(e){}});
 
 /* menu */
-function toMenu(){closeCats();leaveRoom();state='menu';panel('menu');setTint();ring.classList.add('spin');dots.forEach(d=>d.className='dot');
+function toMenu(){closeCats();closeRev();leaveRoom();state='menu';panel('menu');setTint();ring.classList.add('spin');dots.forEach(d=>d.className='dot');
   setCenter(`<div class="logo">Passa<br><em>parola</em></div><div class="tag">A to Z word hunt</div>`);
   $('#snd').textContent=S.mute?'Sound off':'Sound on';
 }
+$('#mus').addEventListener('click',toggleMusic);for(const b of document.querySelectorAll('.mbtn'))b.addEventListener('click',toggleMusic);musUI();
+/* browsers only let sound start after a tap or a key press: the first one unlocks audio, and the music follows */
+for(const ev of ['pointerdown','keydown'])document.addEventListener(ev,()=>{if(!ac||ac.state!=='running'){if(S.music||!S.mute)initAudio()}},{passive:true});
+setInterval(musTick,150);document.addEventListener('visibilitychange',musTick);
 $('#snd').addEventListener('click',()=>{S.mute=!S.mute;save();$('#snd').textContent=S.mute?'Sound off':'Sound on';if(!S.mute){initAudio();snd(660,.1)}});
 
 /* solo: one lap of the alphabet against the clock, four options per letter */
 const SOLO_MS=90000;
 const mult=c=>c>=10?4:c>=6?3:c>=3?2:1;
 function start(){initAudio();state='play';setTint();
-  G={i:0,st:Array(N).fill(null),qs:[],opts:[],score:0,combo:0,max:0,T:SOLO_MS,t:SOLO_MS,last:performance.now(),lap:1,busy:false,sec:0,ok:0,no:0};
+  LOG=[];SHARE=null;closeRev();
+  G={i:0,giv:[],st:Array(N).fill(null),qs:[],opts:[],score:0,combo:0,max:0,T:SOLO_MS,t:SOLO_MS,last:performance.now(),lap:1,busy:false,sec:0,ok:0,no:0};
   LET.forEach((L,k)=>{const p=pickQ(L,'mix');G.qs[k]=p.q;G.opts[k]=p.o});
   panel('play');ring.classList.remove('spin');
   dots.forEach((d,k)=>{d.className='dot';d.style.animationDelay=k*22+'ms';d.classList.add('wave')});
@@ -2155,7 +2267,7 @@ function next(){let wrapped=false;
   end();
 }
 function answer(val,btn){if(state!=='play'||G.busy)return;G.busy=true;
-  const i=G.i,q=G.qs[i],dt=performance.now()-G.q0,ok=val===q.a,d=dots[i];
+  const i=G.i,q=G.qs[i],dt=performance.now()-G.q0,ok=val===q.a,d=dots[i];G.giv[i]=val;
   if(ok){G.st[i]='ok';G.ok++;G.combo++;G.max=Math.max(G.max,G.combo);
     const m=mult(G.combo),fast=dt<2500,pts=100*m+(fast?50:0);G.score+=pts;
     d.className='dot ok cur';fx('+'+pts+(fast?' fast!':''),'g');
@@ -2187,6 +2299,8 @@ function end(){if(state!=='play')return;state='over';
   countUp($('#cnt'),G.score);
   $('#rOk').textContent=G.ok;$('#rNo').textContent=G.no;$('#rPas').textContent=left;$('#rCombo').textContent=G.max;
   $('#msg').textContent=G.ok+' of '+N+' correct.'+(bonus?' Bonus +'+fmt(bonus)+'.':'');
+  LOG=LET.map((L,i)=>{const q=G.qs[i],st=G.st[i];return{n:i,L,k:q.k,q:q.q,a:q.a,m:st==='no'?G.giv[i]||'':'',r:st==='ok'?1:st==='no'?0:2,p:0,t:0}});
+  SHARE={mode:'Solo',line:fmt(G.score)+' pts',best:G.max};
   fanfare();if(!left)confetti();
 }
 function countUp(el,v){if(!el)return;const t0=performance.now();(function up(n){const p=Math.min(1,(n-t0)/900);el.textContent=fmt(Math.round(v*(1-Math.pow(1-p,3))));if(p<1)requestAnimationFrame(up)})(t0)}
@@ -2200,6 +2314,28 @@ const FAIL='Could not reach the game server. Check your connection and try again
 const clean=s=>String(s||'').replace(/[\u0000-\u001f\u007f-\u009f­​-‏‪-‮⁠-⁯﻿]/g,'').trim().slice(0,14);
 const rid=()=>Math.random().toString(36).slice(2,8);
 let R=null,H=null,PL=null;
+/* your own game, question by question. It stays on this device and feeds the result card, the share text and the answer review. */
+let LOG=[],SHARE=null;
+const logQ=e=>{if(!LOG.some(x=>x.n===e.n))LOG.push(e)};
+const logSum=()=>{let ok=0,no=0,pas=0,run=0,best=0,tt=0,tn=0;
+  for(const e of LOG){if(e.r===1){ok++;run++;best=Math.max(best,run)}else{run=0;if(e.r===0)no++;else pas++}if(e.r!==2&&e.t>0){tt+=e.t;tn++}}
+  return{n:LOG.length,ok,no,pas,best:SHARE&&SHARE.best!=null?SHARE.best:best,avg:tn?tt/tn:0}};
+const sumHTML=()=>{if(!LOG.length)return '';const s=logSum();
+  return `<div class="res" id="mine"><div><b class="cOk">${s.ok}</b><span>Correct</span></div><div><b class="cNo">${s.no}</b><span>Wrong</span></div><div><b class="cPas">${s.pas}</b><span>Pass</span></div><div><b>${s.best}</b><span>Best streak</span></div></div><div class="two"><button class="btn2" data-act="rev">Review answers</button><button class="btn2 blue" data-act="res">Share result</button></div>`};
+/* share text: one square per letter, green for correct, red for wrong, white for a pass */
+function shareText(){const s=logSum(),sq=LOG.map(e=>e.r===1?'🟩':e.r===0?'🟥':'⬜'),rows=[];for(let i=0;i<sq.length;i+=13)rows.push(sq.slice(i,i+13).join(''));
+  return ['Passaparola · '+SHARE.mode,SHARE.line,s.ok+'/'+s.n+' correct · best '+(SHARE.best!=null?'combo ':'streak ')+s.best,...rows,'Play: '+location.origin+'/'].join('\n')}
+async function shareResult(){if(!LOG.length||!SHARE)return;const text=shareText();
+  if(navigator.share){try{await navigator.share({text});return}catch(e){if(e&&e.name==='AbortError')return}}
+  try{await navigator.clipboard.writeText(text);fx('Result copied','g')}catch(e){fx('Could not copy the result','y')}}
+/* answer review: a sheet with every letter you were asked, the right answer and what you picked */
+const rev=$('#rev');let revBack=null;
+function openRev(){if(!LOG.length)return;revBack=document.activeElement;const s=logSum(),multi=new Set(LOG.map(e=>e.k)).size>1;
+  $('#revS').textContent=s.ok+' of '+s.n+' correct'+(s.avg?' · '+secs(s.avg)+' average answer':'');
+  $('#revL').innerHTML=LOG.map(e=>`<div class="rv r${e.r}"><b>${esc(e.L)}</b><div><p>${multi&&e.k?`<small>${esc(catName(e.k))}</small>`:''}${esc(e.q)}</p><p class="ra"><span>${esc(e.a)}</span>${e.r===0&&e.m?`<s>${esc(e.m)}</s>`:''}${e.r===2?'<i>Pass</i>':''}</p></div>${e.p?`<em>${e.p>0?'+':'−'}${fmt(Math.abs(e.p))}</em>`:''}</div>`).join('');
+  rev.hidden=false;$('#rev .hbody').scrollTop=0;try{$('#revX').focus({preventScroll:true})}catch(e){}}
+function closeRev(){if(rev.hidden)return;rev.hidden=true;try{revBack&&revBack.isConnected&&revBack.focus({preventScroll:true})}catch(e){}}
+$('#revX').addEventListener('click',closeRev);rev.addEventListener('click',e=>{if(e.target===rev)closeRev()});
 /* live connection: a WebSocket to /ws on the server that served this page. Reconnects with the same identity after a drop. */
 function wsRoom(name,asHost){return new Promise((ready,notReady)=>{
   const url=(location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws';
@@ -2239,7 +2375,7 @@ function wsRoom(name,asHost){return new Promise((ready,notReady)=>{
   }
   open();
 })}
-function leaveRoom(){if(R){const r=R;R=null;r.leave().catch(()=>{})}H=null;PL=null;setWho(null)}
+function leaveRoom(){if(R){const r=R;R=null;r.leave().catch(()=>{})}H=null;PL=null;setWho(null);LOG=[];SHARE=null;closeRev()}
 async function connect(pin,host){
   const t=later(()=>{const n=LP.querySelector('.note');if(n)n.textContent='Still connecting…'},5000);
   try{return await wsRoom('pp-'+pin,host)}finally{clearTimeout(t)}
@@ -2250,17 +2386,20 @@ function liveFail(){closeCats();leaveRoom();state='livefail';panel('live');setTi
 function liveWait(title,sub){panel('live');setCenter(`<div class="mid">${esc(title)}</div><div class="tag">${esc(sub||'')}</div>`);
   LP.innerHTML=`<p class="note">${esc(sub||'')}</p><button class="btn2" data-act="menu">Cancel</button>`}
 const tilesHTML=(o,opt={})=>`<div class="tiles">${o.map((a,i)=>{const out=(opt.out||[]).includes(i);const cls=`tile k${i}${out?' out':''}${opt.sel===i?' sel':''}${opt.selDim&&opt.sel!==i&&!out?' dim':''}`;const inner=`${SH[i]}<span class="w">${esc(a)}</span>`;return opt.click&&!out?`<button class="${cls}" data-act="ans" data-i="${i}">${inner}</button>`:`<div class="${cls}">${inner}</div>`}).join('')}</div>`;
+const RISK=300; /* risk mode (host option): a wrong answer costs this many points, never taking a score below zero */
+/* in risk mode a Pass button sits under the answers: passing is free, a wrong answer is not */
+const PASS=on=>`<button class="pasbtn" data-act="ans" data-i="4"${on?'':' disabled'}>Pass</button>`;
 const BOARD_MS=5000; /* the scoreboard stays up this long, then the next question opens by itself */
 /* points: 500 for a correct answer + up to 500 for speed (falls evenly as the time runs out) + streak bonus */
 const speedPts=(t,ms)=>Math.round(500+500*(1-Math.min(Math.max(t,0),ms)/ms));
 const secs=t=>(Math.max(0,+t||0)/1000).toFixed(1)+' s';
 /* power-ups: picked while the scoreboard is up, used on the next question. Everyone starts with one of each and can use each once per game. */
-const PU={x2:{nm:'2x Points',on:'2x Points active: a correct answer scores double'},h5:{nm:'50:50',on:'50:50 active: two wrong answers removed'},sh:{nm:'Shield',on:'Shield active: a miss will not break your streak'}},PUK=['x2','h5','sh'];
+const PU={x2:{nm:'2x Points',on:'2x Points active: a correct answer scores double'},h5:{nm:'50:50',on:'50:50 active: two wrong answers removed'},sh:{nm:'Shield',on:'Shield active: a miss costs nothing and keeps your streak'}},PUK=['x2','h5','sh'];
 const invOf=a=>({x2:+(a&&a[0])||0,h5:+(a&&a[1])||0,sh:+(a&&a[2])||0});
 const puBar=(inv,ch)=>`<div class="pus" id="puBar">${PUK.map(k=>{const n=+(inv&&inv[k])||0;return `<button class="pu${ch===k?' on':''}" data-act="pu" data-k="${k}" ${ch||!n?'disabled':''}><span>${PU[k].nm}</span><i>${ch===k?'selected':'×'+n}</i></button>`}).join('')}</div>`;
 const gainHTML=r=>{const pu=PU[r[6]]?r[6]:'';
   if(r[4]===1)return `<i class="gain ok">+${fmt(r[3])}${pu==='x2'?' (2x)':''}<small class="gt"> · ${secs(r[5])}</small>${pu==='h5'?' · 50:50':''}</i>`;
-  if(r[4]===0)return `<i class="gain no">Wrong${pu==='sh'?' · Shield':`<small class="gt"> · ${secs(r[5])}</small>`}</i>`;
+  if(r[4]===0)return `<i class="gain no">${r[3]<0?'−'+fmt(-r[3]):'Wrong'}${pu==='sh'?' · Shield':`<small class="gt"> · ${secs(r[5])}</small>`}</i>`;
   if(r[4]===2)return `<i class="gain pas">Pass${pu==='sh'?' · Shield':''}</i>`;
   return ''};
 const mvHTML=m=>{m=Math.max(-99,Math.min(99,Math.round(+m||0)));return m?`<u class="mv${m>0?' up':' down'}">${m>0?'▲'+m:'▼'+(-m)}</u>`:''};
@@ -2283,7 +2422,7 @@ async function shareLink(){const pin=H?H.pin:PL?PL.pin:'';if(!pin)return;const u
 
 /* scoreboard screen: everyone sees the same layout; a power-up for the next question is picked at the bottom */
 function boardScreen(v){
-  setCenter(`<div class="mid">${v.res===1?'Correct!':v.res===0?'Wrong':'Pass'}</div><div class="tag">Answer: <b>${esc(v.ans)}</b></div><div class="tag">${v.s?'You are '+ord(v.s[1])+' · '+fmt(v.s[0])+' pts':''}</div>`);
+  setCenter(`<div class="mid">${v.res===1?'Correct!':v.res===0?(v.lost>0?'Wrong −'+fmt(v.lost):'Wrong'):'Pass'}</div><div class="tag">Answer: <b>${esc(v.ans)}</b></div><div class="tag">${v.s?'You are '+ord(v.s[1])+' · '+fmt(v.s[0])+' pts':''}</div>`);
   const any=!v.last&&PUK.some(k=>v.inv&&v.inv[k]>0);
   LP.innerHTML=boardHTML(v.rows,v.me)
     +(v.hold?`<p class="note">${v.host?'Paused. The countdown restarts from 5 when you resume.':'The host paused the game.'}</p>`
@@ -2299,7 +2438,8 @@ function resultFx(L,res){ring.classList.remove('spin');const i=LET.indexOf(L);if
 /* podium: top three plus the full ranking; your own place is marked */
 function endScreen(v){const rows=Array.isArray(v.rows)?v.rows:[],w=Array.isArray(rows[0])?rows[0]:null,won=!!(w&&w[2]&&w[2]===v.me);
   setCenter(`<div class="tag">Winner</div><div class="mid">${esc(w?w[0]:'-')}</div><div class="tag">${v.s?(won?'You won! · ':'You finished '+ord(v.s[1])+' · ')+fmt(v.s[0])+' pts':''}</div>`);
-  LP.innerHTML=podiumHTML(rows,v.me)+boardHTML(rows,v.me,true)+(v.host?`<div class="two"><button class="btn2" data-act="menu">Menu</button><button class="btn2 blue" data-act="again">New game</button></div>`:`<button class="btn2" data-act="menu">Menu</button>`);
+  SHARE={mode:(catName(v.ct)||'Live')+(v.rk?' · Risk':''),line:v.s?ord(v.s[1])+' of '+rows.length+' · '+fmt(v.s[0])+' pts':''};
+  LP.innerHTML=podiumHTML(rows,v.me)+sumHTML()+boardHTML(rows,v.me,true)+(v.host?`<div class="two"><button class="btn2" data-act="menu">Menu</button><button class="btn2 blue" data-act="again">New game</button></div>`:`<button class="btn2" data-act="menu">Menu</button>`);
   const mine=LP.querySelector('.brow.me');if(mine)try{mine.scrollIntoView({block:'nearest'})}catch(e){}
 }
 
@@ -2319,7 +2459,7 @@ async function hostGame(){if(state!=='hostform')return;const nm=clean(($('#hNm')
   for(let k=0;;k++){pin=String(100000+(Math.random()*900000|0));
     try{r=await connect(pin,true);break}catch(e){if(e&&e.code==='taken'&&k<5&&state==='host')continue;if(state==='host')liveFail();return}}
   if(state!=='host'){r.leave().catch(()=>{});return}
-  R=r;H={pin,g:rid(),ph:'lobby',cat:'mix',len:N,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
+  R=r;H={pin,g:rid(),ph:'lobby',cat:'mix',risk:false,len:N,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
   H.pl.set(HID,Object.assign({nm,av:pickAv},freshPl()));setWho({nm,av:pickAv,pts:0});
   R.onPeers(hostPeers,()=>{if(state==='host')liveFail()});pub();hostRender();
 }
@@ -2330,7 +2470,7 @@ function hostPeers(ch){if(!H)return;const here=new Set();let changed=false;
     else if(e.nm!==nm||e.av!==av){e.nm=nm;e.av=av;changed=true}
     const rd=pr.rd===H.g;if(e.rd!==rd){e.rd=rd;changed=true}
     here.add(p.peer);
-    const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<4&&!e.hide.includes(a.i)){H.ans.set(p.peer,{i:a.i,t:Math.max(0,p.updatedAt-H.q0)});changed=true;snd(880,.04,'sine',.05)}
+    const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<=4&&!e.hide.includes(a.i)){H.ans.set(p.peer,{i:a.i,t:Math.max(0,p.updatedAt-H.q0)});changed=true;snd(880,.04,'sine',.05)}
     const u=pr.u;if(u&&u.g===H.g&&u.n===H.n)pickPu(e,u.k)}
   if(here.size!==H.here.size||[...here].some(x=>!H.here.has(x)))changed=true;H.here=here;
   if(H.ph==='lobby'){for(const k of [...H.pl.keys()])if(k!==HID&&!here.has(k))H.pl.delete(k);if(changed)hostRender()}
@@ -2342,35 +2482,36 @@ function pickPu(e,k){if(!H||H.ph!=='board'||H.n>=H.qs.length-1||e.pu||!PU[k]||!(
 function maybeClose(){if(!H||H.ph!=='q'||!H.ans.has(HID)||![...H.here].every(x=>H.ans.has(x)))return;
   const h0=H,n0=H.n;later(()=>{if(H===h0&&H.n===n0)closeQ()},300)}
 function ranked(){return [...H.pl.entries()].sort((a,b)=>b[1].s-a[1].s)}
-function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,ct:H.cat,tot:H.qs.length||Math.min(H.len,catLetters(H.cat).length)};if(H.qs.length&&H.ph!=='lobby')o.ls=H.qs.map(q=>q.L).join('');
+function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,ct:H.cat,rk:H.risk?1:0,tot:H.qs.length||Math.min(H.len,catLetters(H.cat).length)};if(H.qs.length&&H.ph!=='lobby')o.ls=H.qs.map(q=>q.L).join('');
   if(H.ph==='q'||H.ph==='board'){const q=H.qs[H.n];Object.assign(o,{L:q.L,k:q.k,q:q.q,o:q.o,ms:H.ms})}
   if(H.ph==='q'){o.pu={};H.pl.forEach((e,p)=>{if(e.act&&p!==HID)o.pu[p]=[e.act,...e.hide]})}
   if(H.ph==='board'){o.c=H.qs[H.n].c;o.nx=H.hold?0:Math.max(0,BOARD_MS-(Date.now()-H.bT))}
   if(H.ph==='board'||H.ph==='end'){const r=ranked();o.s={};r.slice(0,50).forEach(([p,v],k)=>o.s[p]=[v.s,k+1,v.last,v.st,v.r,v.t,[v.inv.x2,v.inv.h5,v.inv.sh]]);o.top=r.slice(0,50).map(rowOf)}
   R.presence({r:'h',h:o}).catch(()=>{});
 }
-function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);setHelp(H.ph==='lobby');if(H.ph!=='lobby')closeCats();
+function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);setHelp(H.ph==='lobby');if(H.ph!=='lobby')closeCats();if(H.ph!=='end')closeRev();
   if(H.ph==='lobby'){const rdN=readyCount(),all=n>0&&rdN===n;
     setCenter(`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag">Share the link or have<br>players enter the PIN</div>`);
     LP.innerHTML=`<div class="lrow"><span class="pill lnk" id="lnk">${esc(location.host)}/?pin=${H.pin}</span><button class="btn2 blue" data-act="share" style="flex:none;padding:4px 16px">Share link</button></div>
       <div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
       <div class="seg cat"><label>Category</label><button data-act="cat" class="on" aria-haspopup="dialog"><span>${esc(catName(H.cat))}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
-      <div class="seg"><label>Letters</label>${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All letters':v+' letters'}</button>`).join('')}</div>
+      <div class="two"><div class="seg"><label>Letters</label>${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All':v}</button>`).join('')}</div>
+      <div class="seg one"><button data-act="risk" class="${H.risk?'on':''}" aria-pressed="${H.risk}" aria-label="Risk mode: a wrong answer costs ${RISK} points">${H.risk?'Risk: −'+RISK:'Risk: off'}</button></div></div></div>
       <div class="seg"><label>Time</label>${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
       <button class="big-btn" data-act="start" ${all?'':'disabled'}>${!n?'Waiting for players':all?`Start · ${n+1} players`:`${rdN} of ${n} ready`}</button>
-      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':'<span>You run the game and play too.</span>'}<button class="link" data-act="menu">Cancel</button></div>`;
+      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${H.risk?'Risk: a wrong answer costs '+RISK+' pts.':'You run the game and play too.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
   }else if(H.ph==='q'){
     setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
     hostTiles();
   }else if(H.ph==='board'){const r=ranked();
-    boardScreen({res:me.r,ans:q.o[q.c],s:[me.s,me.rk],rows:r.map(rowOf),me:HID,nx:BOARD_MS-(Date.now()-H.bT),last:H.n>=H.qs.length-1,hold:H.hold,host:true,inv:me.inv,pu:me.pu});
+    boardScreen({res:me.r,lost:-Math.min(0,me.last),ans:q.o[q.c],s:[me.s,me.rk],rows:r.map(rowOf),me:HID,nx:BOARD_MS-(Date.now()-H.bT),last:H.n>=H.qs.length-1,hold:H.hold,host:true,inv:me.inv,pu:me.pu});
   }else if(H.ph==='end'){const r=ranked();
-    endScreen({rows:r.map(rowOf),me:HID,s:[me.s,r.findIndex(x=>x[0]===HID)+1],host:true});
+    endScreen({rows:r.map(rowOf),me:HID,s:[me.s,r.findIndex(x=>x[0]===HID)+1],host:true,ct:H.cat,rk:H.risk});
   }
 }
 function hostTiles(){const q=H.qs[H.n],me=H.pl.get(HID),done=H.ans.has(HID);
-  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done,out:me.hide})+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${Math.max(0,Math.ceil((H.ms-(Date.now()-H.q0))/1000))}</span><button class="btn2" data-act="close">End now</button></div>${me.act?`<p class="note" id="puOn">${PU[me.act].on}</p>`:''}`;updQ()}
-function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)||!(i>=0&&i<4)||me.hide.includes(i)||Date.now()-H.q0>=H.ms)return;
+  LP.innerHTML=tilesHTML(q.o,{click:!done,sel:H.sel,selDim:done,out:me.hide})+(H.risk?PASS(!done):'')+`<div class="lrow"><span class="pill" id="lCnt"></span><span class="pill t" id="lTime">${Math.max(0,Math.ceil((H.ms-(Date.now()-H.q0))/1000))}</span><button class="btn2" data-act="close">End now</button></div>${me.act?`<p class="note" id="puOn">${PU[me.act].on}</p>`:''}`;updQ()}
+function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)||!(i>=0&&i<=(H.risk?4:3))||me.hide.includes(i)||Date.now()-H.q0>=H.ms)return;
   H.sel=i;H.ans.set(HID,{i,t:Date.now()-H.q0});snd(700,.06,'triangle',.1);buzz(15);hostTiles();maybeClose()}
 function hostPu(k){const me=H&&H.pl.get(HID);if(!me||!pickPu(me,k))return;snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(me.inv,me.pu)}
 function updQ(){const c=$('#lCnt');if(c&&H)c.textContent='Answers '+((H.ans.has(HID)?1:0)+[...H.here].filter(x=>H.ans.has(x)).length)+' / '+(H.here.size+1)}
@@ -2380,7 +2521,7 @@ function readyCount(){return [...H.here].filter(p=>(H.pl.get(p)||{}).rd).length}
 function startGame(force){if(!H||!H.here.size||H.ph!=='lobby')return;if(!force&&readyCount()!==H.here.size)return;
   const av=catLetters(H.cat),pick=H.len>=av.length?av:shuf(av).slice(0,H.len).sort((a,b)=>LET.indexOf(a)-LET.indexOf(b));
   H.qs=pick.map(L=>{const p=pickQ(L,H.cat);return{L,k:p.q.k,q:p.q.q,o:p.o,c:p.o.indexOf(p.q.a)}});
-  H.n=-1;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
+  H.n=-1;LOG=[];SHARE=null;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
 }
 function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();const q=H.qs[H.n];
   H.pl.forEach(e=>{e.act=e.pu&&e.inv[e.pu]>0?e.pu:null;e.pu=null;e.hide=[];
@@ -2389,12 +2530,13 @@ function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();const q
 }
 /* question closes: points are worked out, the scoreboard opens at once and the countdown starts */
 function closeQ(){if(!H||H.ph!=='q')return;const q=H.qs[H.n];
-  H.pl.forEach((e,p)=>{const a=H.ans.get(p);e.r=a?(a.i===q.c?1:0):2;e.t=a?Math.round(Math.min(a.t,H.ms)/100)*100:0;
+  H.pl.forEach((e,p)=>{const a=H.ans.get(p),ans=a&&a.i<4;e.r=ans?(a.i===q.c?1:0):2;e.t=ans?Math.round(Math.min(a.t,H.ms)/100)*100:0;
     if(e.r===1){e.st++;e.last=(speedPts(e.t,H.ms)+Math.min(e.st-1,5)*100)*(e.act==='x2'?2:1);e.s+=e.last}
-    else{if(e.act!=='sh')e.st=0;e.last=0}});
+    else{const sh=e.act==='sh';if(!sh)e.st=0;e.last=H.risk&&e.r===0&&!sh?-Math.min(RISK,e.s):0;e.s+=e.last}});
   ranked().forEach(([p,e],k)=>{e.mv=e.rk?e.rk-(k+1):0;e.rk=k+1});
   H.ph='board';H.bT=Date.now();H.hold=false;H.bsec=0;
-  const me=H.pl.get(HID);resultFx(q.L,me.r);whoPts(me.s);pub();hostRender();
+  const me=H.pl.get(HID);logQ({n:H.n,L:q.L,k:q.k,q:q.q,a:q.o[q.c],m:H.sel!==null&&H.sel<4?q.o[H.sel]:'',r:me.r,p:me.last,t:me.t});
+  resultFx(q.L,me.r);whoPts(me.s);pub();hostRender();
 }
 function endLive(){H.ph='end';setTint();markCur(null);pub();hostRender();fanfare();confetti()}
 function hostTick(){if(!H)return;
@@ -2429,24 +2571,24 @@ async function joinGame(){const pin=($('#jPin').value||'').replace(/\D/g,''),nm=
 }
 function playerPeers(ch){if(!PL)return;const me=ch.peers.find(p=>p.isMe&&p.sameTab);if(me)PL.me=me.peer;
   const host=ch.peers.find(p=>!(p.isMe&&p.sameTab)&&p.presence&&p.presence.r==='h'&&p.presence.h&&typeof p.presence.h==='object');
-  if(!host){if(PL.seen&&PL.h){PL.h=null;setTint();liveWait('Game over','The host left or lost their connection.')}return}
+  if(!host){if(PL.seen&&PL.h){const done=PL.h.ph==='end';PL.h=null;setTint();if(!done)liveWait('Game over','The host left or lost their connection.')}return}
   const h=host.presence.h;if(h===PL.h)return;PL.h=h;PL.seen=true;playerApply(h);
 }
 function playerApply(h){setHelp(h.ph==='lobby');if(h.ph!=='lobby')closeHelp();
-  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
+  if(h.g!==PL.g||(h.ls&&h.ls!==PL.ls)){if(h.g!==PL.g){LOG=[];SHARE=null;PL.n=-1;PL.rev=-1;PL.sel=null;PL.pu=null;PL.act=null;PL.hide=[];PL.inv=invOf([1,1,1])}PL.g=h.g;PL.ls=typeof h.ls==='string'?h.ls:'';liveDots(PL.ls?new Set([...PL.ls]):null)}
   const s=(h.s&&PL.me&&Array.isArray(h.s[PL.me]))?h.s[PL.me]:null;
   const opts=Array.isArray(h.o)?h.o.slice(0,4).map(String):[];
   const L=LET.includes(h.L)?h.L:'?';
-  PL.ct=catId(h.ct);
+  PL.ct=catId(h.ct);PL.rk=!!h.rk;if(h.ph!=='end')closeRev();
   if(h.ph==='lobby'){setTint();PL.ls='';liveDots(null);ring.classList.add('spin');whoPts(0);playerLobby();
   }else if(h.ph==='q'){ring.classList.remove('spin');if(h.n!==PL.n){PL.n=h.n;PL.sel=null;PL.qT=Date.now();PL.ms=Math.min(60000,Math.max(3000,+h.ms||10000));PL.sec=0;PL.q={L,k:catId(h.k),q:String(h.q||''),o:opts};
       const m=h.pu&&PL.me&&Array.isArray(h.pu[PL.me])?h.pu[PL.me]:null;PL.act=m&&PU[m[0]]?m[0]:null;PL.hide=PL.act==='h5'?m.slice(1,3).map(Number).filter(i=>i>=0&&i<4):[];PL.pu=null;
       setTint();markCur(L);playerQ();snd(440,.1,'triangle',.12,880)}
   }else if(h.ph==='board'){PL.nx=Math.min(60000,Math.max(0,+h.nx||0));PL.bT=Date.now();const res=s&&(s[4]===1||s[4]===0)?s[4]:2;
-    if(PL.rev!==h.n){PL.rev=h.n;PL.pu=null;if(s){PL.inv=invOf(s[6]);whoPts(s[0])}resultFx(L,res)}
-    boardScreen({res,ans:opts[+h.c]||'',s,rows:h.top,me:PL.me,nx:PL.nx,last:+h.n>=+h.tot-1,hold:!PL.nx,host:false,inv:PL.inv,pu:PL.pu});
+    if(PL.rev!==h.n){PL.rev=h.n;PL.pu=null;if(s){PL.inv=invOf(s[6]);whoPts(s[0]);logQ({n:+h.n,L,k:catId(h.k),q:String(h.q||''),a:opts[+h.c]||'',m:PL.n===h.n&&PL.sel!==null&&PL.sel<4?opts[PL.sel]||'':'',r:res,p:+s[2]||0,t:+s[5]||0})}resultFx(L,res)}
+    boardScreen({res,lost:s?-Math.min(0,+s[2]||0):0,ans:opts[+h.c]||'',s,rows:h.top,me:PL.me,nx:PL.nx,last:+h.n>=+h.tot-1,hold:!PL.nx,host:false,inv:PL.inv,pu:PL.pu});
   }else if(h.ph==='end'){setTint();markCur(null);if(s)whoPts(s[0]);
-    endScreen({rows:h.top,me:PL.me,s,host:false});
+    endScreen({rows:h.top,me:PL.me,s,host:false,ct:PL.ct,rk:PL.rk});
     if(PL.endG!==h.g){PL.endG=h.g;if(s&&s[1]<=3){fanfare();confetti()}}
   }
 }
@@ -2455,14 +2597,14 @@ function playerLobby(){const rd=PL.rd!==null&&PL.rd===PL.g;
   const ct=PL.ct?`<div class="chip">${esc(catName(PL.ct))}</div>`:'';
   setCenter(rd?`<div class="mid">Ready!</div>${ct}<div class="tag">${esc(PL.nm)}, waiting for the host<br>to start the game.</div>`:`<div class="mid">You are in!</div>${ct}<div class="tag">${esc(PL.nm)}, tap the button<br>when you are ready.</div>`);
   LP.innerHTML=(rd?`<div class="pill rdybar"><span>You are ready</span><button class="link" data-act="unready">Not ready</button></div>`:`<button class="big-btn" data-act="ready">I'm ready</button>`)
-    +`<p class="note">The question and the answers will show up here. Faster answers score more. Tap ? to see how to play.</p><button class="btn2 blue" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
+    +`<p class="note">${PL.rk?'<b>Risk mode:</b> a wrong answer costs '+RISK+' points, so pass when you are not sure. ':'The question and the answers will show up here. '}Faster answers score more. Tap ? to see how to play.</p><button class="btn2 blue" data-act="share">Invite a friend</button><button class="link" data-act="menu">Leave game</button>`;
 }
 function playerReady(on){if(!PL||!R||!PL.h||PL.h.ph!=='lobby')return;PL.rd=on?PL.g:null;R.presence({rd:PL.rd}).catch(()=>{});if(on){snd(660,.08,'triangle',.12,990);buzz(15)}playerLobby()}
 function playerQ(){const q=PL.q,over=Date.now()-PL.qT>=PL.ms;
   setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
-  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?'Answer sent, hang on…':over?'Time is up: pass':PL.act?PU[PL.act].on:'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
+  LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+(PL.rk?PASS(PL.sel===null&&!over):'')+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?(PL.sel===4?'Passed, hang on…':'Answer sent, hang on…'):over?'Time is up: pass':PL.act?PU[PL.act].on:PL.rk?'Risk: a wrong answer costs '+RISK+' pts':'Faster answers score more!'}</span><span class="pill t" id="pTime">${Math.max(0,Math.ceil((PL.ms-(Date.now()-PL.qT))/1000))}</span></div>`;
 }
-function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||!(i>=0&&i<4)||PL.hide.includes(i)||Date.now()-PL.qT>=PL.ms)return;PL.sel=i;
+function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||!(i>=0&&i<=(PL.rk?4:3))||PL.hide.includes(i)||Date.now()-PL.qT>=PL.ms)return;PL.sel=i;
   R.presence({a:{g:PL.g,n:PL.n,i}}).catch(()=>{});snd(700,.06,'triangle',.1);buzz(15);playerQ();
 }
 function playerPu(k){if(!PL||!R||!PL.h||PL.h.ph!=='board'||+PL.h.n>=+PL.h.tot-1||PL.pu||!PU[k]||!(PL.inv[k]>0))return;PL.pu=k;
@@ -2479,12 +2621,13 @@ setInterval(()=>{if(state==='host')hostTick();else if(state==='player')playerTic
 
 LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.disabled)return;const a=b.dataset.act;
   if(a==='menu')toMenu();else if(a==='solo'){leaveRoom();start()}
+  else if(a==='rev')openRev();else if(a==='res')shareResult();
   else if(a==='share')shareLink();
   else if(a==='av')setAv(+b.dataset.i);
   else if(a==='ready')playerReady(true);else if(a==='unready')playerReady(false);
   else if(a==='ans'){if(state==='host')hostAns(+b.dataset.i);else playerAns(+b.dataset.i)}
   else if(a==='pu'){if(state==='host')hostPu(b.dataset.k);else playerPu(b.dataset.k)}
-  else if(H){if(a==='cat'){if(H.ph==='lobby')openCats()}else if(a==='len'){H.len=+b.dataset.v;hostRender()}else if(a==='ms'){H.ms=+b.dataset.v;hostRender()}
+  else if(H){if(a==='cat'){if(H.ph==='lobby')openCats()}else if(a==='len'){H.len=+b.dataset.v;hostRender()}else if(a==='risk'){if(H.ph==='lobby'){H.risk=!H.risk;snd(H.risk?700:500,.06,'triangle',.1);pub();hostRender()}}else if(a==='ms'){H.ms=+b.dataset.v;hostRender()}
     else if(a==='start')startGame(false);else if(a==='force')startGame(true);else if(a==='close')closeQ();
     else if(a==='next'){if(H.ph==='board')nextQ()}
     else if(a==='hold'){if(H.ph==='board'){H.hold=!H.hold;H.bT=Date.now();H.bsec=0;pub();hostRender()}}
@@ -2494,18 +2637,19 @@ LP.addEventListener('submit',e=>{e.preventDefault();if(e.target.id==='jf')joinGa
 
 /* events */
 $('#play').addEventListener('click',start);
-$('#again').addEventListener('click',start);
+$('#again').addEventListener('click',start);$('#sRev').addEventListener('click',openRev);$('#sShare').addEventListener('click',shareResult);
 $('#menu').addEventListener('click',toMenu);
 $('#pas').addEventListener('click',pas);
 $('#hostBtn').addEventListener('click',hostForm);
 $('#joinBtn').addEventListener('click',joinForm);
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b.dataset.a,b)});
-document.addEventListener('keydown',e=>{if(!cats.hidden){if(e.key==='Escape')closeCats();return}
+document.addEventListener('keydown',e=>{if(!rev.hidden){if(e.key==='Escape')closeRev();return}
+  if(!cats.hidden){if(e.key==='Escape')closeCats();return}
   if(!help.hidden){if(e.key==='Escape')closeHelp();return}
   const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT')return;
   if(state==='play'){const n=+e.key;if(n>=1&&n<=4){const b=document.querySelectorAll('.opt')[n-1];b&&answer(b.dataset.a,b)}else if(e.key===' '||e.key.toLowerCase()==='p'){e.preventDefault();pas()}}
-  else if(state==='player'){const n=+e.key;if(n>=1&&n<=4)playerAns(n-1)}
-  else if(state==='host'){const n=+e.key;if(n>=1&&n<=4)hostAns(n-1)}
+  else if(state==='player'){const n=+e.key;if(n>=1&&n<=4)playerAns(n-1);else if(e.key.toLowerCase()==='p')playerAns(4)}
+  else if(state==='host'){const n=+e.key;if(n>=1&&n<=4)hostAns(n-1);else if(e.key.toLowerCase()==='p')hostAns(4)}
 });
 toMenu();layout();
 /* someone who arrives through an invite link goes straight to the join screen */
