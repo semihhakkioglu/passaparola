@@ -164,10 +164,14 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ink);outline-of
 .big-btn.go{background:var(--ok);box-shadow:inset 0 -7px 0 var(--ok-d),var(--sh)}
 .big-btn.go:active{box-shadow:inset 0 -3px 0 var(--ok-d),var(--sh2)}
 .btn2.yel{background:var(--butter);box-shadow:inset 0 -5px 0 var(--butter-d),var(--sh2)}
-.mid.sm{font-size:calc(var(--sz)*.07);margin-top:4px}
-.tag.tip{font-size:13px;line-height:1.25;text-wrap:balance}
-.tag.sets{font-size:13px;line-height:1.3}.tag.sets b{color:var(--ink);font-weight:700}
-.pinS{font:400 1.25em/1 var(--disp);color:var(--ink);letter-spacing:.04em;user-select:text;-webkit-user-select:text}
+.tag.sets{font-size:13.5px;line-height:1.35}.tag.sets b{color:var(--ink);font-weight:700}
+.tipbox{position:fixed;z-index:12;width:min(272px,calc(100vw - 20px));background:#fff;color:var(--ink);border-radius:18px;box-shadow:0 0 0 2px var(--cream-d),0 12px 28px rgba(74,51,36,.3);padding:10px 14px 12px;font-size:14px;line-height:1.35;font-weight:500;animation:popin .14s ease-out}
+.tipbox b{display:block;font:400 17px/1.2 var(--disp);margin-bottom:3px}
+.tipbox span{display:block}
+.tipbox i{position:absolute;bottom:-8px;width:14px;height:14px;background:#fff;transform:rotate(45deg);box-shadow:2px 2px 0 var(--cream-d)}
+.tipbox.below i{bottom:auto;top:-8px;box-shadow:-2px -2px 0 var(--cream-d)}
+@keyframes popin{from{opacity:0;transform:translateY(4px)}}
+@media (prefers-reduced-motion:reduce){.tipbox{animation:none}}
 .seg label{font-size:14px;font-weight:700;color:var(--mut);padding:0 6px 0 14px;white-space:nowrap}
 .big-btn{min-height:66px;border-radius:99px;background:var(--butter);color:var(--ink);box-shadow:inset 0 -7px 0 var(--butter-d),var(--sh);font:400 28px/1 var(--disp);padding:4px 14px 9px;animation:breathe 1.6s ease-in-out infinite}
 .big-btn:active{transform:translateY(3px);box-shadow:inset 0 -3px 0 var(--butter-d),var(--sh2)}
@@ -317,7 +321,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <p class="note" id="hint">Create a game, share the PIN, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 22</span></div>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 23</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -386,7 +390,7 @@ button.tile:active{transform:translateY(2px)}
       <h3>Live game</h3>
       <ol>
         <li>One person taps <b>Create live game</b>, picks a nickname and an animal, then shares the 6-digit PIN. The others tap <b>Join with PIN</b>. The host plays too.</li>
-        <li>The host picks a <b>category</b>, how many letters to play, the time per question and whether <b>Risk mode</b> is on. Tapping a setting's name explains it in the ring. If a setting changes, everyone confirms <b>I'm ready</b> again.</li>
+        <li>The host picks a <b>category</b>, how many letters to play, the time per question and whether <b>Risk mode</b> is on. The ⓘ next to each setting explains it, and the ring shows a summary of the choices. If a setting changes, everyone confirms <b>I'm ready</b> again.</li>
         <li>Everyone else taps <b>Join with PIN</b>, enters the PIN, picks a nickname and an animal, checks the game settings and taps <b>I'm ready</b>.</li>
         <li>The host starts the game once everyone is ready. Each letter brings one clue, and the answer starts with that letter.</li>
         <li>Tap one of the four answers before the time runs out (10 seconds unless the host changes it). No answer in time counts as a pass.</li>
@@ -424,6 +428,7 @@ button.tile:active{transform:translateY(2px)}
   </div>
 </div>
 
+<div class="tipbox" id="pop" role="tooltip" hidden><b id="popT"></b><span id="popX"></span><i id="popA"></i></div>
 <div class="help" id="rev" role="dialog" aria-modal="true" aria-labelledby="revT" hidden>
   <div class="sheet">
     <header><h2 id="revT">Your answers</h2><button class="hx" id="revX" type="button" aria-label="Close"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3 3l10 10M13 3L3 13"/></svg></button></header>
@@ -2207,7 +2212,7 @@ function fitLabels(){for(const e of document.querySelectorAll('.tile .w,.opt .w'
     let f=parseFloat(getComputedStyle(e).fontSize)||19;
     for(;;){st.overflowWrap='normal';const h=e.offsetHeight,wide=e.scrollWidth>e.clientWidth;st.overflowWrap='';
       if(f<=10||!(wide||h>f*2.2+3||e.offsetHeight>h))break;f=Math.max(10,f-.5);st.fontSize=f+'px'}}}
-function layout(){fitLabels();
+function layout(){fitLabels();placeTip();
   const cs=getComputedStyle(app);let room=app.clientHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom);
   for(const id of ['hud','tbarW','who']){const e=document.getElementById(id);if(!e.hidden)room-=e.offsetHeight+(id==='tbarW'?8:0)}
   const pn=Object.values(P).find(x=>!x.hidden);if(pn)room-=pn.scrollHeight-12;
@@ -2226,7 +2231,7 @@ let state='menu',G=null,WHO=null;
 const quit=$('#quit'),QX=quit.innerHTML;let qArm=0;
 function disarm(){clearTimeout(qArm);qArm=0;quit.classList.remove('arm');quit.innerHTML=QX;quit.setAttribute('aria-label','Close game')}
 quit.addEventListener('click',()=>{if(qArm){toMenu();return}quit.classList.add('arm');quit.textContent='Quit?';quit.setAttribute('aria-label','Press again to quit');qArm=later(disarm,2500)});
-function panel(k){app.dataset.s=state;$('#musBtn').hidden=k!=='play';musTick();for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);setHelp(k==='menu')}
+function panel(k){app.dataset.s=state;placeTip();$('#musBtn').hidden=k!=='play';musTick();for(const p in P)P[p].hidden=p!==k;$('#hud').hidden=$('#tbarW').hidden=k!=='play';quit.hidden=k==='menu'||k==='over';disarm();$('#who').hidden=!(k==='live'&&WHO);setHelp(k==='menu')}
 const nx=ms=>{const g=G;later(()=>{if(G===g&&state==='play')next()},ms)};
 function fx(t,c){const e=document.createElement('div');e.className='fx '+(c||'');e.textContent=t;stage.appendChild(e);later(()=>e.remove(),1000)}
 function setCenter(html){center.classList.remove('pop');center.innerHTML=html;void center.offsetWidth;center.classList.add('pop');relayout()}
@@ -2248,7 +2253,7 @@ function openCats(){if(!H||H.ph!=='lobby')return;catsBack=document.activeElement
 function closeCats(){if(cats.hidden)return;cats.hidden=true;try{catsBack&&catsBack.isConnected&&catsBack.focus({preventScroll:true})}catch(e){}}
 $('#catsX').addEventListener('click',closeCats);cats.addEventListener('click',e=>{if(e.target===cats)closeCats()});
 $('#catL').addEventListener('click',e=>{const b=e.target.closest('.catb');if(!b)return;const id=catId(b.dataset.c);
-  if(H&&H.ph==='lobby'&&id){const ch=H.cat!==id;H.cat=id;hostSet('cat',ch)}closeCats();const cb=$('[data-act=cat]');try{cb&&cb.focus({preventScroll:true})}catch(e){}});
+  if(H&&H.ph==='lobby'&&id){const ch=H.cat!==id;H.cat=id;hostSet(ch)}closeCats();const cb=$('[data-act=cat]');try{cb&&cb.focus({preventScroll:true})}catch(e){}});
 
 /* menu */
 function toMenu(){closeCats();closeRev();leaveRoom();state='menu';panel('menu');setTint();ring.classList.add('spin');dots.forEach(d=>d.className='dot');
@@ -2478,7 +2483,7 @@ async function hostGame(){if(state!=='hostform')return;const nm=clean(($('#hNm')
   for(let k=0;;k++){pin=String(100000+(Math.random()*900000|0));
     try{r=await connect(pin,true);break}catch(e){if(e&&e.code==='taken'&&k<5&&state==='host')continue;if(state==='host')liveFail();return}}
   if(state!=='host'){r.leave().catch(()=>{});return}
-  R=r;H={pin,g:rid(),ph:'lobby',sv:0,foc:null,cHtml:'',cat:'mix',risk:false,len:N,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
+  R=r;H={pin,g:rid(),ph:'lobby',sv:0,tip:null,cHtml:'',cat:'mix',risk:false,len:N,ms:10000,qs:[],n:-1,ans:new Map(),q0:0,pl:new Map(),here:new Set(),sec:0,sel:null,bT:0,hold:false,bsec:0};
   H.pl.set(HID,Object.assign({nm,av:pickAv},freshPl()));setWho({nm,av:pickAv,pts:0});
   R.onPeers(hostPeers,()=>{if(state==='host')liveFail()});pub();hostRender();
 }
@@ -2508,17 +2513,17 @@ function pub(){if(!R||!H)return;const o={g:H.g,ph:H.ph,n:H.n,sv:H.sv,ms:H.ms,ct:
   if(H.ph==='board'||H.ph==='end'){const r=ranked();o.s={};r.slice(0,50).forEach(([p,v],k)=>o.s[p]=[v.s,k+1,v.last,v.st,v.r,v.t,[v.inv.x2,v.inv.h5,v.inv.sh]]);o.top=r.slice(0,50).map(rowOf)}
   R.presence({r:'h',h:o}).catch(()=>{});
 }
-function hostRender(){if(!H)return;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);setHelp(H.ph==='lobby');if(H.ph!=='lobby')closeCats();if(H.ph!=='end')closeRev();
+function hostRender(){if(!H)return;if(H.ph!=='lobby')H.tip=null;const n=H.here.size,q=H.qs[H.n],me=H.pl.get(HID);setHelp(H.ph==='lobby');if(H.ph!=='lobby')closeCats();if(H.ph!=='end')closeRev();
   if(H.ph==='lobby'){const rdN=readyCount(),all=n>0&&rdN===n;
     hostCenter();
-    const lab=k=>`<button class="lab${H.foc&&H.foc.k===k?' foc':''}" data-act="info" data-k="${k}" aria-label="About ${SETS[k].nm}: ${esc(SETS[k].tip())}">${SETS[k].nm}${II}</button>`;
+    const lab=k=>`<button class="lab${H.tip===k?' foc':''}" data-act="info" data-k="${k}" aria-label="About ${SETS[k].nm}" aria-expanded="${H.tip===k}"${H.tip===k?' aria-describedby="pop"':''}>${SETS[k].nm}${II}</button>`;
     LP.innerHTML=`<div class="names">${[...H.pl.entries()].map(([k,e])=>`<span class="nm${k===HID||e.rd?'':' wait'}">${avHTML(e.av)}${esc(e.nm)}${k===HID?' (you)':e.rd?RDY:''}</span>`).join('')}</div>
       <div class="seg cat">${lab('cat')}<button data-act="cat" class="on" aria-haspopup="dialog"><span>${esc(catName(H.cat))}</span><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M4 6l4 4 4-4"/></svg></button></div>
       <div class="seg">${lab('len')}${[12,N].map(v=>`<button data-act="len" data-v="${v}" class="${H.len===v?'on':''}">${v===N?'All':v}</button>`).join('')}</div>
       <div class="seg">${lab('ms')}${[10000,20000,30000].map(v=>`<button data-act="ms" data-v="${v}" class="${H.ms===v?'on':''}">${v/1000} s</button>`).join('')}</div>
       <div class="seg">${lab('risk')}${[0,1].map(v=>`<button data-act="risk" data-v="${v}" class="${H.risk===!!v?'on':''}">${v?'−'+RISK:'Off'}</button>`).join('')}</div>
       <button class="big-btn" data-act="start" ${all?'':'disabled'}>${!n?'Waiting for players':all?`Start · ${n+1} players`:`${rdN} of ${n} ready`}</button>
-      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${!n?'Share the PIN. You run the game and play too.':'Tap a setting name to see what it does.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
+      <div class="sub">${n&&!all?'<button class="link" data-act="force">Start anyway</button>':`<span>${!n?'Share the PIN. You run the game and play too.':'Tap ⓘ next to a setting to see what it does.'}</span>`}<button class="link" data-act="menu">Cancel</button></div>`;
   }else if(H.ph==='q'){
     setCenter(`<div class="big">${q.L}</div>${q.k?`<div class="chip">${esc(catName(q.k))}</div>`:''}<div class="q">${esc(q.q)}</div>`);
     hostTiles();
@@ -2535,32 +2540,44 @@ function hostAns(i){const me=H&&H.pl.get(HID);if(!H||H.ph!=='q'||H.ans.has(HID)|
 function hostPu(k){const me=H&&H.pl.get(HID);if(!me||!pickPu(me,k))return;snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(me.inv,me.pu)}
 function updQ(){const c=$('#lCnt');if(c&&H)c.textContent='Answers '+((H.ans.has(HID)?1:0)+[...H.here].filter(x=>H.ans.has(x)).length)+' / '+(H.here.size+1)}
 /* ---------- game settings (host) ----------
-   Each setting has a name, the value it shows and one line that explains the current choice.
-   Tapping a setting's name, or changing it, puts that line in the ring for a few seconds; otherwise the ring shows the PIN with a summary of all four.
+   The ring shows the PIN and a one-glance summary of the four settings, nothing else.
+   Each setting's name is an info button: it opens a small popup next to it that explains the setting.
    Any change bumps H.sv, the settings version: a player's "ready" carries the version they confirmed, so a change asks everyone to confirm again. */
 const II='<svg class="ii" viewBox="0 0 16 16" aria-hidden="true"><circle cx="8" cy="8" r="6.9" fill="none" stroke="currentColor" stroke-width="1.6"/><path d="M8 7.3v4.1" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round"/><circle cx="8" cy="4.7" r="1.15" fill="currentColor"/></svg>';
 const lettersN=()=>Math.min(H.len,catLetters(H.cat).length);
 const SETS={
-  cat:{nm:'Category',val:()=>catName(H.cat),tip:()=>(H.cat==='mix'?MIX:CATS.find(c=>c[0]===H.cat))[2]+'.'},
-  len:{nm:'Letters',val:()=>H.len>=N?'All '+lettersN():String(lettersN()),tip:()=>H.len>=N?'One question for every letter, from A to Z.':'A shorter game: '+lettersN()+' letters picked at random.'},
-  ms:{nm:'Time',val:()=>H.ms/1000+' s',tip:()=>'Seconds to answer each question. Faster answers score more.'},
-  risk:{nm:'Risk',val:()=>H.risk?'−'+RISK:'Off',tip:()=>H.risk?'A wrong answer costs '+RISK+' points. Players can pass for free.':'Wrong answers cost nothing. Switch on to take '+RISK+' points for each.'}};
-const FOC_MS=7000;
-function hostCenter(){if(!H||H.ph!=='lobby')return;const f=H.foc&&Date.now()<H.foc.until?SETS[H.foc.k]:null;
-  const html=f?`<div class="tag">Game PIN <b class="pinS">${H.pin}</b></div><div class="mid sm">${f.nm}: ${esc(f.val())}</div><div class="tag tip">${esc(f.tip())}</div>`
-    :`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag sets"><b>${esc(catName(H.cat))}</b><br>${lettersN()} letters · ${H.ms/1000} s · Risk ${H.risk?'−'+RISK:'off'}</div>`;
+  cat:{nm:'Category',tip:'Every question and all four answers come from the category you pick. Mixed takes each letter from a different category.'},
+  len:{nm:'Letters',tip:'All plays one question for every letter from A to Z. 12 is a shorter game on 12 letters picked at random.'},
+  ms:{nm:'Time',tip:'How long everyone has to answer each question. Faster answers score more points, whatever the limit.'},
+  risk:{nm:'Risk',tip:'Off: a wrong answer costs nothing. −'+RISK+': a wrong answer takes '+RISK+' points, and players get a Pass button. Passing is free.'}};
+function hostCenter(){if(!H||H.ph!=='lobby')return;
+  const html=`<div class="tag">Game PIN</div><div class="pin">${H.pin}</div><div class="tag sets"><b>${esc(catName(H.cat))}</b><br>${lettersN()} letters · ${H.ms/1000} s · Risk ${H.risk?'−'+RISK:'off'}</div>`;
   if(html!==H.cHtml||!center.firstChild){H.cHtml=html;setCenter(html)}}
-/* show a setting in the ring; "changed" also asks every player to confirm again */
-function hostSet(k,changed){if(!H||H.ph!=='lobby'||!SETS[k])return;H.foc={k,until:Date.now()+FOC_MS};
-  if(changed){H.sv++;H.pl.forEach((e,p)=>{if(p!==HID)e.rd=false});snd(620,.06,'triangle',.1);pub()}else snd(520,.04,'sine',.06);
+/* a setting changed: the summary in the ring follows, and every player is asked to confirm again */
+function hostSet(changed){if(!H||H.ph!=='lobby')return;H.tip=null;
+  if(changed){H.sv++;H.pl.forEach((e,p)=>{if(p!==HID)e.rd=false});snd(620,.06,'triangle',.1);pub()}
   hostRender()}
+/* info popup: sits above the setting's name (below it when there is no room), follows the layout, closes on a tap anywhere else */
+const pop=$('#pop');
+function placeTip(){const k=H&&H.ph==='lobby'&&state==='host'?H.tip:null,a=k&&LP.querySelector(`[data-act=info][data-k=${k}]`);
+  if(!a){if(!pop.hidden)pop.hidden=true;return}
+  $('#popT').textContent=SETS[k].nm;$('#popX').textContent=SETS[k].tip;pop.hidden=false;
+  const r=a.getBoundingClientRect(),w=pop.offsetWidth,h=pop.offsetHeight,vw=document.documentElement.clientWidth,vh=window.innerHeight;
+  const left=Math.max(10,Math.min(r.left-6,vw-w-10)),below=r.top-h-12<8,top=below?Math.min(r.bottom+12,vh-h-8):r.top-h-12;
+  pop.classList.toggle('below',below);pop.style.left=left+'px';pop.style.top=top+'px';
+  $('#popA').style.left=Math.max(16,Math.min(r.left+r.width/2-left-7,w-30))+'px'}
+function toggleTip(k){if(!H||H.ph!=='lobby'||!SETS[k])return;H.tip=H.tip===k?null:k;snd(520,.04,'sine',.06);hostRender()}
+/* closing never re-renders the lobby: the tap that closes the popup may be landing on a button in it */
+function closeTip(){if(H)H.tip=null;pop.hidden=true;for(const b of LP.querySelectorAll('.lab.foc')){b.classList.remove('foc');b.setAttribute('aria-expanded','false');b.removeAttribute('aria-describedby')}}
+document.addEventListener('pointerdown',e=>{if(pop.hidden)return;if(e.target.closest&&e.target.closest('[data-act=info]'))return;closeTip()},true);
+LP.addEventListener('scroll',closeTip,{passive:true});
 /* players confirm they are ready; the host starts when all have, or decides to start anyway */
 const RDY='<i class="rdy" aria-label="ready"><svg viewBox="0 0 16 16" aria-hidden="true"><path d="M3.5 8.5l3 3 6-6.5"/></svg></i>';
 function readyCount(){return [...H.here].filter(p=>(H.pl.get(p)||{}).rd).length}
 function startGame(force){if(!H||!H.here.size||H.ph!=='lobby')return;if(!force&&readyCount()!==H.here.size)return;
   const av=catLetters(H.cat),pick=H.len>=av.length?av:shuf(av).slice(0,H.len).sort((a,b)=>LET.indexOf(a)-LET.indexOf(b));
   H.qs=pick.map(L=>{const p=pickQ(L,H.cat);return{L,k:p.q.k,q:p.q.q,o:p.o,c:p.o.indexOf(p.q.a)}});
-  H.n=-1;H.foc=null;H.cHtml='';LOG=[];SHARE=null;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
+  H.n=-1;H.tip=null;H.cHtml='';LOG=[];SHARE=null;H.pl.forEach(e=>Object.assign(e,freshPl()));whoPts(0);liveDots(new Set(pick));setTint();fanfare();later(nextQ,500);
 }
 function nextQ(){if(!H)return;H.n++;if(H.n>=H.qs.length)return endLive();const q=H.qs[H.n];
   H.pl.forEach(e=>{e.act=e.pu&&e.inv[e.pu]>0?e.pu:null;e.pu=null;e.hide=[];
@@ -2579,7 +2596,6 @@ function closeQ(){if(!H||H.ph!=='q')return;const q=H.qs[H.n];
 }
 function endLive(){H.ph='end';setTint();markCur(null);pub();hostRender();fanfare();confetti()}
 function hostTick(){if(!H)return;
-  if(H.ph==='lobby'){if(H.foc&&Date.now()>=H.foc.until){H.foc=null;hostRender()}return}
   if(H.ph==='board'){if(H.hold)return;const left=BOARD_MS-(Date.now()-H.bT),s=Math.max(0,Math.ceil(left/1000));
     const el=$('#nCnt');if(el)el.textContent=s;
     if(s<=3&&s>0&&s!==H.bsec){H.bsec=s;snd(660,.06,'square',.04)}
@@ -2676,8 +2692,8 @@ LP.addEventListener('click',e=>{const b=e.target.closest('[data-act]');if(!b||b.
   else if(a==='ready')playerReady(true);else if(a==='unready')playerReady(false);
   else if(a==='ans'){if(state==='host')hostAns(+b.dataset.i);else playerAns(+b.dataset.i)}
   else if(a==='pu'){if(state==='host')hostPu(b.dataset.k);else playerPu(b.dataset.k)}
-  else if(H){if(a==='cat'){if(H.ph==='lobby')openCats()}else if(a==='info')hostSet(b.dataset.k,false)
-    else if(a==='len'){const v=+b.dataset.v,ch=H.len!==v;H.len=v;hostSet('len',ch)}else if(a==='risk'){const v=b.dataset.v==='1',ch=H.risk!==v;H.risk=v;hostSet('risk',ch)}else if(a==='ms'){const v=+b.dataset.v,ch=H.ms!==v;H.ms=v;hostSet('ms',ch)}
+  else if(H){if(a==='cat'){if(H.ph==='lobby'){H.tip=null;placeTip();openCats()}}else if(a==='info')toggleTip(b.dataset.k)
+    else if(a==='len'){const v=+b.dataset.v,ch=H.len!==v;H.len=v;hostSet(ch)}else if(a==='risk'){const v=b.dataset.v==='1',ch=H.risk!==v;H.risk=v;hostSet(ch)}else if(a==='ms'){const v=+b.dataset.v,ch=H.ms!==v;H.ms=v;hostSet(ch)}
     else if(a==='start')startGame(false);else if(a==='force')startGame(true);else if(a==='close')closeQ();
     else if(a==='next'){if(H.ph==='board')nextQ()}
     else if(a==='hold'){if(H.ph==='board'){H.hold=!H.hold;H.bT=Date.now();H.bsec=0;pub();hostRender()}}
@@ -2693,7 +2709,8 @@ $('#pas').addEventListener('click',pas);
 $('#hostBtn').addEventListener('click',hostForm);
 $('#joinBtn').addEventListener('click',joinForm);
 $('#opts').addEventListener('click',e=>{const b=e.target.closest('.opt');if(b)answer(b.dataset.a,b)});
-document.addEventListener('keydown',e=>{if(!rev.hidden){if(e.key==='Escape')closeRev();return}
+document.addEventListener('keydown',e=>{if(e.key==='Escape'&&!pop.hidden){closeTip();return}
+  if(!rev.hidden){if(e.key==='Escape')closeRev();return}
   if(!cats.hidden){if(e.key==='Escape')closeCats();return}
   if(!help.hidden){if(e.key==='Escape')closeHelp();return}
   const tag=(e.target&&e.target.tagName)||'';if(tag==='INPUT')return;
