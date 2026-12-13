@@ -333,7 +333,7 @@ button.tile:active{transform:translateY(2px)}
   <button class="big-btn" id="hostBtn">Create live game</button>
   <div class="two"><button class="btn2 blue" id="play">Play solo</button><button class="btn2" id="joinBtn">Join with PIN</button></div>
   <p class="note" id="hint">Create a game, share the link, and everyone plays on their own phone.</p>
-  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 32</span></div>
+  <div class="tog"><button class="link" id="snd">Sound on</button><button class="link" id="mus">Music on</button><span class="note" style="font-size:13px">Version 33</span></div>
 </div>
 
 <div class="panel" id="pPlay" hidden>
@@ -2449,6 +2449,13 @@ const BOARD_MS=10000; /* the scoreboard stays up this long, then the next questi
 /* points: 500 for a correct answer + up to 500 for speed (falls evenly as the time runs out) + streak bonus.
    With no time limit (ms 0) there is no speed to reward: every correct answer is worth the flat FLAT points. */
 const FLAT=1000;
+/* How long an answer took is measured where it was given: each player reports the time between the question appearing on
+   their own screen and their tap. The host only checks the report against when the answer reached it: the report cannot
+   claim more than LAG_MAX of travel time, and never a later moment than the arrival. Without this the travel time of the
+   question and of the answer was counted as thinking time, and the host (who has none) scored more for the same speed.
+   LATE_MS: after the time runs out the host waits this long for answers that were given in time and are still on their way. */
+const LAG_MAX=3000,LATE_MS=1500;
+const ansTime=(own,seen)=>Math.min(seen,Math.max(Number.isFinite(own)&&own>=0?own:seen,seen-LAG_MAX));
 const speedPts=(t,ms)=>ms?Math.round(500+500*(1-Math.min(Math.max(t,0),ms)/ms)):FLAT;
 /* the time setting as text, and as it arrives from the host: 0 means no limit, anything else is clamped to 3..60 s */
 const NOLIM='No limit',tLab=ms=>ms?ms/1000+' s':NOLIM,msOf=v=>v===0?0:Math.min(60000,Math.max(3000,+v||10000));
@@ -2529,7 +2536,7 @@ function hostPeers(ch){if(!H)return;const here=new Set();let changed=false;
     else if(e.nm!==nm||e.av!==av){e.nm=nm;e.av=av;changed=true}
     const rd=pr.rd===H.g+'.'+H.sv;if(e.rd!==rd){e.rd=rd;changed=true}
     here.add(p.peer);
-    const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<=4&&!e.hide.includes(a.i)){H.ans.set(p.peer,{i:a.i,t:Math.max(0,p.updatedAt-H.q0)});changed=true;snd(880,.04,'sine',.05)}
+    const a=pr.a;if(H.ph==='q'&&a&&a.g===H.g&&a.n===H.n&&!H.ans.has(p.peer)&&Number.isInteger(a.i)&&a.i>=0&&a.i<=4&&!e.hide.includes(a.i)){H.ans.set(p.peer,{i:a.i,t:ansTime(a.t,Math.max(0,p.updatedAt-H.q0))});changed=true;snd(880,.04,'sine',.05)}
     const u=pr.u;if(u&&u.g===H.g&&u.n===H.n)pickPu(e,u.k)}
   if(here.size!==H.here.size||[...here].some(x=>!H.here.has(x)))changed=true;H.here=here;
   if(H.ph==='lobby'){for(const k of [...H.pl.keys()])if(k!==HID&&!here.has(k))H.pl.delete(k);if(changed)hostRender()}
@@ -2639,7 +2646,7 @@ function hostTick(){if(!H)return;
   if(H.ph!=='q'||!H.ms)return;const left=H.ms-(Date.now()-H.q0),s=Math.max(0,Math.ceil(left/1000));
   const el=$('#lTime');if(el){el.textContent=s;el.classList.toggle('warn',s<=5)}
   if(s<=5&&s>0&&s!==H.sec){H.sec=s;snd(990,.05,'square',.04)}
-  if(left<=0)closeQ();
+  if(left<=-LATE_MS||(left<=0&&[...H.here].every(x=>x===HID||H.ans.has(x))))closeQ();
 }
 
 /* player */
@@ -2716,7 +2723,7 @@ function playerQ(){const q=PL.q,over=!!PL.ms&&Date.now()-PL.qT>=PL.ms;
   LP.innerHTML=tilesHTML(q.o,{click:PL.sel===null&&!over,sel:PL.sel,selDim:PL.sel!==null,out:PL.hide})+(PL.rk?PASS(PL.sel===null&&!over):'')+`<div class="lrow"><span class="pill" id="pMsg" style="flex:1;text-align:center;white-space:normal;line-height:1.15">${PL.sel!==null?(PL.sel===4?'Passed, hang on…':'Answer sent, hang on…'):over?'Time is up: pass':PL.act?puOn(PL.act):PL.rk?'Risk: a wrong answer costs '+RISK+' pts':PL.ms?'Faster answers score more!':'No time limit: take your time'}</span><span class="pill t" id="pTime">${tLeft(PL.ms,PL.qT)}</span></div>`;
 }
 function playerAns(i){if(!PL||!R||PL.sel!==null||!PL.q||!(i>=0&&i<=(PL.rk?4:3))||PL.hide.includes(i)||(PL.ms&&Date.now()-PL.qT>=PL.ms))return;PL.sel=i;
-  R.presence({a:{g:PL.g,n:PL.n,i}}).catch(()=>{});snd(700,.06,'triangle',.1);buzz(15);playerQ();
+  R.presence({a:{g:PL.g,n:PL.n,i,t:Math.max(0,Math.round(Date.now()-PL.qT))}}).catch(()=>{});snd(700,.06,'triangle',.1);buzz(15);playerQ();
 }
 function playerPu(k){if(!PL||!R||!PL.h||PL.h.ph!=='board'||+PL.h.n>=+PL.h.tot-1||PL.pu||!PU[k]||!(PL.inv[k]>0))return;PL.pu=k;
   R.presence({u:{g:PL.g,n:PL.h.n,k}}).catch(()=>{});snd(520,.08,'triangle',.12,1040);buzz(15);const b=$('#puBar');if(b)b.outerHTML=puBar(PL.inv,PL.pu);
